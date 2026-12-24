@@ -2,4 +2,4 @@ build/
 *.keystore
 *.jks
 *.apk
-!apk/CanliAda.apk
+!apk/*.apk

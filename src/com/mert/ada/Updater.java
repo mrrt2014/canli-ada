@@ -31,6 +31,45 @@ final class Updater {
     static final String PAGE = "https://github.com/" + REPO;
     /** Depodaki sürüm dosyası: {"versionCode":16,"versionName":"2.5","apk":"..."} */
     private static final String API = "https://raw.githubusercontent.com/" + REPO + "/main/update.json";
+    /** GitHub'ın kendi adresi: önbellekte eski kopya beklemez (raw adresi 5 dakikaya kadar eski kopya verebiliyor) */
+    private static final String API2 = "https://api.github.com/repos/" + REPO + "/contents/update.json?ref=main";
+    /** Son denetimde depoda görülen sürüm adı (ekranda göstermek için) */
+    static volatile String remoteName;
+
+    /** Sürüm dosyasını okur: önce GitHub'ın kendi adresi, olmazsa önbelleği atlatan raw adresi */
+    private static String fetch() throws Exception {
+        String[] urls = {API2, API + "?t=" + System.currentTimeMillis()};
+        Exception last = null;
+        for (String u : urls) {
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL(u).openConnection();
+                con.setUseCaches(false);
+                con.setRequestProperty("User-Agent", "CanliAda-Updater");
+                con.setRequestProperty("Cache-Control", "no-cache");
+                if (u == API2) con.setRequestProperty("Accept", "application/vnd.github.raw");
+                con.setConnectTimeout(10000);
+                con.setReadTimeout(10000);
+                int code = con.getResponseCode();
+                if (code != 200) {
+                    last = new Exception(code == 404 ? "404" : "HTTP " + code);
+                    continue;
+                }
+                InputStream in = con.getInputStream();
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                in.close();
+                return bo.toString("UTF-8");
+            } catch (Exception e) {
+                last = e;
+            } finally {
+                if (con != null) con.disconnect();
+            }
+        }
+        throw last != null ? last : new Exception("?");
+    }
 
     interface Result {
         /** newer: yeni sürüm adı (yoksa null), apkUrl: indirme adresi, error: hata metni (yoksa null) */
@@ -73,34 +112,18 @@ final class Updater {
             public void run() {
                 String newer = null, url = null, err = null;
                 try {
-                    HttpURLConnection con = (HttpURLConnection) new URL(API).openConnection();
-                    con.setUseCaches(false);
-                    con.setRequestProperty("User-Agent", "CanliAda-Updater");
-                    con.setConnectTimeout(10000);
-                    con.setReadTimeout(10000);
-                    int code = con.getResponseCode();
-                    if (code == 404) {
-                        err = "Güncelleme dosyasına ulaşılamadı (GitHub deposu henüz herkese açık değil).";
-                    } else if (code != 200) {
-                        err = "GitHub yanıt vermedi (" + code + ").";
-                    } else {
-                        InputStream in = con.getInputStream();
-                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-                        byte[] buf = new byte[8192];
-                        int n;
-                        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-                        in.close();
-                        JSONObject o = new JSONObject(bo.toString("UTF-8"));
-                        int vc = o.optInt("versionCode", 0);
-                        String vn = o.optString("versionName", "");
-                        url = o.optString("apk", null);
-                        // sadece kendi deposundan gelen APK'yı kabul et
-                        if (url != null && !url.startsWith("https://raw.githubusercontent.com/" + REPO + "/")) url = null;
-                        if (url != null && vc > currentCode(app)) newer = vn;
-                    }
-                    con.disconnect();
+                    JSONObject o = new JSONObject(fetch());
+                    int vc = o.optInt("versionCode", 0);
+                    String vn = o.optString("versionName", "");
+                    remoteName = vn;
+                    url = o.optString("apk", null);
+                    // sadece kendi deposundan gelen APK'yı kabul et
+                    if (url != null && !url.startsWith("https://raw.githubusercontent.com/" + REPO + "/")) url = null;
+                    if (url != null && vc > currentCode(app)) newer = vn;
                 } catch (Throwable t) {
-                    err = "İnternete bağlanılamadı.";
+                    String m = t.getMessage();
+                    err = "404".equals(m) ? "Güncelleme dosyasına ulaşılamadı (GitHub deposu herkese açık olmalı)."
+                            : m != null && m.startsWith("HTTP") ? "GitHub yanıt vermedi (" + m + ")." : "İnternete bağlanılamadı.";
                 }
                 final String fn = newer, fu = url, fe = err;
                 h.post(new Runnable() {

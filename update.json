@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "3.1",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda.apk",
-  "notes": "Halkanın kameraya uzaklığı eksiye de iniyor, boşluk kapanıyor."
+  "versionCode": 23,
+  "versionName": "3.2",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.2.apk",
+  "notes": "Güncelleme denetimi önbellekteki eski sürüm dosyasına takılmıyor."
 }

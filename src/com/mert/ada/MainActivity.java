@@ -852,7 +852,7 @@ public class MainActivity extends Activity {
                     @Override
                     public void done(String newer, String apkUrl, String error) {
                         if (error != null) st.setText(error);
-                        else if (newer == null) st.setText("En son sürümü kullanıyorsun.");
+                        else if (newer == null) st.setText("En son sürümü kullanıyorsun." + (Updater.remoteName != null && !Updater.remoteName.isEmpty() ? " (Depodaki sürüm: " + Updater.remoteName + ")" : ""));
                         else {
                             st.setText("Yeni sürüm: " + newer);
                             Updater.offer(MainActivity.this, newer, apkUrl);
