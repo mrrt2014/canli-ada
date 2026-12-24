@@ -62,6 +62,7 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor;
+    private float smallW = 1f, smallH = 1f;
     private float camR;
     private boolean callRing;
     private int unlockW;
@@ -208,10 +209,33 @@ final class IslandView extends View {
         chargePct = Prefs.b(c, Prefs.CHARGE_PCT);
         cRing = Prefs.b(c, Prefs.CRING);
         chargeColor = Prefs.i(c, Prefs.CHARGE_COLOR);
+        smallW = Prefs.i(c, Prefs.SMALL_W) / 100f;
+        smallH = Prefs.i(c, Prefs.SMALL_H) / 100f;
         cRingColor = Prefs.i(c, Prefs.CRING_COLOR);
         cRingW = Math.max(1f, Prefs.i(c, Prefs.CRING_W) / 10f) * d;
         cRingGlow = Prefs.b(c, Prefs.CRING_GLOW);
         cRingPct = Prefs.b(c, Prefs.CRING_PCT);
+    }
+
+    /**
+     * Kamera boyutundaki küçük ada için genişlik / yükseklik ayarı.
+     * Halka hep kamerada kalır: dikeyde ortası sabit, sola dayalı düzende sol kenar kameraya göre ölçeklenir.
+     */
+    private float[] small(float[] a, boolean leftAnchored, float dia) {
+        if (Math.abs(smallW - 1f) < 0.01f && Math.abs(smallH - 1f) < 0.01f) return a;
+        float w = a[0], h = a[1];
+        float nw = w * smallW, nh = h * smallH;
+        a[0] = nw;
+        a[1] = nh;
+        a[2] = Math.min(nh / 2f, a[2] * smallH);
+        a[5] = a[5] + (nh - h) / 2f;
+        if (leftAnchored) a[6] = nw / 2f - dia / 2f * smallW;
+        return a;
+    }
+
+    /** Kameranın ekrandaki yatay merkezi (görünüm koordinatında) */
+    private float camX() {
+        return getWidth() / 2f;
     }
 
     /** Şarj halkasının çapı: kendi kalınlığına göre kameraya oturur */
@@ -355,7 +379,7 @@ final class IslandView extends View {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
             float dia = ringDia();
             float cov2 = dia / 2f - h0 / 2f; // daire merkezi = boştaki adanın (kameranın) merkezi
-            return new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f};
+            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f}, false, dia);
         }
         if (ringMode(s)) {
             // indirme: ada kameranın etrafında her yönden biraz büyür
@@ -368,14 +392,14 @@ final class IslandView extends View {
             // müzik: kamera boyutunda; solda oynat/durdur, ortada kamera, sağda dönen logo
             float dia = ringDia();
             float cov4 = dia / 2f - h0 / 2f;
-            return new float[]{dia * 3f + 4 * d, dia, dia / 2f, 1f, b, cov4, 0f};
+            return small(new float[]{dia * 3f + 4 * d, dia, dia / 2f, 1f, b, cov4, 0f}, false, dia);
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.CHARGE && cRing) {
             // şarj: kameranın etrafında halka, sağda küçük yüzde; halka kamerada kalır
             float dia = cRingDia();
             float cov5 = dia / 2f - h0 / 2f;
             float ww = dia + (cRingPct ? 34 * d : 4 * d);
-            return new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f};
+            return small(new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f}, true, dia);
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.UNLOCK) {
             // kilit açma: sadece aşağı doğru biraz uzar, yanlara genişlemez
@@ -392,9 +416,9 @@ final class IslandView extends View {
                 float photo = dia * 0.86f, gap = 6 * d;
                 float ww = dia + gap + photo + 4 * d;
                 // sol kenar halkanın solunda kalsın: ada sağa kayar, solda bir şey olmaz
-                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
+                return small(new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f}, true, dia);
             }
-            return new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f};
+            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f}, false, dia);
         }
         float cov = s.mode == M_IDLE ? 0f : cover * d;
         return new float[]{w, h + cov, rad, a, b, cov, 0f};
@@ -413,7 +437,7 @@ final class IslandView extends View {
     private void drawCamRing(Canvas c, Act m, RectF r, long t) {
         float dia = ringDia();
         // kamera merkezi: adanın sol tarafındaki halka dairesinin merkezi
-        float ccx = m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX();
+        float ccx = host != null ? camX() : (m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX());
         float ccy = r.centerY();
         float sw = ringSw();
         float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
@@ -791,7 +815,7 @@ final class IslandView extends View {
             case Act.CHARGE: {
                 if (cRing) {
                     float dia = cRingDia();
-                    float ccx = r.left + r.height() / 2f;
+                    float ccx = host != null ? camX() : r.left + r.height() / 2f;
                     float sw = cRingW;
                     float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
                     col = cRingColor;
@@ -1288,9 +1312,9 @@ final class IslandView extends View {
             case Act.LOWBAT:
                 Icons.battery(c, ix, iy, iz * 0.6f, Math.max(0, m.progress), col, col);
                 title = "Pil azaldı";
-                sub = "Şarja tak ya da pil tasarrufunu aç";
+                sub = "Düşük güç modunu açmak için dokun";
                 big = m.side;
-                labels = new String[]{"Pil tasarrufu", "Kapat"};
+                labels = new String[]{"Düşük güç modu", "Kapat"};
                 codes = new int[]{-30, -2};
                 break;
             default: { // INFO: saat kartı

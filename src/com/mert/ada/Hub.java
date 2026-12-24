@@ -565,8 +565,12 @@ final class Hub {
             if (Prefs.b(app, Prefs.F_IDLE_TAP)) showInfo();
             return;
         }
+        if (a.type == Act.LOWBAT) { // karta dokun: düşük güç modu
+            lowPower();
+            return;
+        }
         if (a.type == Act.INFO || a.type == Act.RINGER || a.type == Act.UNLOCK || a.type == Act.AUDIO
-                || a.type == Act.VOLUME || a.type == Act.LOWBAT) {
+                || a.type == Act.VOLUME) {
             dismissTemp();
             return;
         }
@@ -903,6 +907,52 @@ final class Hub {
         restartCollapseTimer();
     }
 
+    /** Düşük pil: ada doğrudan büyük kart olarak açılır, dokununca düşük güç modu */
+    void showLowBat(int pct) {
+        Act a = new Act(Act.LOWBAT);
+        a.key = "lowbat";
+        a.icon = Icons.BATTERY_LOW;
+        a.color = 0xFFFF5A4E;
+        a.side = "%" + pct;
+        a.progress = pct / 100f;
+        showTemp(a, 9000);
+        expandedKey = a.key;
+        buzzOnce();
+        refresh();
+    }
+
+    private void buzzOnce() {
+        try {
+            android.os.Vibrator v = (android.os.Vibrator) app.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null) v.vibrate(60);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Düşük güç modu: izin (adb ile) verilmişse doğrudan açar, yoksa pil tasarrufu ayarını açar */
+    static boolean canSetLowPower(Context c) {
+        return c.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void lowPower() {
+        if (canSetLowPower(app)) {
+            try {
+                android.provider.Settings.Global.putInt(app.getContentResolver(), "low_power", 1);
+                dismissTemp();
+                Act b = new Act(Act.RINGER); // kısa bilgi: simge ve yazı
+                b.key = "lowPowerOn";
+                b.icon = Icons.BOLT;
+                b.side = "Düşük güç açık";
+                b.color = 0xFFFFD60A;
+                showTemp(b, 1800);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        dismissTemp();
+        startSettings(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS);
+    }
+
     void showInfo() {
         showTemp(infoAct(), 2500);
     }
@@ -937,7 +987,8 @@ final class Hub {
                 int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                 if (a != null && max > 0) a.progress = am.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) max;
             } else if (code == -30) {
-                startSettings(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS);
+                lowPower();
+                return;
             } else if (code == -40) {
                 Intent i = new Intent(app, MainActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1208,13 +1259,9 @@ final class Hub {
             } else if (oldPl > 0 && pl == 0 && Prefs.b(app, Prefs.F_CHARGE) && temp != null && "chargeIn".equals(temp.key)) {
                 dismissTemp();
             }
-            if (pl == 0 && Prefs.b(app, Prefs.F_LOWBAT) && oldLevel > pct && (pct == 20 || pct == 10 || pct == 5)) {
-                Act a = new Act(Act.LOWBAT);
-                a.icon = Icons.BATTERY_LOW;
-                a.color = 0xFFFF5A4E;
-                a.side = "%" + pct;
-                a.progress = pct / 100f;
-                showTemp(a, 3000);
+            int at = Prefs.i(app, Prefs.LOWBAT_AT);
+            if (pl == 0 && Prefs.b(app, Prefs.F_LOWBAT) && oldLevel > pct && (pct == at || (pct == 10 && at > 10) || (pct == 5 && at > 5))) {
+                showLowBat(pct);
             }
             if (pl > 0 && nowFull && !full && Prefs.b(app, Prefs.F_CHARGE)) {
                 Act a = chargeAct(true);
@@ -1924,12 +1971,7 @@ final class Hub {
                 showTemp(a, 1300);
                 break;
             case Act.LOWBAT:
-                a = new Act(Act.LOWBAT);
-                a.icon = Icons.BATTERY_LOW;
-                a.color = 0xFFFF5A4E;
-                a.side = "%10";
-                a.progress = 0.1f;
-                showTemp(a, 3000);
+                showLowBat(Math.min(Prefs.i(app, Prefs.LOWBAT_AT), level > 0 ? level : 20));
                 break;
             case Act.VOLUME:
                 a = new Act(Act.VOLUME);

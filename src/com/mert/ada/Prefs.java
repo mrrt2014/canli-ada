@@ -35,6 +35,7 @@ final class Prefs {
             PROG_STYLE = "progStyle", PROG_MARGIN = "progMargin", PROG_COLOR = "progColor", PROG_HIDE = "progHide",
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
     // Şarjda kamera halkası (kendi ayarları)
+    static final String SMALL_W = "smallW", SMALL_H = "smallH", LOWBAT_AT = "lowBatAt";
     static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
     // Kalibrasyondan gelen piksel ince ayarları
@@ -138,6 +139,9 @@ final class Prefs {
             case COVER: return 4;          // kamerayı örtme payı (dp)
             case CHARGE_STYLE: return 0;   // 0 pil, 1 halka, 2 dalga (kamera halkası artık ayrı ayar)
             case CRING_COLOR: return 0xFF34C759;
+            case SMALL_W: return 100;      // kamera boyutundaki küçük adanın genişliği (%)
+            case SMALL_H: return 100;      // ve yüksekliği (%)
+            case LOWBAT_AT: return 20;     // düşük pil uyarısı (%)
             case CRING_W: return 28;       // halka kalınlığı, dp x10
             case CHARGE_COLOR: return 0xFF5BE38C;
             case CHARGE_SEC: return 3;

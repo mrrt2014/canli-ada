@@ -195,7 +195,21 @@ public class MainActivity extends Activity {
                 break;
             case "f_lowbat":
                 featurePage("Düşük pil", Icons.BATTERY_LOW, 0xFFFF5A4E, Prefs.F_LOWBAT,
-                        "Şarjda değilken pil %20, %10 ve %5'e düşünce adada kırmızı uyarı çıkar.", Act.LOWBAT);
+                        "Pil seçtiğin yüzdeye (sonra %10 ve %5'e) düşünce ada doğrudan büyük kart olarak açılır: pil simgesi, yüzde ve \"Düşük güç modunu açmak için dokun\". Karta dokununca düşük güç modu açılır.", Act.LOWBAT);
+                LinearLayout lb = card("Seçenekler");
+                lb.addView(slider("Uyarı yüzdesi", Prefs.LOWBAT_AT, 5, 50, "%"));
+                TextView lbt = text(Hub.canSetLowPower(this)
+                        ? "İzin verilmiş: karta dokununca düşük güç modu doğrudan açılır."
+                        : "Android, uygulamaların düşük güç modunu kendisi açmasına izin vermiyor. Bu yüzden karta dokununca pil tasarrufu ayarı açılır, oradan tek dokunuşla açarsın. Bilgisayardan adb ile izin verirsen doğrudan açar:", 12, SUB, false);
+                lbt.setPadding(0, dp(6), 0, 0);
+                lb.addView(lbt);
+                if (!Hub.canSetLowPower(this)) {
+                    TextView cmd = text("adb shell pm grant com.mert.ada android.permission.WRITE_SECURE_SETTINGS", 12, TXT, false);
+                    cmd.setTextIsSelectable(true);
+                    cmd.setTypeface(android.graphics.Typeface.MONOSPACE);
+                    cmd.setPadding(0, dp(6), 0, 0);
+                    lb.addView(cmd);
+                }
                 break;
             case "f_timer":
                 featurePage("Zamanlayıcı ve kronometre", Icons.TIMER, 0xFFFFA43A, Prefs.F_TIMER,
@@ -688,6 +702,12 @@ public class MainActivity extends Activity {
         s.addView(slider("Etkinlikteki yükseklik", Prefs.ACTIVE_H, 20, 80, "dp"));
         s.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
         s.addView(slider("Açılınca kart genişliği (genel)", Prefs.EXPAND_W, 50, 100, "%"));
+        LinearLayout sm = card("Küçük ada (kamera boyutundaki görünüm)");
+        sm.addView(slider("Genişlik", Prefs.SMALL_W, 60, 200, "%"));
+        sm.addView(slider("Yükseklik", Prefs.SMALL_H, 60, 160, "%"));
+        TextView smt = text("Müzik, şarj halkası, mikrofon, arama ve indirme halkası gibi kameraya oturan küçük görünümlerin boyutu. Halka hep kamerada kalır. Kaydırıcıyı bırakınca adada deneme çıkar.", 12, SUB, false);
+        smt.setPadding(0, dp(6), 0, 0);
+        sm.addView(smt);
     }
 
     private void idlePage() {
@@ -1104,6 +1124,7 @@ public class MainActivity extends Activity {
             public void onStopTrackingTouch(SeekBar s) {
                 // ayar değişince o özelliği adada hemen göster
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
+                else if (Prefs.SMALL_W.equals(key) || Prefs.SMALL_H.equals(key)) hub.demoShow(Act.MIC);
                 else changed();
             }
         });

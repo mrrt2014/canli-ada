@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "2.7",
+  "versionCode": 19,
+  "versionName": "2.8",
   "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda.apk",
-  "notes": "Ayarlar adada hemen görünüyor, her özelliğe Dene, şarjda kamera halkası ayrı ayar."
+  "notes": "Düşük pil büyük kartla açılıyor, dokununca düşük güç modu. Küçük adaya genişlik ve yükseklik ayarı."
 }
