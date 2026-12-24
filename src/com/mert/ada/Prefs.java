@@ -91,7 +91,7 @@ final class Prefs {
         if (k.length() < 3 || k.length() > 4 || !Character.isDigit(k.charAt(2))) return false;
         String p = k.substring(0, 2);
         return p.equals("eh") || p.equals("er") || p.equals("eo") || p.equals("rg") || p.equals("rw")
-                || p.equals("rc") || p.equals("ro");
+                || p.equals("rc") || p.equals("ro") || p.equals("sw") || p.equals("sh");
     }
 
     private static int typedDef(Context c, String k) {
@@ -99,6 +99,7 @@ final class Prefs {
         int t = Integer.parseInt(k.substring(2));
         switch (p) {
             case "eh": case "er": return 100;          // kart yüksekliği / köşe (%)
+            case "sw": case "sh": return 100;          // özelliğin küçük hâlinin genişliği / yüksekliği (%)
             case "eo": return sp(c).getInt(OPACITY, defInt(OPACITY)); // kart saydamlığı: genel ayar
             case "rg": return 15;                      // halkanın kameraya uzaklığı (x0,1 dp)
             case "rw": return t == 3 ? sp(c).getInt(CRING_W, defInt(CRING_W)) : 28; // halka kalınlığı (x0,1 dp)
@@ -111,7 +112,7 @@ final class Prefs {
     /** Bir özelliğin ayarlarını varsayılana döndürür */
     static void reset(Context c, int type, String... extra) {
         SharedPreferences.Editor e = sp(c).edit();
-        for (String p : new String[]{"ew", "eh", "er", "eo", "rg", "rw", "rc", "ro", "rp"}) e.remove(p + type);
+        for (String p : new String[]{"ew", "eh", "er", "eo", "rg", "rw", "rc", "ro", "rp", "sw", "sh"}) e.remove(p + type);
         for (String k : extra) e.remove(k);
         e.apply();
     }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 23,
-  "versionName": "3.2",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.2.apk",
-  "notes": "Güncelleme denetimi önbellekteki eski sürüm dosyasına takılmıyor."
+  "versionCode": 24,
+  "versionName": "3.3",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.3.apk",
+  "notes": "Her özelliğin küçük hâline ayrı genişlik ve yükseklik."
 }

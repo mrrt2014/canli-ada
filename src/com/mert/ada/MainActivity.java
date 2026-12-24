@@ -540,6 +540,12 @@ public class MainActivity extends Activity {
             c.addView(b, fullW(dp(14)));
         }
         if (at != 0) {
+            LinearLayout sc = card(at == Act.NOTIF ? "Küçük görünüm (afiş)" : "Küçük görünüm");
+            sc.addView(slider("Genişlik", "sw" + at, 50, 200, "%"));
+            sc.addView(slider("Yükseklik", "sh" + at, 50, 200, "%"));
+            TextView sct = text("Sadece bu özelliğin küçük hâli. Boyut ve konum sayfasındaki genel küçük ada ayarıyla çarpılır. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
+            sct.setPadding(0, dp(6), 0, 0);
+            sc.addView(sct);
             LinearLayout kc = card("Açılan kart");
             kc.addView(slider("Genişlik", "ew" + at, 50, 100, "%"));
             kc.addView(slider("Yükseklik", "eh" + at, 70, 160, "%"));

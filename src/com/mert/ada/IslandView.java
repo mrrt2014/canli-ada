@@ -64,7 +64,8 @@ final class IslandView extends View {
     private int chargeColor;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
-    private final float[] rGap = new float[16], rW = new float[16], eH = new float[16], eR = new float[16], eO = new float[16];
+    private final float[] rGap = new float[16], rW = new float[16], eH = new float[16], eR = new float[16], eO = new float[16],
+            cW = new float[16], cH = new float[16]; // cW/cH: özelliğin küçük hâli (%)
     private int micColor, callMine, callOther;
     private boolean micPulse, callPhoto;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
@@ -220,6 +221,8 @@ final class IslandView extends View {
             eH[k] = Prefs.i(c, "eh" + k) / 100f;
             eR[k] = Prefs.i(c, "er" + k) / 100f;
             eO[k] = Prefs.i(c, "eo" + k);
+            cW[k] = Prefs.i(c, "sw" + k) / 100f;
+            cH[k] = Prefs.i(c, "sh" + k) / 100f;
         }
         rW[Act.CHARGE] = cRingW;
         micColor = Prefs.i(c, "rc14");
@@ -244,15 +247,24 @@ final class IslandView extends View {
      * Kamera boyutundaki küçük ada için genişlik / yükseklik ayarı.
      * Halka hep kamerada kalır: dikeyde ortası sabit, sola dayalı düzende sol kenar kameraya göre ölçeklenir.
      */
-    private float[] small(float[] a, boolean leftAnchored, float dia) {
-        if (Math.abs(smallW - 1f) < 0.01f && Math.abs(smallH - 1f) < 0.01f) return a;
+    private float kw(int type) {
+        return smallW * (type > 0 && type < 16 ? cW[type] : 1f);
+    }
+
+    private float kh(int type) {
+        return smallH * (type > 0 && type < 16 ? cH[type] : 1f);
+    }
+
+    private float[] small(float[] a, boolean leftAnchored, float dia, int type) {
+        float sW = kw(type), sH = kh(type);
+        if (Math.abs(sW - 1f) < 0.01f && Math.abs(sH - 1f) < 0.01f) return a;
         float w = a[0], h = a[1];
-        float nw = w * smallW, nh = h * smallH;
+        float nw = w * sW, nh = h * sH;
         a[0] = nw;
         a[1] = nh;
-        a[2] = Math.min(nh / 2f, a[2] * smallH);
+        a[2] = Math.min(nh / 2f, a[2] * sH);
         a[5] = a[5] + (nh - h) / 2f;
-        if (leftAnchored) a[6] = nw / 2f - dia / 2f * smallW;
+        if (leftAnchored) a[6] = nw / 2f - dia / 2f * sW;
         return a;
     }
 
@@ -395,11 +407,15 @@ final class IslandView extends View {
                     a = 0f;
                 }
         }
-        if (s.mode == M_COMPACT) { // küçük ada genişlik / yükseklik ayarı bütün küçük görünümlerde
-            w *= smallW;
-            h *= smallH;
+        int ty = m != null ? m.type : 0;
+        if (s.mode == M_COMPACT) { // küçük ada genişlik / yükseklik: genel ayar x özelliğin kendi ayarı
+            w *= kw(ty);
+            h *= kh(ty);
+        } else if (s.mode == M_BANNER && ty > 0 && ty < 16) { // bildirim / şarj afişi: özelliğin kendi ayarı
+            w = Math.min(screenW() * 0.98f, w * cW[ty]);
+            h *= cH[ty];
         }
-        float base = h <= activeH * smallH + 1 ? h / 2f * radiusPct / 100f
+        float base = h <= activeH * kh(ty) + 1 ? h / 2f * radiusPct / 100f
                 : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
         if (s.mode == M_EXPANDED && m != null && m.type < 16) base *= eR[m.type]; // karta özel köşe
         float rad = Math.min(h / 2f, base);
@@ -407,7 +423,7 @@ final class IslandView extends View {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
             float dia = ringDia(Act.PROGRESS);
             float cov2 = dia / 2f - h0 / 2f; // daire merkezi = boştaki adanın (kameranın) merkezi
-            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f}, false, dia);
+            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f}, false, dia, Act.PROGRESS);
         }
         if (ringMode(s)) {
             // indirme: ada kameranın etrafında her yönden biraz büyür
@@ -421,19 +437,19 @@ final class IslandView extends View {
             float dia = ringDia();
             float cov4 = dia / 2f - h0 / 2f;
             float side = Math.max(dia * mPlay * 0.42f, dia * 0.78f * mArt) + mGap;
-            return small(new float[]{dia + 2f * (side + 4 * d), dia, dia / 2f, 1f, b, cov4, 0f}, false, dia);
+            return small(new float[]{dia + 2f * (side + 4 * d), dia, dia / 2f, 1f, b, cov4, 0f}, false, dia, Act.MEDIA);
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.CHARGE && cRing) {
             // şarj: kameranın etrafında halka, sağda küçük yüzde; halka kamerada kalır
             float dia = cRingDia();
             float cov5 = dia / 2f - h0 / 2f;
             float ww = cRingPct ? dia + 34 * d : dia; // yüzde kapalıyken tam daire: sağda çıkıntı kalmasın
-            return small(new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f}, true, dia);
+            return small(new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f}, true, dia, Act.CHARGE);
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.UNLOCK) {
             // kilit açma: sadece aşağı doğru biraz uzar, yanlara genişlemez
-            float uw = idleMode == 0 ? idleW : h0;
-            float uh = h0 + unlockW * d;
+            float uw = (idleMode == 0 ? idleW : h0) * cW[Act.UNLOCK];
+            float uh = (h0 + unlockW * d) * cH[Act.UNLOCK];
             float ur = Math.min(uw / 2f, h0 / 2f) * radiusPct / 100f;
             return new float[]{uw, uh, ur, 1f, 0f, 0f, 0f};
         }
@@ -445,9 +461,9 @@ final class IslandView extends View {
                 float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
                 float ww = dia + gap + photo + 4 * d;
                 // sol kenar halkanın solunda kalsın: ada sağa kayar, solda bir şey olmaz
-                return small(new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f}, true, dia);
+                return small(new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f}, true, dia, m.type);
             }
-            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f}, false, dia);
+            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f}, false, dia, m.type);
         }
         float cov = s.mode == M_IDLE ? 0f : cover * d;
         return new float[]{w, h + cov, rad, a, b, cov, 0f};
