@@ -322,10 +322,26 @@ final class Hub {
             try {
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
                 Object l = am.getClass().getMethod("getActiveRecordingConfigurations").invoke(am);
-                // kendi ses ölçümümüz de bir kayıt sayılır: onu çıkar
-                on = l instanceof List && ((List<?>) l).size() > (recording ? 1 : 0);
+                if (l instanceof List) {
+                    // kendi ses ölçümümüzü oturum numarasıyla ayıkla (sayıdan düşmek titremeye yol açıyordu)
+                    int others = 0;
+                    for (Object cfg : (List<?>) l) {
+                        int sid = -1;
+                        try {
+                            sid = (Integer) cfg.getClass().getMethod("getClientAudioSessionId").invoke(cfg);
+                        } catch (Throwable ignored) {
+                        }
+                        if (recording && mySession > 0 && sid == mySession) continue;
+                        others++;
+                    }
+                    if (recording && mySession <= 0) others = Math.max(0, others - 1);
+                    on = others > 0;
+                }
             } catch (Throwable ignored) {
             }
+            // kapanış gecikmesi: mikrofon bir anlığına kaybolunca ada yanıp sönmesin (4 sn üst üste kapalıysa kapat)
+            if (on) micOffPolls = 0;
+            else if (micActive && ++micOffPolls < 4) on = true;
             if (on != micActive) {
                 micActive = on;
                 if (on && Prefs.b(app, Prefs.F_MIC)) {
@@ -342,7 +358,10 @@ final class Hub {
                 } else {
                     live.remove("mic");
                 }
-                for (Act c : live.values()) if (c.type == Act.CALL && c.voip) c.since = SystemClock.uptimeMillis();
+                if (on) {
+                    for (Act c : live.values()) if (c.type == Act.CALL && c.voip) c.since = SystemClock.uptimeMillis();
+                    scheduleIntro(); // giriş bitince kamera halkasına geçsin
+                }
                 refresh();
             }
             updateVisualizer();
@@ -402,6 +421,8 @@ final class Hub {
 
     // ---- kendi sesin: erişilebilirlik katmanı ekrandayken Android bazı telefonlarda eşzamanlı kayda izin verir
     private volatile boolean recording;
+    private volatile int mySession = -1;
+    private int micOffPolls;
     private volatile float myLevel = -1f;
     private volatile boolean recFailed;
     private Thread recThread;
@@ -428,6 +449,7 @@ final class Hub {
                         ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, rate,
                                 android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096));
                         ar.startRecording();
+                        mySession = ar.getAudioSessionId();
                         short[] buf = new short[800];
                         long silentSince = SystemClock.uptimeMillis();
                         while (recording) {
@@ -465,6 +487,7 @@ final class Hub {
                         } catch (Throwable ignored) {
                         }
                         recording = false;
+                        mySession = -1;
                         myLevel = -1f;
                     }
                 }

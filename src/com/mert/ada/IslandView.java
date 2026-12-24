@@ -1359,10 +1359,10 @@ final class IslandView extends View {
             case Act.LOWBAT:
                 Icons.battery(c, ix, iy, iz * 0.6f, Math.max(0, m.progress), col, col);
                 title = "Pil azaldı";
-                sub = "Düşük güç modunu açmak için dokun";
+                sub = "Şarj seviyesi düşük";
                 big = m.side;
-                labels = new String[]{"Düşük güç modu", "Kapat"};
-                codes = new int[]{-30, -2};
+                labels = new String[0]; // düğme yok: kartın tamamına dokununca düşük güç modu
+                codes = new int[0];
                 break;
             default: { // INFO: saat kartı
                 Icons.draw(c, Icons.CLOCK, ix, iy, iz * 0.5f, col, (System.currentTimeMillis() % 60000) / 60000f);
@@ -1394,6 +1394,17 @@ final class IslandView extends View {
             y += 26 * d;
         }
         customRow(c, r, y, col, labels, codes, sel, hits);
+        if (m.type == Act.LOWBAT) {
+            // düğme yerine ipucu yazısı
+            tmp.set(r.left + 18 * d, y, r.right - 18 * d, y + 36 * d);
+            fill.setColor(withAlpha(col, 0.16f));
+            c.drawRoundRect(tmp, 18 * d, 18 * d, fill);
+            TextPaint hp = new TextPaint(tCompact);
+            hp.setTextSize(14 * d);
+            hp.setColor(col);
+            String hint = ell("Düşük güç modunu açmak için karta dokunun", hp, tmp.width() - 16 * d);
+            c.drawText(hint, tmp.centerX() - hp.measureText(hint) / 2f, baseline(tmp.centerY(), hp), hp);
+        }
     }
 
     private void customRow(Canvas c, RectF r, float y, int col, String[] labels, int[] codes, int sel, boolean hits) {
