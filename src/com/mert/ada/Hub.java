@@ -11,6 +11,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.app.NotificationManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -596,8 +597,8 @@ final class Hub {
             lowPower();
             return;
         }
-        if (a.type == Act.INFO || a.type == Act.RINGER || a.type == Act.UNLOCK || a.type == Act.AUDIO
-                || a.type == Act.VOLUME) {
+        if (a.type == Act.INFO || a.type == Act.RINGER && !a.key.equals(expandedKey) || a.type == Act.UNLOCK || a.type == Act.AUDIO
+                || a.type == Act.VOLUME || a.type == Act.MODE) {
             dismissTemp();
             return;
         }
@@ -999,6 +1000,61 @@ final class Hub {
         }
     }
 
+    // ---------------------------------------------------------------- modlar ve rutinler
+
+    private final java.util.Map<String, String> modeSeen = new java.util.HashMap<>();
+    private long lastModeAt;
+    private int lastFilter = -1;
+
+    static boolean isModePkg(String pkg) {
+        return "com.samsung.android.app.routines".equals(pkg) || "com.samsung.android.app.modes".equals(pkg)
+                || pkg.endsWith(".routines") || pkg.contains("modesandroutines");
+    }
+
+    private Drawable smallIcon(Notification n, String pkg) {
+        try {
+            Icon ic = n.getSmallIcon();
+            if (ic != null) return ic.loadDrawable(app.createPackageContext(pkg, 0));
+        } catch (Throwable ignored) {
+        }
+        return appIcon(pkg);
+    }
+
+    /** Mod açıldı / değişti / rutin çalıştı: kameranın etrafında halka tepeden döner, ada aşağı uzayıp simgeyi gösterir, sonra kapanır */
+    void showMode(String name, Drawable icon) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastModeAt < 2500) return; // aynı anda gelen iki sinyali (mod + rahatsız etmeyin) tek gösterir
+        lastModeAt = now;
+        Act a = new Act(Act.MODE);
+        a.key = "mode";
+        a.title = name;
+        a.bigIcon = icon;
+        a.icon = Icons.SHIELD;
+        Bitmap b = toBitmap(icon);
+        a.color = b != null ? artColor(b) : Prefs.i(app, Prefs.ACCENT);
+        a.since = now;
+        long total = Math.max(2500, Prefs.i(app, "dt" + Act.MODE) * 100L);
+        showTemp(a, total);
+        a.since = now;
+        a.tempTotal = total;
+        h.postDelayed(refreshR, 720);                  // halka tamamlandı: ada aşağı uzar
+        h.postDelayed(refreshR, total - MODE_CLOSE);   // ada geri kameraya döner, halka kapanır
+    }
+
+    static final long MODE_OPEN = 700, MODE_CLOSE = 850;
+
+    private void onInterruptionFilter() {
+        try {
+            NotificationManager nm = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            int f = nm.getCurrentInterruptionFilter();
+            boolean was = lastFilter > NotificationManager.INTERRUPTION_FILTER_ALL;
+            boolean on = f > NotificationManager.INTERRUPTION_FILTER_ALL;
+            lastFilter = f;
+            if (on && !was && Prefs.b(app, Prefs.F_MODE)) showMode("Rahatsız Etmeyin", null);
+        } catch (Throwable ignored) {
+        }
+    }
+
     void showInfo() {
         showTemp(infoAct(), 2500);
     }
@@ -1148,6 +1204,18 @@ final class Hub {
                 onBattery(i, isInitialStickyBroadcast());
             }
         }, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+
+        try {
+            NotificationManager nm0 = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            lastFilter = nm0.getCurrentInterruptionFilter();
+        } catch (Throwable ignored) {
+        }
+        reg(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                onInterruptionFilter();
+            }
+        }, new IntentFilter(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED));
 
         reg(new BroadcastReceiver() {
             @Override
@@ -1424,6 +1492,19 @@ final class Hub {
         if (ex == null) ex = new Bundle();
         if (ex.containsKey(Notification.EXTRA_MEDIA_SESSION)) { // müzik: oturumu bildirimden de yakala
             mediaFromNotification(ex, sbn.getKey());
+            return;
+        }
+        if (isModePkg(pkg) && Prefs.b(app, Prefs.F_MODE)) { // Samsung Modlar ve Rutinler
+            String mk = sbn.getKey();
+            String mt = str(ex.getCharSequence(Notification.EXTRA_TITLE));
+            String mx = str(ex.getCharSequence(Notification.EXTRA_TEXT));
+            String sig = mt + "|" + mx;
+            if (!initial && !sig.equals(modeSeen.get(mk))) {
+                Drawable ic = largeIcon(n);
+                if (ic == null) ic = smallIcon(n, pkg);
+                showMode(mt.isEmpty() ? (mx.isEmpty() ? "Mod" : mx) : mt, ic);
+            }
+            modeSeen.put(mk, sig);
             return;
         }
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
@@ -2028,6 +2109,12 @@ final class Hub {
             case Act.INFO:
                 showInfo();
                 break;
+            case Act.MODE: {
+                lastModeAt = 0;
+                Drawable ic = appIcon("com.samsung.android.app.routines");
+                showMode("Uyku", ic != null ? ic : appIcon(app.getPackageName()));
+                break;
+            }
             case Act.MIC: {
                 final String k = "demoMic";
                 if (live.remove(k) != null) {

@@ -268,6 +268,51 @@ final class IslandView extends View {
         return a;
     }
 
+    /** Mod animasyonunun evresi: 0 halka açılıyor, 1 ada aşağıda (simge), 2 halka kapanıyor */
+    private int modePhase(Act m) {
+        long el = SystemClock.uptimeMillis() - m.since;
+        long total = m.tempTotal > 0 ? m.tempTotal : 4000;
+        if (el < Hub.MODE_OPEN) return 0;
+        if (el >= total - Hub.MODE_CLOSE) return 2;
+        return 1;
+    }
+
+    private void drawMode(Canvas c, Act m, RectF r, long t) {
+        float dia = ringDia(Act.MODE);
+        float sw = ringW(Act.MODE);
+        float ccx = host != null ? camX() : r.centerX();
+        float ccy = r.height() >= dia ? r.top + dia / 2f : r.centerY();
+        float rad = Math.min(Math.min(r.width(), r.height()) / 2f - sw / 2f - 0.5f * d,
+                Math.max(sw / 2f + 1f * d, camR + ringGap(Act.MODE) + sw / 2f));
+        long el = t - m.since;
+        long total = m.tempTotal > 0 ? m.tempTotal : 4000;
+        float sweep;
+        if (el < Hub.MODE_OPEN) sweep = 360f * smooth(el / (float) Hub.MODE_OPEN);          // tepeden saat yönünde dolar
+        else if (el > total - Hub.MODE_CLOSE) sweep = 360f * (1f - smooth((el - (total - Hub.MODE_CLOSE)) / (float) Hub.MODE_CLOSE)); // tepeye doğru sağdan sola geri sarılır
+        else sweep = 360f;
+        int col = m.color != 0 ? m.color : accent;
+        stroke.setStrokeCap(Paint.Cap.BUTT);
+        stroke.setStrokeWidth(sw);
+        tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
+        if (sweep > 0.5f) {
+            stroke.setColor(col);
+            c.drawArc(tmp, -90, sweep, false, stroke);
+        }
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+        // aşağı uzayan kısımda modun simgesi
+        float dropH = r.bottom - (ccy + dia / 2f);
+        if (dropH > 6 * d) {
+            float ia = Math.min(1f, dropH / (30 * d));
+            float iz = Math.min(r.width() * 0.72f, dropH * 0.78f);
+            float sc = 1f + 0.06f * (float) Math.sin(el / 180.0);
+            float iy = ccy + dia / 2f + dropH / 2f;
+            int sv = c.saveLayerAlpha(r.left, r.top, r.right, r.bottom, Math.round(ia * 255));
+            if (m.bigIcon != null) drawAppIcon(c, m.bigIcon, ccx, iy, iz * sc);
+            else Icons.draw(c, Act.MODE == m.type && "Rahatsız Etmeyin".equals(m.title) ? Icons.BELL_OFF : m.icon, ccx, iy, iz * 0.7f * sc, col, 0);
+            c.restoreToCount(sv);
+        }
+    }
+
     /** Kameranın ekrandaki yatay merkezi (görünüm koordinatında) */
     private float camX() {
         return getWidth() / 2f;
@@ -445,6 +490,17 @@ final class IslandView extends View {
             float cov5 = dia / 2f - h0 / 2f;
             float ww = cRingPct ? dia + 34 * d : dia; // yüzde kapalıyken tam daire: sağda çıkıntı kalmasın
             return small(new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f}, true, dia, Act.CHARGE);
+        }
+        if (s.mode == M_COMPACT && m != null && m.type == Act.MODE) {
+            // mod / rutin: önce kameranın etrafında halka, sonra ada aşağı uzayıp simgeyi gösterir, sonra geri döner
+            float dia = ringDia(Act.MODE);
+            float covm = dia / 2f - h0 / 2f;
+            if (modePhase(m) == 1) {
+                float dw = Math.max(dia, 48 * d) * cW[Act.MODE];
+                float dh = dia + 54 * d * cH[Act.MODE];
+                return new float[]{dw, dh, Math.min(dw, dia) / 2f, 1f, b, covm, 0f};
+            }
+            return new float[]{dia, dia, dia / 2f, 1f, b, covm, 0f};
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.UNLOCK) {
             // kilit açma: sadece aşağı doğru biraz uzar, yanlara genişlemez
@@ -927,6 +983,9 @@ final class IslandView extends View {
             case Act.CALL:
                 Icons.draw(c, m.icon, lx, cy, iz * 0.8f, col, m.type == Act.CALL ? 0 : (System.currentTimeMillis() % 60000) / 60000f);
                 textRight(c, chrono(m), rx + h * 0.2f, cy, tCompact);
+                break;
+            case Act.MODE:
+                drawMode(c, m, r, t);
                 break;
             case Act.PROGRESS:
                 if (progStyle == 0) {

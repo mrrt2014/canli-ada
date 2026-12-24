@@ -8,7 +8,7 @@ import android.graphics.drawable.Drawable;
 final class Act {
     // Türler
     static final int NOTIF = 1, MEDIA = 2, CHARGE = 3, RINGER = 4, TIMER = 5, CALL = 6, PROGRESS = 7,
-            AUDIO = 8, UNLOCK = 9, VOLUME = 10, INFO = 11, LOWBAT = 12, SETUP = 13, MIC = 14;
+            AUDIO = 8, UNLOCK = 9, VOLUME = 10, INFO = 11, LOWBAT = 12, SETUP = 13, MIC = 14, MODE = 15;
 
     // Simge kodları (Icons)
     final int type;

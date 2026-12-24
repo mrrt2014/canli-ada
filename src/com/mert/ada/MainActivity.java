@@ -258,6 +258,12 @@ public class MainActivity extends Activity {
                 featurePage("Ses seviyesi", Icons.VOLUME, 0xFF4FC3FF, Prefs.F_VOLUME,
                         "Ses tuşlarına basınca adada ses çubuğu görünür. Deneysel: bazı telefonlarda sistemin kendi ses çubuğu da çıkar.", Act.VOLUME);
                 break;
+            case "f_mode":
+                featurePage("Modlar ve rutinler", Icons.SHIELD, 0xFF7C6CFF, Prefs.F_MODE,
+                        "Bir mod açılınca, mod değişince ya da bir rutin çalışınca kameranın etrafında tepeden başlayan bir halka saat yönünde döner. Sonra ada aşağı uzar ve modun simgesi görünür, sonra ada küçülür ve halka tepeye doğru sağdan sola geri sarılır. Halkanın rengi modun simgesinden alınır. Samsung'un Modlar ve Rutinler uygulamasının bildirimlerinden ve Rahatsız Etmeyin modundan anlar.", Act.MODE);
+                LinearLayout mo = card("Halka");
+                ringCard(mo, Act.MODE, true);
+                break;
             case "f_mic":
                 featurePage("Mikrofon", Icons.MIC, 0xFFFF453A, Prefs.F_MIC,
                         "Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor.", Act.MIC);
@@ -322,6 +328,7 @@ public class MainActivity extends Activity {
         row(g2, Icons.HEADPHONES, 0xFF1FA6A0, "Kulaklık", "Bağlanınca / ayrılınca", Prefs.F_AUDIO, "f_audio");
         row(g2, Icons.LOCK, 0xFF5A5E6E, "Kilit açma", "Açılma animasyonu", Prefs.F_UNLOCK, "f_unlock");
         row(g2, Icons.MIC, 0xFFD9443A, "Mikrofon", "Kamerada kırmızı halka", Prefs.F_MIC, "f_mic");
+        row(g2, Icons.SHIELD, 0xFF7C6CFF, "Modlar ve rutinler", "Kamerada dönen halka ve modun simgesi", Prefs.F_MODE, "f_mode");
         row(g2, Icons.VOLUME, 0xFF2E5BFF, "Ses seviyesi", "Deneysel", Prefs.F_VOLUME, "f_volume");
         row(g2, Icons.CLOCK, 0xFF5A5E6E, "Boştayken dokunma", "Saat ve pil", Prefs.F_IDLE_TAP, "f_idletap");
 
@@ -549,7 +556,7 @@ public class MainActivity extends Activity {
             sc.addView(sct);
             LinearLayout tc = card("Süre");
             boolean tempType = at == Act.RINGER || at == Act.AUDIO || at == Act.UNLOCK || at == Act.VOLUME
-                    || at == Act.LOWBAT || at == Act.INFO;
+                    || at == Act.LOWBAT || at == Act.INFO || at == Act.MODE;
             if (tempType) tc.addView(slider("Görünme süresi", "dt" + at, 5, 150, " sn", 10));
             tc.addView(slider("Açılan kart kaç saniye açık kalsın", "xt" + at, 20, 300, " sn", 10));
             if (at == Act.NOTIF || at == Act.CHARGE) {
@@ -736,6 +743,7 @@ public class MainActivity extends Activity {
             case Prefs.F_VOLUME: return Act.VOLUME;
             case Prefs.F_IDLE_TAP: return Act.INFO;
             case Prefs.F_MIC: return Act.MIC;
+            case Prefs.F_MODE: return Act.MODE;
             default: return 0;
         }
     }
