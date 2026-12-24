@@ -1,0 +1,167 @@
+package com.mert.ada;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** Tüm ayarlar ve varsayılan değerleri. */
+final class Prefs {
+    private Prefs() {}
+
+    static final String FILE = "ada";
+
+    // Boyut ve konum (dp)
+    static final String W = "w", H = "h", RADIUS = "radius", Y = "y", X = "x";
+    static final String ACTIVE_W = "activeW", EXPAND_W = "expandW", ACTIVE_H = "activeH", MEDIA_H = "mediaH";
+    // Boşta görünüm: 0 normal, 1 küçük, 2 gizli
+    static final String IDLE = "idle";
+    // Renk ve stil
+    static final String BG = "bg", ACCENT = "accent", GLOW = "glow", ART_COLOR = "artColor", OPACITY = "opacity";
+    // Animasyon
+    static final String SPEED = "speed", BOUNCE = "bounce", FX = "fx", HAPTIC = "haptic";
+    // Süreler (sn)
+    static final String NOTIF_SEC = "notifSec";
+    // Özellikler
+    static final String F_NOTIF = "fNotif", F_MEDIA = "fMedia", F_CHARGE = "fCharge", F_CHARGE_STAY = "fChargeStay",
+            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_CALL = "fCall", F_PROGRESS = "fProgress",
+            F_AUDIO = "fAudio", F_UNLOCK = "fUnlock", F_VOLUME = "fVolume", F_IDLE_TAP = "fIdleTap",
+            F_LOCK = "fLock", F_LANDSCAPE = "fLandscape", F_SWIPE_CLEAR = "fSwipeClear", F_ONGOING = "fOngoing",
+            F_PRIVATE = "fPrivate", ENABLED = "enabled",
+            F_HIDE_HEADSUP = "fHideHeadsUp", F_HIDE_SHADE = "fHideShade";
+    static final String COVER = "cover", CHARGE_STYLE = "chargeStyle", CHARGE_COLOR = "chargeColor", CHARGE_PCT = "chargePct",
+            CHARGE_ETA = "chargeEta", CHARGE_SEC = "chargeSec", CHARGE_VIBE = "chargeVibe", CHARGE_SOUND = "chargeSound",
+            PROG_STYLE = "progStyle", PROG_MARGIN = "progMargin", PROG_COLOR = "progColor", PROG_HIDE = "progHide",
+            F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
+    static final String IGNORED = "ignored";
+    // Kalibrasyondan gelen piksel ince ayarları
+    static final String XPX = "xPx", YPX = "yPx", WPX = "wPx", HPX = "hPx", CUTOUT = "showCutout";
+
+    static SharedPreferences sp(Context c) {
+        return c.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
+
+    static int i(Context c, String k) {
+        SharedPreferences p = sp(c);
+        if (k.startsWith("ew") && !p.contains(k)) return p.getInt(EXPAND_W, defInt(EXPAND_W)); // özellik kartı genişliği: yoksa genel
+        if ((Y.equals(k) || X.equals(k)) && !p.contains(k)) {
+            int[] a = autoPos(c, p.getInt(H, defInt(H)));
+            return Y.equals(k) ? a[1] : a[0];
+        }
+        return p.getInt(k, defInt(k));
+    }
+
+    /** Kamera deliğine göre otomatik x ve y (dp). Bulunamazsa durum çubuğunu ortalar. */
+    static int[] autoPos(Context c, int hDp) {
+        float d = c.getResources().getDisplayMetrics().density;
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+            android.view.Display disp = wm.getDefaultDisplay();
+            Object cut = android.view.Display.class.getMethod("getCutout").invoke(disp);
+            if (cut != null) {
+                android.graphics.Rect top = (android.graphics.Rect) cut.getClass().getMethod("getBoundingRectTop").invoke(cut);
+                if (top != null && !top.isEmpty() && top.top < 200 * d) {
+                    android.graphics.Point p = new android.graphics.Point();
+                    disp.getRealSize(p);
+                    int x = Math.round((top.centerX() - p.x / 2f) / d);
+                    int y = Math.round(top.centerY() / d - hDp / 2f);
+                    return new int[]{x, Math.max(0, y)};
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        int id = c.getResources().getIdentifier("status_bar_height", "dimen", "android");
+        float sb = id > 0 ? c.getResources().getDimensionPixelSize(id) / d : 28;
+        return new int[]{0, Math.max(1, Math.round((sb - hDp) / 2f))};
+    }
+
+    static void clearPos(Context c) {
+        sp(c).edit().remove(X).remove(Y).remove(XPX).remove(YPX).apply();
+    }
+
+    /** dp ayarı + piksel ince ayarı, piksel olarak */
+    static float px(Context c, String dpKey, String pxKey) {
+        float d = c.getResources().getDisplayMetrics().density;
+        return i(c, dpKey) * d + sp(c).getInt(pxKey, 0);
+    }
+
+    /** Ekranın üst kenarındaki kamera deliği (gerçek ekran koordinatları), yoksa null */
+    static android.graphics.Rect cutout(Context c) {
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+            Object cut = android.view.Display.class.getMethod("getCutout").invoke(wm.getDefaultDisplay());
+            if (cut == null) return null;
+            android.graphics.Rect top = (android.graphics.Rect) cut.getClass().getMethod("getBoundingRectTop").invoke(cut);
+            return top == null || top.isEmpty() ? null : top;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    static boolean b(Context c, String k) {
+        return sp(c).getBoolean(k, defBool(k));
+    }
+
+    static void put(Context c, String k, int v) {
+        sp(c).edit().putInt(k, v).apply();
+    }
+
+    static void put(Context c, String k, boolean v) {
+        sp(c).edit().putBoolean(k, v).apply();
+    }
+
+    static int defInt(String k) {
+        switch (k) {
+            case W: return 104;
+            case H: return 32;
+            case RADIUS: return 100;     // yarı yüksekliğin yüzdesi
+            case Y: return 8;
+            case X: return 0;
+            case ACTIVE_W: return 190;
+            case ACTIVE_H: return 42;    // etkinlikteki yükseklik
+            case MEDIA_H: return 200;    // müzik kartı yüksekliği
+            case EXPAND_W: return 94;    // ekran genişliğinin yüzdesi
+            case IDLE: return 0;
+            case BG: return 0xFF000000;
+            case ACCENT: return 0xFF4FC3FF;
+            case OPACITY: return 100;
+            case SPEED: return 100;      // yüzde; büyük = hızlı
+            case BOUNCE: return 50;      // yaylanma miktarı
+            case NOTIF_SEC: return 4;
+            case COVER: return 4;          // kamerayı örtme payı (dp)
+            case CHARGE_STYLE: return 3;   // 0 pil, 1 halka, 2 dalga, 3 kamera halkası
+            case CHARGE_COLOR: return 0xFF5BE38C;
+            case CHARGE_SEC: return 3;
+            case PROG_STYLE: return 0;     // 0 kamera halkası, 1 geniş ada
+            case PROG_MARGIN: return 5;    // kameranın etrafındaki pay (dp)
+            case PROG_COLOR: return 0xFF2E8BFF;
+            case UNLOCK_W: return 26;      // kilit açılınca adanın aşağı uzaması (dp)
+            case PROG_HIDE: return 3;      // sn sonra sadece halka kalır, 0 = hiç
+            default: return 0;
+        }
+    }
+
+    static boolean defBool(String k) {
+        switch (k) {
+            case F_VOLUME:
+            case F_PRIVATE:
+            case F_ONGOING:
+            case F_LANDSCAPE:
+            case CHARGE_SOUND:
+            case CALL_VIS:
+            case VINYL:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    static Set<String> ignored(Context c) {
+        return new HashSet<>(sp(c).getStringSet(IGNORED, new HashSet<String>()));
+    }
+
+    static void setIgnored(Context c, Set<String> s) {
+        sp(c).edit().putStringSet(IGNORED, new HashSet<>(s)).apply();
+    }
+}

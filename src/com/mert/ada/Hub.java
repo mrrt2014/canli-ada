@@ -1,0 +1,1979 @@
+package com.mert.ada;
+
+import android.app.KeyguardManager;
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
+import android.os.BatteryManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Adanın beyni: olayları toplar, neyin gösterileceğine karar verir. */
+final class Hub {
+    private static Hub inst;
+    static boolean calibrating;
+
+    static Hub get(Context c) {
+        if (inst == null) inst = new Hub(c.getApplicationContext());
+        return inst;
+    }
+
+    static Hub peek() {
+        return inst;
+    }
+
+    final Context app;
+    final Handler h = new Handler(Looper.getMainLooper());
+    private final List<IslandView> views = new ArrayList<>();
+    private IslandWindow window;
+    private Object windowOwner;
+
+    // Canlı etkinlikler (bildirim anahtarına göre)
+    private final Map<String, Act> live = new HashMap<>();
+    private final Map<String, String> sigs = new HashMap<>();
+    private Act temp;
+    private String expandedKey;
+    private String swapKey;           // baloncuğa dokunulunca öne alınan
+    private boolean screenOn = true;
+    private boolean shadeOpen;
+    private final java.util.Set<String> selfCancelled = new java.util.HashSet<>();
+    private final Map<String, Integer> copies = new HashMap<>();
+    private static final String COPY_CHANNEL = "kopya";
+
+    // Pil
+    private int level = -1, plugged = -1, temperature;
+    private boolean full;
+    private Act charge;
+
+    // Medya
+    private MediaSessionManager msm;
+    private ComponentName listener;
+    private MediaController media;
+    private Act mediaAct;
+    private long mediaPausedAt;
+    private boolean demoMedia;
+    private final Map<String, android.media.session.MediaSession.Token> mediaNotifs = new HashMap<>();
+
+    private NotificationListenerService notifService;
+    private final SharedPreferences.OnSharedPreferenceChangeListener prefListener;
+
+    private Hub(Context c) {
+        app = c;
+        registerSystem();
+        prefListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+            @Override
+            public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
+                for (IslandView v : views) v.loadPrefs();
+                if (window != null) window.applyVisibility();
+                if (key != null && (key.startsWith("charge") || Prefs.F_CHARGE_STAY.equals(key) || Prefs.F_CHARGE.equals(key))) updateCharge();
+                refresh();
+            }
+        };
+        Prefs.sp(c).registerOnSharedPreferenceChangeListener(prefListener);
+        startMicPoll();
+    }
+
+    // ---------------------------------------------------------------- görünümler / pencere
+
+    void addView(IslandView v) {
+        if (!views.contains(v)) views.add(v);
+        v.setScene(scene(), true);
+    }
+
+    void removeView(IslandView v) {
+        views.remove(v);
+    }
+
+    /** Erişilebilirlik hizmeti varsa o, yoksa bildirim hizmeti adayı taşır. */
+    void attachHost(android.app.Service s, int type, boolean preferred) {
+        if (window != null) {
+            if (windowOwner == s) return;
+            if (!preferred) return;
+            window.remove();
+            window = null;
+        }
+        try {
+            window = new IslandWindow(s, type, this);
+            windowOwner = s;
+            window.applyVisibility();
+        } catch (Throwable t) {
+            window = null;
+            windowOwner = null;
+        }
+    }
+
+    void detachHost(android.app.Service s) {
+        if (window != null && windowOwner == s) {
+            window.remove();
+            window = null;
+            windowOwner = null;
+            // Yedek: bildirim hizmeti hâlâ çalışıyorsa ve üstte gösterme izni varsa ona geç
+            if (notifService != null && s != notifService && canOverlay()) {
+                attachHost(notifService, IslandWindow.TYPE_APP_OVERLAY, false);
+            }
+        }
+    }
+
+    void setCalibrating(boolean on) {
+        calibrating = on;
+        for (IslandView v : views) v.loadPrefs();
+        if (window != null) window.applyVisibility();
+        refresh();
+    }
+
+    boolean hasWindow() {
+        return window != null;
+    }
+
+    boolean hostIsAccessibility() {
+        return window != null && windowOwner instanceof IslandService;
+    }
+
+    boolean canOverlay() {
+        return android.provider.Settings.canDrawOverlays(app);
+    }
+
+    void onConfigChanged(Configuration cfg) {
+        if (window != null) {
+            window.relayout();
+            window.applyVisibility();
+        }
+    }
+
+    boolean landscape() {
+        return app.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    boolean locked() {
+        KeyguardManager km = (KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+        return km != null && km.isKeyguardLocked();
+    }
+
+    boolean screenOn() {
+        return screenOn;
+    }
+
+    boolean shadeOpen() {
+        return shadeOpen;
+    }
+
+    void setShadeOpen(boolean open) {
+        if (open == shadeOpen) return;
+        shadeOpen = open;
+        if (window != null) window.applyVisibility();
+    }
+
+    // ---------------------------------------------------------------- sahne
+
+    static final class Scene {
+        int mode;      // IslandView.M_*
+        Act main, second;
+    }
+
+    Scene scene() {
+        Scene s = new Scene();
+        if (calibrating) {
+            s.mode = IslandView.M_IDLE;
+            return s;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (temp != null && temp.until > 0 && temp.until <= now) temp = null;
+        List<Act> lv = liveSorted();
+        if (temp != null) {
+            s.main = temp;
+            if (expandedKey != null && expandedKey.equals(temp.key)) s.mode = IslandView.M_EXPANDED;
+            else s.mode = temp.type == Act.NOTIF || (temp.type == Act.CHARGE) ? IslandView.M_BANNER : IslandView.M_COMPACT;
+            if (s.mode == IslandView.M_COMPACT && !lv.isEmpty()) s.second = lv.get(0);
+            return s;
+        }
+        if (lv.isEmpty()) {
+            expandedKey = null;
+            s.mode = IslandView.M_IDLE;
+            return s;
+        }
+        s.main = lv.get(0);
+        if (lv.size() > 1) s.second = lv.get(1);
+        if (expandedKey != null && expandedKey.equals(s.main.key)) {
+            s.mode = IslandView.M_EXPANDED;
+            s.second = null;
+        } else {
+            s.mode = IslandView.M_COMPACT;
+        }
+        return s;
+    }
+
+    private List<Act> liveSorted() {
+        List<Act> l = new ArrayList<>();
+        for (Act a : live.values()) {
+            if (a.type == Act.CALL && !Prefs.b(app, Prefs.F_CALL)) continue;
+            if (a.type == Act.CALL && a.voip && !micActive) continue; // sesli görüşme: mikrofon açıkken
+            if (a.type == Act.MIC && (!Prefs.b(app, Prefs.F_MIC) || hasVisibleCall())) continue;
+            if (a.type == Act.TIMER && !Prefs.b(app, Prefs.F_TIMER)) continue;
+            if (a.type == Act.PROGRESS && !Prefs.b(app, Prefs.F_PROGRESS)) continue;
+            l.add(a);
+        }
+        if (mediaAct != null && Prefs.b(app, Prefs.F_MEDIA)) l.add(mediaAct);
+        if (charge != null) l.add(charge);
+        java.util.Collections.sort(l, new java.util.Comparator<Act>() {
+            @Override
+            public int compare(Act a, Act b) {
+                int pa = a.priority + (a.key != null && a.key.equals(swapKey) ? 100 : 0);
+                int pb = b.priority + (b.key != null && b.key.equals(swapKey) ? 100 : 0);
+                return pb - pa;
+            }
+        });
+        return l;
+    }
+
+    private final Runnable refreshR = new Runnable() {
+        @Override
+        public void run() {
+            refresh();
+        }
+    };
+
+    void refresh() {
+        Scene s = scene();
+        for (IslandView v : views) v.setScene(s, false);
+        h.removeCallbacks(refreshR);
+        if (temp != null && temp.until > 0) {
+            h.postAtTime(refreshR, temp.until + 5);
+        }
+    }
+
+    void showTemp(Act a, long ms) {
+        a.until = SystemClock.uptimeMillis() + ms;
+        a.tempTotal = ms;
+        if (a.key == null) a.key = "temp" + a.type;
+        temp = a;
+        if (expandedKey != null && !expandedKey.equals(a.key)) expandedKey = null;
+        refresh();
+    }
+
+    // ---------------------------------------------------------------- dokunma eylemleri
+
+    // ---------------------------------------------------------------- güncelleme
+
+    private void dailyUpdateCheck() {
+        if (!Prefs.b(app, Prefs.UPD_AUTO)) return;
+        long last = Prefs.sp(app).getLong("updLast", 0);
+        if (System.currentTimeMillis() - last < 24L * 3600 * 1000) return;
+        Updater.check(app, new Updater.Result() {
+            @Override
+            public void done(String newer, String apkUrl, String error) {
+                if (newer == null) return;
+                Act a = new Act(Act.NOTIF);
+                a.key = "update";
+                a.pkg = app.getPackageName();
+                a.appIcon = appIcon(a.pkg);
+                a.title = "Canlı Ada " + newer + " hazır";
+                a.text = "Güncellemek için dokun";
+                a.side = "Canlı Ada";
+                a.color = Prefs.i(app, Prefs.ACCENT);
+                Intent i = new Intent(app, MainActivity.class);
+                i.putExtra("update", true);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                a.intent = PendingIntent.getActivity(app, 7, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                showTemp(a, 8000);
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------- mikrofon ve arama
+
+    boolean micActive;
+    private float otherLevel = -1f;     // karşı tarafın ses seviyesi 0..1, ölçülemezse -1
+    private android.media.audiofx.Visualizer vis;
+    private boolean visFailed;
+
+    private final Runnable micPoll = new Runnable() {
+        @Override
+        public void run() {
+            h.removeCallbacks(this);
+            boolean on = false;
+            try {
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                Object l = am.getClass().getMethod("getActiveRecordingConfigurations").invoke(am);
+                // kendi ses ölçümümüz de bir kayıt sayılır: onu çıkar
+                on = l instanceof List && ((List<?>) l).size() > (recording ? 1 : 0);
+            } catch (Throwable ignored) {
+            }
+            if (on != micActive) {
+                micActive = on;
+                if (on && Prefs.b(app, Prefs.F_MIC)) {
+                    Act a = new Act(Act.MIC);
+                    a.key = "mic";
+                    a.icon = Icons.MIC;
+                    a.color = 0xFFFF453A;
+                    a.title = "Mikrofon kullanımda";
+                    a.text = "Bir uygulama mikrofonu kullanıyor";
+                    a.since = SystemClock.uptimeMillis();
+                    a.priority = 38;
+                    live.put(a.key, a);
+                    scheduleIntro();
+                } else {
+                    live.remove("mic");
+                }
+                for (Act c : live.values()) if (c.type == Act.CALL && c.voip) c.since = SystemClock.uptimeMillis();
+                refresh();
+            }
+            updateVisualizer();
+            if (screenOn) h.postDelayed(this, 1000);
+        }
+    };
+
+    void startMicPoll() {
+        h.post(micPoll);
+    }
+
+    boolean hasVisibleCall() {
+        for (Act a : live.values()) {
+            if (a.type == Act.CALL && Prefs.b(app, Prefs.F_CALL) && (!a.voip || micActive)) return true;
+        }
+        return false;
+    }
+
+    /** Arama/mikrofon girişi: önce simge, sonra kameraya küçülür */
+    boolean intro(Act a) {
+        return a != null && SystemClock.uptimeMillis() - a.since < 2500;
+    }
+
+    private void scheduleIntro() {
+        h.removeCallbacks(ringR);
+        h.postDelayed(ringR, 2600);
+    }
+
+    /** 0..1 karşı tarafın sesi; ölçülemiyorsa -1 (görünüm yumuşak nabız gösterir) */
+    float otherLevel() {
+        return otherLevel;
+    }
+
+    boolean visWorks() {
+        return vis != null && !visFailed;
+    }
+
+    private final Runnable visPoll = new Runnable() {
+        @Override
+        public void run() {
+            if (vis == null) return;
+            try {
+                android.media.audiofx.Visualizer.MeasurementPeakRms m = new android.media.audiofx.Visualizer.MeasurementPeakRms();
+                vis.getMeasurementPeakRms(m);
+                float lv = Math.max(0f, Math.min(1f, (m.mRms + 5500f) / 4500f));
+                if (lv < 0.12f) lv = 0f; // sessizlikte halka normale döner
+                otherLevel = otherLevel < 0 ? lv : otherLevel * 0.6f + lv * 0.4f;
+            } catch (Throwable t) {
+                visFailed = true;
+                otherLevel = -1f;
+                releaseVis();
+                return;
+            }
+            h.postDelayed(this, 80);
+        }
+    };
+
+    // ---- kendi sesin: erişilebilirlik katmanı ekrandayken Android bazı telefonlarda eşzamanlı kayda izin verir
+    private volatile boolean recording;
+    private volatile float myLevel = -1f;
+    private volatile boolean recFailed;
+    private Thread recThread;
+
+    float myLevel() {
+        return myLevel;
+    }
+
+    boolean myVoiceWorks() {
+        return recording && !recFailed && myLevel >= 0;
+    }
+
+    private void updateMyVoice(boolean want) {
+        if (want && recThread == null && !recFailed) {
+            recording = true;
+            recThread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    android.media.AudioRecord ar = null;
+                    try {
+                        int rate = 16000;
+                        int min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO,
+                                android.media.AudioFormat.ENCODING_PCM_16BIT);
+                        ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, rate,
+                                android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096));
+                        ar.startRecording();
+                        short[] buf = new short[800];
+                        long silentSince = SystemClock.uptimeMillis();
+                        while (recording) {
+                            int n = ar.read(buf, 0, buf.length);
+                            if (n <= 0) break;
+                            double sum = 0;
+                            int peak = 0;
+                            for (int i = 0; i < n; i++) {
+                                sum += buf[i] * (double) buf[i];
+                                peak = Math.max(peak, Math.abs(buf[i]));
+                            }
+                            if (peak == 0) {
+                                // Android bizi susturuyor: ölçemiyoruz
+                                if (SystemClock.uptimeMillis() - silentSince > 2500) {
+                                    recFailed = true;
+                                    break;
+                                }
+                                continue;
+                            }
+                            silentSince = SystemClock.uptimeMillis();
+                            double rms = Math.sqrt(sum / n);
+                            double db = 20 * Math.log10(Math.max(1, rms));
+                            float lv = (float) Math.max(0, Math.min(1, (db - 48) / 24));
+                            if (lv < 0.12f) lv = 0;
+                            myLevel = myLevel < 0 ? lv : myLevel * 0.6f + lv * 0.4f;
+                        }
+                    } catch (Throwable t) {
+                        recFailed = true;
+                    } finally {
+                        try {
+                            if (ar != null) {
+                                ar.stop();
+                                ar.release();
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                        recording = false;
+                        myLevel = -1f;
+                    }
+                }
+            }, "AdaSes");
+            recThread.start();
+        } else if (!want && recThread != null) {
+            recording = false;
+            recThread = null;
+            myLevel = -1f;
+        }
+        if (recThread != null && !recording) recThread = null;
+    }
+
+    private void updateVisualizer() {
+        boolean want = hasVisibleCall() && Prefs.b(app, Prefs.CALL_VIS) && !visFailed
+                && app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        updateMyVoice(hasVisibleCall() && Prefs.b(app, Prefs.CALL_VIS)
+                && app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+        if (want && vis == null) {
+            try {
+                vis = new android.media.audiofx.Visualizer(0);
+                vis.setMeasurementMode(android.media.audiofx.Visualizer.MEASUREMENT_MODE_PEAK_RMS);
+                vis.setEnabled(true);
+                h.post(visPoll);
+            } catch (Throwable t) {
+                visFailed = true;
+                releaseVis();
+            }
+        } else if (!want && vis != null) {
+            releaseVis();
+        }
+    }
+
+    private void releaseVis() {
+        h.removeCallbacks(visPoll);
+        try {
+            if (vis != null) {
+                vis.setEnabled(false);
+                vis.release();
+            }
+        } catch (Throwable ignored) {
+        }
+        vis = null;
+        otherLevel = -1f;
+    }
+
+    private Drawable callPhoto(Notification n) {
+        try {
+            Object person = n.extras.get("android.callPerson");
+            if (person != null) {
+                Object ic = person.getClass().getMethod("getIcon").invoke(person);
+                if (ic instanceof Icon) {
+                    Drawable dd = ((Icon) ic).loadDrawable(app);
+                    if (dd != null) return dd;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return largeIcon(n);
+    }
+
+    /** İndirmede yan parçalar gizlenip sadece kamera halkası mı kaldı */
+    boolean ringOnly(Act a) {
+        if (a == null || a.type != Act.PROGRESS || Prefs.i(app, Prefs.PROG_STYLE) != 0) return false;
+        int sec = Prefs.i(app, Prefs.PROG_HIDE);
+        if (sec <= 0) return false;
+        return SystemClock.uptimeMillis() - a.since >= sec * 1000L;
+    }
+
+    private void scheduleRingOnly() {
+        int sec = Prefs.i(app, Prefs.PROG_HIDE);
+        if (sec > 0) {
+            h.removeCallbacks(ringR);
+            h.postDelayed(ringR, sec * 1000L + 60);
+        }
+    }
+
+    private final Runnable ringR = new Runnable() {
+        @Override
+        public void run() {
+            refresh();
+        }
+    };
+
+    void tap(Act a) {
+        if (a != null && a.type == Act.MEDIA && !a.key.equals(expandedKey)) {
+            // müzik: dokunmak kartı açmaz (büyük kart sadece basılı tutunca)
+            return;
+        }
+        if (a != null && ringOnly(a) && !a.key.equals(expandedKey)) {
+            // sadece halka varken dokununca yanlar kısa süre geri gelir
+            a.since = SystemClock.uptimeMillis();
+            scheduleRingOnly();
+            refresh();
+            return;
+        }
+        if (a == null) {
+            if (Prefs.b(app, Prefs.F_IDLE_TAP)) showInfo();
+            return;
+        }
+        if (a.type == Act.INFO || a.type == Act.RINGER || a.type == Act.UNLOCK || a.type == Act.AUDIO
+                || a.type == Act.VOLUME || a.type == Act.LOWBAT) {
+            dismissTemp();
+            return;
+        }
+        if (a.key != null && a.key.equals(expandedKey)) {
+            collapse();
+        } else {
+            expandedKey = a.key;
+            if (temp == a) temp.until = SystemClock.uptimeMillis() + 9000;
+            refresh();
+        }
+        restartCollapseTimer();
+    }
+
+    void tapSecond(Act a) {
+        if (a == null) return;
+        swapKey = a.key;
+        expandedKey = null;
+        refresh();
+    }
+
+    private final Runnable autoCollapse = new Runnable() {
+        @Override
+        public void run() {
+            if (expandedKey != null) collapse();
+        }
+    };
+
+    void restartCollapseTimer() {
+        h.removeCallbacks(autoCollapse);
+        if (expandedKey != null) h.postDelayed(autoCollapse, mediaAct != null && expandedKey.equals(mediaAct.key) ? 12000 : 8000);
+    }
+
+    void collapse() {
+        if (expandedKey != null && temp != null && expandedKey.equals(temp.key)) temp = null;
+        expandedKey = null;
+        refresh();
+    }
+
+    void dismissTemp() {
+        temp = null;
+        expandedKey = null;
+        refresh();
+    }
+
+    /** Yukarı kaydırma: geçici olayı kapatır, istenirse bildirimi de siler. */
+    void swipeUp(Act a) {
+        if (a != null && a.type == Act.NOTIF && Prefs.b(app, Prefs.F_SWIPE_CLEAR) && a.key != null) {
+            cancelCopy(a.key);
+            if (notifService != null) {
+                try {
+                    notifService.cancelNotification(a.key);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        if (temp != null) dismissTemp();
+        else collapse();
+    }
+
+    void open(Act a) {
+        if (a == null) return;
+        PendingIntent pi = a.intent;
+        boolean ok = false;
+        if (a.type == Act.NOTIF) cancelCopy(a.key);
+        if (pi != null) {
+            try {
+                Bundle opts = null;
+                try {
+                    android.app.ActivityOptions ao = android.app.ActivityOptions.makeBasic();
+                    ao.getClass().getMethod("setPendingIntentBackgroundActivityStartMode", int.class).invoke(ao, 1);
+                    opts = ao.toBundle();
+                } catch (Throwable ignored) {
+                }
+                pi.send(app, 0, null, null, null, null, opts);
+                ok = true;
+            } catch (Throwable ignored) {
+            }
+        }
+        if (!ok && a.pkg != null) {
+            Intent li = app.getPackageManager().getLaunchIntentForPackage(a.pkg);
+            if (li != null) {
+                li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    app.startActivity(li);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        if (temp == a) temp = null;
+        expandedKey = null;
+        refresh();
+    }
+
+    /** Basılı tutma: her özellikte büyük karta aç, zaten açıksa uygulamayı aç. Boşta: saat kartı. */
+    void longPress(Act a) {
+        if (a == null) {
+            Act in = infoAct();
+            showTemp(in, 9000);
+            expandedKey = in.key;
+            refresh();
+            restartCollapseTimer();
+            return;
+        }
+        if (a.key != null && a.key.equals(expandedKey)) {
+            if (a.intent != null || (a.pkg != null && !"demo".equals(a.pkg) && !app.getPackageName().equals(a.pkg))) open(a);
+            else collapse();
+            return;
+        }
+        expandedKey = a.key;
+        if (temp == a) temp.until = SystemClock.uptimeMillis() + 9000;
+        refresh();
+        restartCollapseTimer();
+    }
+
+    /** Bildirimin kendi düğmesi (duraklat, durdur, kapat gibi) */
+    static Act replyAct;
+    static Act.Btn replyBtn;
+
+    void action(Act a, int index) {
+        if (a == null || a.btns == null || index < 0 || index >= a.btns.size()) return;
+        Act.Btn b = a.btns.get(index);
+        if (b.needsText()) {
+            // yanıt yazmak için küçük bir pencere aç
+            replyAct = a;
+            replyBtn = b;
+            Intent i = new Intent(app, ReplyActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            try {
+                app.startActivity(i);
+            } catch (Throwable ignored) {
+            }
+            collapse();
+            return;
+        }
+        try {
+            b.pi.send(app, 0, null, null, null, null, balOptions());
+        } catch (Throwable ignored) {
+        }
+        restartCollapseTimer();
+    }
+
+    static Bundle balOptions() {
+        try {
+            android.app.ActivityOptions ao = android.app.ActivityOptions.makeBasic();
+            ao.getClass().getMethod("setPendingIntentBackgroundActivityStartMode", int.class).invoke(ao, 1);
+            return ao.toBundle();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- adanın kendi zamanlayıcısı / kronometresi
+
+    private final Runnable ownTimerEnd = new Runnable() {
+        @Override
+        public void run() {
+            Act t = live.get("ownTimer");
+            if (t == null || t.paused) return;
+            long left = t.base - System.currentTimeMillis();
+            if (left > 300) {
+                h.postDelayed(this, left);
+                return;
+            }
+            live.remove("ownTimer");
+            if (expandedKey != null && expandedKey.equals("ownTimer")) expandedKey = null;
+            Act f = new Act(Act.NOTIF);
+            f.key = "ownTimerDone";
+            f.pkg = app.getPackageName();
+            f.appIcon = appIcon(f.pkg);
+            f.title = "Süre doldu";
+            f.text = t.text;
+            f.side = "Canlı Ada";
+            f.color = 0xFFFFA43A;
+            showTemp(f, 8000);
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) app.getSystemService(Context.VIBRATOR_SERVICE);
+                if (v != null) v.vibrate(new long[]{0, 400, 200, 400, 200, 400}, -1);
+                final android.media.Ringtone rt = android.media.RingtoneManager.getRingtone(app,
+                        android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));
+                if (rt != null) {
+                    rt.play();
+                    h.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                rt.stop();
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    }, 5000);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+    };
+
+    private void startOwnTimer(long ms) {
+        Act a = new Act(Act.TIMER);
+        a.key = "ownTimer";
+        a.pkg = app.getPackageName();
+        a.appIcon = appIcon(a.pkg);
+        a.icon = Icons.TIMER;
+        a.color = 0xFFFFA43A;
+        a.title = "Zamanlayıcı";
+        a.text = fmtMin(ms);
+        a.countDown = true;
+        a.base = System.currentTimeMillis() + ms;
+        a.priority = 35;
+        live.put(a.key, a);
+        if (temp != null && temp.type == Act.SETUP) temp = null;
+        expandedKey = a.key;
+        h.removeCallbacks(ownTimerEnd);
+        h.postDelayed(ownTimerEnd, ms);
+        refresh();
+        restartCollapseTimer();
+    }
+
+    private void startOwnWatch() {
+        Act a = new Act(Act.TIMER);
+        a.key = "ownWatch";
+        a.pkg = app.getPackageName();
+        a.appIcon = appIcon(a.pkg);
+        a.icon = Icons.CLOCK;
+        a.color = 0xFF4FC3FF;
+        a.title = "Kronometre";
+        a.text = "Canlı Ada";
+        a.countDown = false;
+        a.base = System.currentTimeMillis();
+        a.priority = 34;
+        live.put(a.key, a);
+        if (temp != null) temp = null;
+        expandedKey = a.key;
+        refresh();
+        restartCollapseTimer();
+    }
+
+    private static String fmtMin(long ms) {
+        long s = ms / 1000;
+        return s >= 60 ? (s / 60) + " dk" + (s % 60 > 0 ? " " + (s % 60) + " sn" : "") : s + " sn";
+    }
+
+    private void ownTimerCmd(int code) {
+        Act t = live.get(code <= -64 && code >= -66 ? "ownWatch" : "ownTimer");
+        if (t == null) return;
+        long now = System.currentTimeMillis();
+        switch (code) {
+            case -60: // +10 sn
+            case -61: // +1 dk
+                long add = code == -60 ? 10000 : 60000;
+                if (t.paused) t.remain += add;
+                else {
+                    t.base += add;
+                    h.removeCallbacks(ownTimerEnd);
+                    h.postDelayed(ownTimerEnd, Math.max(0, t.base - now));
+                }
+                break;
+            case -62: // duraklat / devam
+                if (t.paused) {
+                    t.paused = false;
+                    t.base = now + t.remain;
+                    h.postDelayed(ownTimerEnd, t.remain);
+                } else {
+                    t.paused = true;
+                    t.remain = Math.max(0, t.base - now);
+                    h.removeCallbacks(ownTimerEnd);
+                }
+                break;
+            case -63: // iptal
+                live.remove("ownTimer");
+                h.removeCallbacks(ownTimerEnd);
+                expandedKey = null;
+                break;
+            case -64: // kronometre duraklat / devam
+                if (t.paused) {
+                    t.paused = false;
+                    t.base = now - t.remain;
+                } else {
+                    t.paused = true;
+                    t.remain = now - t.base;
+                }
+                break;
+            case -65: // kronometre sıfırla
+                t.paused = true;
+                t.remain = 0;
+                t.base = now;
+                break;
+            case -66: // kronometreyi kapat
+                live.remove("ownWatch");
+                expandedKey = null;
+                break;
+        }
+        refresh();
+        restartCollapseTimer();
+    }
+
+    void mediaCmd(int cmd) {
+        if (media == null || demoMedia) {
+            if (mediaAct != null && "demo".equals(mediaAct.pkg)) {
+                if (cmd == 0) {
+                    mediaAct.playing = !mediaAct.playing;
+                    mediaAct.posMs = mediaAct.mediaPos();
+                    mediaAct.posAt = SystemClock.elapsedRealtime();
+                }
+                refresh();
+            }
+            return;
+        }
+        MediaController.TransportControls tc = media.getTransportControls();
+        PlaybackState st = media.getPlaybackState();
+        switch (cmd) {
+            case 0:
+                if (st != null && st.getState() == PlaybackState.STATE_PLAYING) tc.pause();
+                else tc.play();
+                break;
+            case 1:
+                tc.skipToNext();
+                break;
+            case -1:
+                tc.skipToPrevious();
+                break;
+        }
+        restartCollapseTimer();
+    }
+
+    void seek(float frac) {
+        if (mediaAct == null) return;
+        long pos = (long) (frac * mediaAct.durMs);
+        if (media != null) media.getTransportControls().seekTo(pos);
+        else {
+            mediaAct.posMs = pos;
+            mediaAct.posAt = SystemClock.elapsedRealtime();
+            refresh();
+        }
+        restartCollapseTimer();
+    }
+
+    void showInfo() {
+        showTemp(infoAct(), 2500);
+    }
+
+    private Act infoAct() {
+        Act a = new Act(Act.INFO);
+        a.key = "info";
+        a.icon = Icons.CLOCK;
+        a.color = Prefs.i(app, Prefs.ACCENT);
+        a.progress = level < 0 ? -1 : level / 100f;
+        a.playing = plugged > 0;
+        return a;
+    }
+
+    /** Büyük kartlardaki özel düğmeler */
+    void special(Act a, int code) {
+        try {
+            if (code >= -12 && code <= -10) {
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                int mode = code == -10 ? AudioManager.RINGER_MODE_NORMAL
+                        : code == -11 ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_SILENT;
+                try {
+                    am.setRingerMode(mode);
+                } catch (SecurityException se) {
+                    // Sessiz mod için "Rahatsız Etmeyin erişimi" gerekir
+                    startSettings("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS");
+                }
+            } else if (code == -20 || code == -21) {
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                        code == -20 ? AudioManager.ADJUST_LOWER : AudioManager.ADJUST_RAISE, 0);
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                if (a != null && max > 0) a.progress = am.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) max;
+            } else if (code == -30) {
+                startSettings(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS);
+            } else if (code == -40) {
+                Intent i = new Intent(app, MainActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                app.startActivity(i);
+                collapse();
+                return;
+            } else if (code == -50) {
+                startSettings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
+            } else if (code == -90) { // sessize al
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                am.setMicrophoneMute(!am.isMicrophoneMute());
+            } else if (code == -91) { // hoparlör
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                am.setSpeakerphoneOn(!am.isSpeakerphoneOn());
+            } else if (code == -92) { // kapat (bildirimde kapatma düğmesi yoksa telefon aramasını bitirmeyi dene)
+                try {
+                    Object tm = app.getSystemService("telecom");
+                    tm.getClass().getMethod("endCall").invoke(tm);
+                } catch (Throwable ignored) {
+                }
+            } else if (code == -80) {
+                startSettings("android.settings.PRIVACY_SETTINGS");
+            } else if (code == -31) {
+                startSettings(Intent.ACTION_POWER_USAGE_SUMMARY);
+            } else if (code <= -60 && code >= -66) {
+                ownTimerCmd(code);
+                return;
+            } else if (code <= -70 && code >= -73) {
+                long[] mins = {1, 5, 10, 25};
+                startOwnTimer(mins[-70 - code] * 60000L);
+                return;
+            } else if (code == -74) {
+                Act st = new Act(Act.SETUP);
+                st.key = "setup";
+                st.icon = Icons.TIMER;
+                st.color = 0xFFFFA43A;
+                showTemp(st, 9000);
+                expandedKey = st.key;
+                refresh();
+                restartCollapseTimer();
+                return;
+            } else if (code == -75) {
+                startOwnWatch();
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        if (temp != null && temp == a) temp.until = SystemClock.uptimeMillis() + 9000;
+        restartCollapseTimer();
+        refresh();
+    }
+
+    private void startSettings(String action) {
+        try {
+            Intent i = new Intent(action);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            app.startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    boolean micMuted() {
+        AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        return am != null && am.isMicrophoneMute();
+    }
+
+    boolean speakerOn() {
+        AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        return am != null && am.isSpeakerphoneOn();
+    }
+
+    /** Ses kartı için şu anki müzik sesi */
+    Act volumeAct() {
+        Act a = new Act(Act.VOLUME);
+        a.icon = Icons.VOLUME;
+        a.key = "volume";
+        a.color = Prefs.i(app, Prefs.ACCENT);
+        AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        int max = am != null ? am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) : 0;
+        a.progress = max > 0 ? am.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) max : 0;
+        return a;
+    }
+
+    // ---------------------------------------------------------------- sistem olayları
+
+    private void reg(BroadcastReceiver r, IntentFilter f) {
+        try {
+            // API 33+: dışa açık bayrağı
+            app.getClass().getMethod("registerReceiver", BroadcastReceiver.class, IntentFilter.class, int.class)
+                    .invoke(app, r, f, 2);
+        } catch (Throwable t) {
+            try {
+                app.registerReceiver(r, f);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void registerSystem() {
+        reg(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                onBattery(i, isInitialStickyBroadcast());
+            }
+        }, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+
+        reg(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                if (isInitialStickyBroadcast()) return;
+                if (!Prefs.b(app, Prefs.F_RINGER)) return;
+                int m = i.getIntExtra(AudioManager.EXTRA_RINGER_MODE, -1);
+                Act a = ringerAct(m);
+                if (temp != null && temp.type == Act.RINGER && temp.key.equals(expandedKey)) {
+                    // büyük kart açıkken: yerinde güncelle
+                    temp.icon = a.icon;
+                    temp.side = a.side;
+                    temp.color = a.color;
+                    temp.mode = a.mode;
+                    temp.until = SystemClock.uptimeMillis() + 6000;
+                    refresh();
+                    return;
+                }
+                showTemp(a, 1800);
+            }
+        }, new IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION));
+
+        IntentFilter sf = new IntentFilter();
+        sf.addAction(Intent.ACTION_SCREEN_ON);
+        sf.addAction(Intent.ACTION_SCREEN_OFF);
+        sf.addAction(Intent.ACTION_USER_PRESENT);
+        reg(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                String a = i.getAction();
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) {
+                    screenOn = false;
+                    shadeOpen = false;
+                    expandedKey = null;
+                    if (temp != null && temp.type != Act.NOTIF) temp = null;
+                } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
+                    screenOn = true;
+                    startMicPoll();
+                    dailyUpdateCheck();
+                } else if (Intent.ACTION_USER_PRESENT.equals(a)) {
+                    screenOn = true;
+                    if (Prefs.b(app, Prefs.F_UNLOCK)) {
+                        Act u = new Act(Act.UNLOCK);
+                        u.icon = Icons.LOCK;
+                        u.color = 0xFFFFFFFF;
+                        showTemp(u, 1300);
+                    }
+                }
+                for (IslandView v : views) v.setActive(screenOn);
+                if (window != null) window.applyVisibility();
+                refresh();
+            }
+        }, sf);
+
+        reg(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                if (!Prefs.b(app, Prefs.F_VOLUME)) return;
+                int stream = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
+                if (stream != AudioManager.STREAM_MUSIC && stream != AudioManager.STREAM_RING) return;
+                int v = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", 0);
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                int max = am != null ? am.getStreamMaxVolume(stream) : 15;
+                Act a = new Act(Act.VOLUME);
+                a.icon = Icons.VOLUME;
+                a.progress = max > 0 ? v / (float) max : 0;
+                a.color = Prefs.i(app, Prefs.ACCENT);
+                a.key = "volume";
+                if (temp != null && temp.type == Act.VOLUME) {
+                    temp.progress = a.progress;
+                    temp.until = SystemClock.uptimeMillis() + 1500;
+                    refresh();
+                } else {
+                    showTemp(a, 1500);
+                }
+            }
+        }, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
+
+        try {
+            AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            final long readyAt = SystemClock.uptimeMillis() + 2000;
+            am.registerAudioDeviceCallback(new AudioDeviceCallback() {
+                @Override
+                public void onAudioDevicesAdded(AudioDeviceInfo[] d) {
+                    audioDevices(d, true, readyAt);
+                }
+
+                @Override
+                public void onAudioDevicesRemoved(AudioDeviceInfo[] d) {
+                    audioDevices(d, false, readyAt);
+                }
+            }, h);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    Act ringerAct(int m) {
+        Act a = new Act(Act.RINGER);
+        a.mode = m;
+        a.title = "Zil modu";
+        if (m == AudioManager.RINGER_MODE_SILENT) {
+            a.icon = Icons.BELL_OFF;
+            a.side = "Sessiz";
+            a.color = 0xFFFF5A4E;
+        } else if (m == AudioManager.RINGER_MODE_VIBRATE) {
+            a.icon = Icons.VIBRATE;
+            a.side = "Titreşim";
+            a.color = 0xFFFFB443;
+        } else {
+            a.icon = Icons.BELL;
+            a.side = "Zil açık";
+            a.color = 0xFFFFFFFF;
+        }
+        return a;
+    }
+
+    private void audioDevices(AudioDeviceInfo[] ds, boolean added, long readyAt) {
+        if (SystemClock.uptimeMillis() < readyAt || !Prefs.b(app, Prefs.F_AUDIO)) return;
+        for (AudioDeviceInfo d : ds) {
+            if (!d.isSink()) continue;
+            int t = d.getType();
+            boolean bt = t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == 26 || t == 27;
+            boolean wired = t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == 22;
+            if (!bt && !wired) continue;
+            Act a = new Act(Act.AUDIO);
+            a.icon = bt ? Icons.BLUETOOTH : Icons.HEADPHONES;
+            CharSequence n = d.getProductName();
+            String name = n == null ? "" : n.toString().trim();
+            if (name.isEmpty() || name.equalsIgnoreCase(android.os.Build.MODEL)) name = bt ? "Bluetooth" : "Kulaklık";
+            a.title = name;
+            a.side = added ? "Bağlandı" : "Ayrıldı";
+            a.color = added ? 0xFF5BE38C : 0xFFB0B0B8;
+            showTemp(a, 2200);
+            return;
+        }
+    }
+
+    private void onBattery(Intent i, boolean initial) {
+        int lv = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        int sc = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int pct = sc > 0 && lv >= 0 ? Math.round(lv * 100f / sc) : -1;
+        int pl = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+        temperature = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+        int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        int oldLevel = level, oldPl = plugged;
+        level = pct;
+        plugged = pl;
+        boolean nowFull = status == BatteryManager.BATTERY_STATUS_FULL || pct >= 100;
+        if (!initial && oldPl >= 0) {
+            if (oldPl == 0 && pl > 0 && Prefs.b(app, Prefs.F_CHARGE)) {
+                Act a = chargeAct(true);
+                a.key = "chargeIn";
+                showTemp(a, Prefs.i(app, Prefs.CHARGE_SEC) * 1000L);
+                chargeFeedback();
+            } else if (oldPl > 0 && pl == 0 && Prefs.b(app, Prefs.F_CHARGE) && temp != null && "chargeIn".equals(temp.key)) {
+                dismissTemp();
+            }
+            if (pl == 0 && Prefs.b(app, Prefs.F_LOWBAT) && oldLevel > pct && (pct == 20 || pct == 10 || pct == 5)) {
+                Act a = new Act(Act.LOWBAT);
+                a.icon = Icons.BATTERY_LOW;
+                a.color = 0xFFFF5A4E;
+                a.side = "%" + pct;
+                a.progress = pct / 100f;
+                showTemp(a, 3000);
+            }
+            if (pl > 0 && nowFull && !full && Prefs.b(app, Prefs.F_CHARGE)) {
+                Act a = chargeAct(true);
+                a.key = "chargeFull";
+                a.title = "Şarj doldu";
+                showTemp(a, 2600);
+            }
+        }
+        full = nowFull;
+        updateCharge();
+        refresh();
+    }
+
+    private Act chargeAct(boolean big) {
+        Act a = new Act(Act.CHARGE);
+        a.icon = Icons.BOLT;
+        a.color = Prefs.i(app, Prefs.CHARGE_COLOR);
+        a.progress = level / 100f;
+        a.side = "%" + Math.max(0, level);
+        a.title = full ? "Şarj doldu" : "Şarj oluyor";
+        String src = plugged == BatteryManager.BATTERY_PLUGGED_AC ? "Adaptör"
+                : plugged == BatteryManager.BATTERY_PLUGGED_USB ? "USB"
+                : plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS ? "Kablosuz" : "Kablo";
+        a.text = src + (temperature > 0 ? " · " + (temperature / 10) + "°C" : "");
+        if (Prefs.b(app, Prefs.CHARGE_ETA) && !full) {
+            try {
+                BatteryManager bm = (BatteryManager) app.getSystemService(Context.BATTERY_SERVICE);
+                long ms = (Long) bm.getClass().getMethod("computeChargeTimeRemaining").invoke(bm);
+                if (ms > 0) {
+                    long min = Math.max(1, ms / 60000);
+                    a.text += " · " + (min >= 60 ? (min / 60) + " sa " + (min % 60) + " dk" : min + " dk") + "da dolar";
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        a.priority = 10;
+        a.key = big ? "chargeBig" : "charge";
+        a.playing = big;
+        return a;
+    }
+
+    private void chargeFeedback() {
+        if (Prefs.b(app, Prefs.CHARGE_VIBE)) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) app.getSystemService(Context.VIBRATOR_SERVICE);
+                if (v != null) v.vibrate(new long[]{0, 35, 70, 35}, -1);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (Prefs.b(app, Prefs.CHARGE_SOUND)) {
+            try {
+                android.media.Ringtone rt = android.media.RingtoneManager.getRingtone(app,
+                        android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
+                if (rt != null) rt.play();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void updateCharge() {
+        if (plugged > 0 && Prefs.b(app, Prefs.F_CHARGE) && Prefs.b(app, Prefs.F_CHARGE_STAY)) {
+            if (charge == null) charge = chargeAct(false);
+            Act n = chargeAct(false);
+            charge.progress = n.progress;
+            charge.side = n.side;
+            charge.title = n.title;
+            charge.text = n.text;
+            charge.color = n.color;
+        } else {
+            charge = null;
+        }
+    }
+
+    int level() {
+        return level;
+    }
+
+    boolean charging() {
+        return plugged > 0;
+    }
+
+    // ---------------------------------------------------------------- bildirimler
+
+    void listenerConnected(NotificationListenerService s) {
+        notifService = s;
+        listener = new ComponentName(s, NotifService.class);
+        try {
+            StatusBarNotification[] all = s.getActiveNotifications();
+            if (all != null) for (StatusBarNotification sbn : all) posted(sbn, true);
+        } catch (Throwable ignored) {
+        }
+        startMedia();
+        refresh();
+    }
+
+    void listenerDisconnected(NotificationListenerService s) {
+        if (notifService == s) notifService = null;
+        live.clear();
+        stopMedia();
+        refresh();
+    }
+
+    boolean listenerOn() {
+        return notifService != null;
+    }
+
+    void posted(StatusBarNotification sbn, boolean initial) {
+        String pkg = sbn.getPackageName();
+        if (app.getPackageName().equals(pkg)) return;
+        if (Prefs.ignored(app).contains(pkg)) return;
+        Notification n = sbn.getNotification();
+        if (n == null) return;
+        Bundle ex = n.extras;
+        if (ex == null) ex = new Bundle();
+        if (ex.containsKey(Notification.EXTRA_MEDIA_SESSION)) { // müzik: oturumu bildirimden de yakala
+            mediaFromNotification(ex, sbn.getKey());
+            return;
+        }
+        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        String key = sbn.getKey();
+        String title = str(ex.getCharSequence(Notification.EXTRA_TITLE));
+        String text = str(ex.getCharSequence(Notification.EXTRA_TEXT));
+        if (text.isEmpty()) text = str(ex.getCharSequence(Notification.EXTRA_BIG_TEXT));
+        if (text.isEmpty() && n.tickerText != null) text = n.tickerText.toString();
+        boolean ongoing = (n.flags & Notification.FLAG_ONGOING_EVENT) != 0 || (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0;
+        boolean chrono = ex.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false);
+        int pmax = ex.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
+        boolean pind = ex.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false);
+        int color = n.color != 0 && n.color != Notification.COLOR_DEFAULT ? (n.color | 0xFF000000) : 0;
+
+        boolean ringing = ex.get("android.answerIntent") instanceof PendingIntent;
+        boolean callStyle = ringing || ex.get("android.hangUpIntent") instanceof PendingIntent;
+        boolean clockLike = Notification.CATEGORY_ALARM.equals(n.category) || "stopwatch".equals(n.category)
+                || "timer".equals(n.category) || pkg.contains("clock") || pkg.contains("timer") || pkg.contains("alarm");
+        boolean voip = chrono && ongoing && !clockLike && !callStyle && !Notification.CATEGORY_CALL.equals(n.category);
+        if ((Notification.CATEGORY_CALL.equals(n.category) || callStyle || voip) && (ongoing || ringing)) {
+            Act a = liveAct(key, Act.CALL, sbn, title, text);
+            a.voip = voip;
+            a.bigIcon = callPhoto(n);
+            a.icon = Icons.PHONE;
+            a.color = 0xFF5BE38C;
+            a.base = ringing ? 0 : (chrono || n.when > 0 ? n.when : 0);
+            if (ringing) {
+                a.text = a.text.isEmpty() ? "Gelen arama" : a.text;
+                expandedKey = key; // gelen aramada kart kendiliğinden açılır
+            }
+            a.priority = 40;
+            live.put(key, a);
+            scheduleIntro();
+            refresh();
+            return;
+        }
+        if (chrono && ongoing && clockLike) {
+            Act a = liveAct(key, Act.TIMER, sbn, title, text);
+            a.icon = Icons.TIMER;
+            a.color = 0xFFFFA43A;
+            a.base = n.when;
+            a.countDown = ex.getBoolean("android.chronometerCountDown", false);
+            a.priority = 30;
+            live.put(key, a);
+            refresh();
+            return;
+        }
+        if ((pmax > 0 || pind) && ongoing) {
+            Act a = liveAct(key, Act.PROGRESS, sbn, title, text);
+            a.icon = Icons.DOWN;
+            a.color = color != 0 && bright(color) ? color : Prefs.i(app, Prefs.ACCENT);
+            a.progress = pind || pmax <= 0 ? -1 : ex.getInt(Notification.EXTRA_PROGRESS, 0) / (float) pmax;
+            a.priority = 20;
+            live.put(key, a);
+            refresh();
+            return;
+        }
+        if (live.remove(key) != null) refresh();
+        if (initial) {
+            sigs.put(key, title + "\n" + text);
+            return;
+        }
+        if (!Prefs.b(app, Prefs.F_NOTIF)) return;
+        if (ongoing && !Prefs.b(app, Prefs.F_ONGOING)) return;
+        if (title.isEmpty() && text.isEmpty()) return;
+        String sig = title + "\n" + text;
+        if (sig.equals(sigs.get(key))) return;
+        boolean seen = sigs.containsKey(key);
+        sigs.put(key, sig);
+        if (seen && (n.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0) return;
+        if (notifService != null) {
+            try {
+                NotificationListenerService.RankingMap rm = notifService.getCurrentRanking();
+                NotificationListenerService.Ranking r = new NotificationListenerService.Ranking();
+                if (rm != null && rm.getRanking(key, r) && !r.matchesInterruptionFilter()) return;
+            } catch (Throwable ignored) {
+            }
+        }
+        if (!screenOn) return;
+        Act a = new Act(Act.NOTIF);
+        a.key = key;
+        a.pkg = pkg;
+        a.appIcon = appIcon(pkg);
+        a.bigIcon = largeIcon(n);
+        a.intent = n.contentIntent;
+        a.actions = n.actions;
+        a.btns = buildBtns(n);
+        a.color = color != 0 && bright(color) ? color : Prefs.i(app, Prefs.ACCENT);
+        if (Prefs.b(app, Prefs.F_PRIVATE) && locked()) {
+            a.title = appName(pkg);
+            a.text = "Yeni bildirim";
+            a.bigIcon = null;
+        } else {
+            a.title = title.isEmpty() ? appName(pkg) : title;
+            a.text = text;
+        }
+        a.side = appName(pkg);
+        showTemp(a, Prefs.i(app, Prefs.NOTIF_SEC) * 1000L);
+        if (!calibrating && Prefs.b(app, Prefs.F_HIDE_HEADSUP) && sbn.isClearable() && !ongoing
+                && window != null && window.isShown()) {
+            hideSystemPopup(sbn, a, title, text);
+        }
+    }
+
+    /**
+     * Sistemin kendi açılır bildirimini kapatır: önce sessiz bir kopyasını bildirim paneline koyar
+     * (aynı dokunma ve yanıt düğmeleriyle), sonra aslını kaldırır. Kopya konamazsa hiçbir şey yapmaz.
+     */
+    private void hideSystemPopup(StatusBarNotification sbn, Act a, String title, String text) {
+        if (notifService == null) return;
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        try {
+            Object en = nm.getClass().getMethod("areNotificationsEnabled").invoke(nm);
+            if (!(en instanceof Boolean) || !((Boolean) en)) return;
+            ensureCopyChannel(nm);
+            Notification n = sbn.getNotification();
+            Notification.Builder b = (Notification.Builder) Notification.Builder.class
+                    .getConstructor(Context.class, String.class).newInstance(app, COPY_CHANNEL);
+            b.setSmallIcon(R.drawable.ic_stat);
+            b.setContentTitle(title.isEmpty() ? appName(sbn.getPackageName()) : title);
+            b.setContentText(text);
+            b.setStyle(new Notification.BigTextStyle().bigText(text));
+            b.setSubText(appName(sbn.getPackageName()));
+            b.setWhen(n.when > 0 ? n.when : System.currentTimeMillis());
+            b.setShowWhen(true);
+            b.setAutoCancel(true);
+            b.setOnlyAlertOnce(true);
+            if (n.color != 0) b.setColor(n.color);
+            Bitmap big = toBitmap(a.bigIcon != null ? a.bigIcon : a.appIcon);
+            if (big != null) b.setLargeIcon(big);
+            if (n.contentIntent != null) b.setContentIntent(n.contentIntent);
+            if (n.actions != null) for (Notification.Action ac : n.actions) b.addAction(ac);
+            b.setGroup("ada:" + sbn.getPackageName());
+            Integer id = copies.get(sbn.getKey());
+            if (id == null) {
+                id = 1000 + (sbn.getKey().hashCode() & 0x3FFFFFFF) % 100000;
+                copies.put(sbn.getKey(), id);
+            }
+            nm.notify(id, b.build());
+            selfCancelled.add(sbn.getKey());
+            notifService.cancelNotification(sbn.getKey());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void ensureCopyChannel(android.app.NotificationManager nm) throws Exception {
+        Class<?> cls = Class.forName("android.app.NotificationChannel");
+        Object ch = cls.getConstructor(String.class, CharSequence.class, int.class)
+                .newInstance(COPY_CHANNEL, "Adada gösterilen bildirimler", 2); // IMPORTANCE_LOW: sessiz, açılır balon yok
+        nm.getClass().getMethod("createNotificationChannel", cls).invoke(nm, ch);
+    }
+
+    private void cancelCopy(String key) {
+        Integer id = key == null ? null : copies.remove(key);
+        if (id == null) return;
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(id);
+    }
+
+    private Bitmap toBitmap(Drawable dr) {
+        if (dr == null) return null;
+        try {
+            if (dr instanceof android.graphics.drawable.BitmapDrawable) {
+                Bitmap bm = ((android.graphics.drawable.BitmapDrawable) dr).getBitmap();
+                if (bm != null) return bm;
+            }
+            int s = Math.round(64 * app.getResources().getDisplayMetrics().density);
+            Bitmap bm = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+            dr.setBounds(0, 0, s, s);
+            dr.draw(cv);
+            return bm;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    void removed(StatusBarNotification sbn) {
+        String key = sbn.getKey();
+        final android.media.session.MediaSession.Token mt = mediaNotifs.remove(key);
+        if (mt != null) {
+            h.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (media != null && media.getSessionToken().equals(mt) && !isPlaying(media)) {
+                        media.unregisterCallback(mediaCb);
+                        media = null;
+                        try {
+                            if (msm != null && listener != null) pickMedia(msm.getActiveSessions(listener));
+                        } catch (Throwable ignored) {
+                        }
+                        updateMedia();
+                    }
+                }
+            }, 600);
+        }
+        if (selfCancelled.remove(key)) return; // sistem balonunu biz kapattık, adada kalsın
+        sigs.remove(key);
+        boolean ch = live.remove(key) != null;
+        if (temp != null && key.equals(temp.key) && temp.type == Act.NOTIF) {
+            temp = null;
+            ch = true;
+        }
+        if (ch) refresh();
+    }
+
+    private Act liveAct(String key, int type, StatusBarNotification sbn, String title, String text) {
+        Act a = live.get(key);
+        if (a == null || a.type != type) {
+            a = new Act(type);
+            a.since = SystemClock.uptimeMillis();
+            if (type == Act.PROGRESS) scheduleRingOnly();
+        }
+        Notification n = sbn.getNotification();
+        a.key = key;
+        a.pkg = sbn.getPackageName();
+        if (a.appIcon == null) a.appIcon = appIcon(a.pkg);
+        a.title = title.isEmpty() ? appName(a.pkg) : title;
+        a.text = text;
+        a.intent = n.contentIntent;
+        a.actions = n.actions;
+        a.btns = buildBtns(n);
+        return a;
+    }
+
+    /** Bildirimin sunduğu tüm kontroller: arama düğmeleri (CallStyle) ve normal düğmeler */
+    private List<Act.Btn> buildBtns(Notification n) {
+        List<Act.Btn> l = new ArrayList<>();
+        Bundle ex = n.extras;
+        if (ex != null) {
+            Object ans = ex.get("android.answerIntent"), dec = ex.get("android.declineIntent"), hang = ex.get("android.hangUpIntent");
+            if (ans instanceof PendingIntent) l.add(new Act.Btn("Cevapla", (PendingIntent) ans, null, 0xFF2FB862));
+            if (dec instanceof PendingIntent) l.add(new Act.Btn("Reddet", (PendingIntent) dec, null, 0xFFE5483D));
+            if (hang instanceof PendingIntent) l.add(new Act.Btn("Kapat", (PendingIntent) hang, null, 0xFFE5483D));
+        }
+        if (n.actions != null) {
+            for (Notification.Action a : n.actions) {
+                if (a == null || a.title == null || a.actionIntent == null) continue;
+                String t = a.title.toString().trim();
+                boolean dup = false;
+                for (Act.Btn b : l) if (b.label.equalsIgnoreCase(t) || b.pi.equals(a.actionIntent)) dup = true;
+                if (dup) continue;
+                String tl = t.toLowerCase(new java.util.Locale("tr"));
+                int col = 0;
+                if (tl.contains("cevap") || tl.contains("answer") || tl.contains("yanıtla") && a.getRemoteInputs() == null) col = 0xFF2FB862;
+                if (tl.contains("reddet") || tl.contains("decline") || tl.contains("kapat") || tl.contains("bitir") || tl.contains("hang")
+                        || tl.contains("iptal") || tl.contains("cancel") || tl.contains("sil") || tl.contains("delete")) col = 0xFFE5483D;
+                l.add(new Act.Btn(t, a.actionIntent, a, col));
+            }
+        }
+        return l;
+    }
+
+    // ---------------------------------------------------------------- medya
+
+    private final MediaSessionManager.OnActiveSessionsChangedListener sessionsListener =
+            new MediaSessionManager.OnActiveSessionsChangedListener() {
+                @Override
+                public void onActiveSessionsChanged(List<MediaController> list) {
+                    pickMedia(list);
+                }
+            };
+
+    private final MediaController.Callback mediaCb = new MediaController.Callback() {
+        @Override
+        public void onPlaybackStateChanged(PlaybackState state) {
+            updateMedia();
+        }
+
+        @Override
+        public void onMetadataChanged(MediaMetadata metadata) {
+            updateMedia();
+        }
+
+        @Override
+        public void onSessionDestroyed() {
+            if (media != null) media.unregisterCallback(this);
+            media = null;
+            mediaAct = null;
+            if (msm != null && listener != null) {
+                try {
+                    pickMedia(msm.getActiveSessions(listener));
+                } catch (Throwable ignored) {
+                }
+            }
+            refresh();
+        }
+    };
+
+    private void startMedia() {
+        try {
+            msm = (MediaSessionManager) app.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            msm.addOnActiveSessionsChangedListener(sessionsListener, listener, h);
+            pickMedia(msm.getActiveSessions(listener));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void stopMedia() {
+        try {
+            if (msm != null) msm.removeOnActiveSessionsChangedListener(sessionsListener);
+        } catch (Throwable ignored) {
+        }
+        if (media != null) media.unregisterCallback(mediaCb);
+        media = null;
+        mediaAct = null;
+    }
+
+    private void pickMedia(List<MediaController> list) {
+        MediaController best = null;
+        if (list != null) {
+            for (MediaController c : list) {
+                PlaybackState st = c.getPlaybackState();
+                if (st != null && st.getState() == PlaybackState.STATE_PLAYING) {
+                    best = c;
+                    break;
+                }
+                if (best == null) best = c;
+            }
+        }
+        if (media != null && best != null && media.getSessionToken().equals(best.getSessionToken())) {
+            updateMedia();
+            return;
+        }
+        if (media != null) media.unregisterCallback(mediaCb);
+        media = best;
+        if (media != null) media.registerCallback(mediaCb, h);
+        updateMedia();
+    }
+
+    private final Runnable mediaTimeout = new Runnable() {
+        @Override
+        public void run() {
+            updateMedia();
+        }
+    };
+
+    private static boolean isPlaying(MediaController c) {
+        PlaybackState st = c == null ? null : c.getPlaybackState();
+        return st != null && (st.getState() == PlaybackState.STATE_PLAYING || st.getState() == PlaybackState.STATE_BUFFERING);
+    }
+
+    /** getActiveSessions çalışmasa da müzik bildirimindeki oturumdan kontrolcü kurar. */
+    private void mediaFromNotification(Bundle ex, String key) {
+        try {
+            Object t = ex.getParcelable(Notification.EXTRA_MEDIA_SESSION);
+            if (!(t instanceof android.media.session.MediaSession.Token)) return;
+            android.media.session.MediaSession.Token tok = (android.media.session.MediaSession.Token) t;
+            mediaNotifs.put(key, tok);
+            if (media != null && media.getSessionToken().equals(tok)) {
+                updateMedia();
+                return;
+            }
+            MediaController c = new MediaController(app, tok);
+            if (media == null || (!isPlaying(media) && isPlaying(c))) {
+                if (media != null) media.unregisterCallback(mediaCb);
+                media = c;
+                media.registerCallback(mediaCb, h);
+                updateMedia();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Müzik ekranında gösterilen durum */
+    String mediaStatus() {
+        if (notifService == null) return "Bildirim erişimi kapalı. Müziği görmek için gerekli: İzinler'den aç.";
+        if (mediaAct != null && !demoMedia) return "Şu an: " + mediaAct.title + " · " + appName(mediaAct.pkg);
+        if (media != null) return "Müzik uygulaması bulundu (" + appName(media.getPackageName()) + "), çalınca adada görünür.";
+        return "Şu an çalan müzik yok. Bir şarkı aç, adada görünür.";
+    }
+
+    private void updateMedia() {
+        if (demoMedia) return;
+        if (media == null) {
+            mediaAct = null;
+            refresh();
+            return;
+        }
+        PlaybackState st = media.getPlaybackState();
+        MediaMetadata md = media.getMetadata();
+        int s = st == null ? PlaybackState.STATE_NONE : st.getState();
+        boolean playing = s == PlaybackState.STATE_PLAYING || s == PlaybackState.STATE_BUFFERING;
+        boolean paused = s == PlaybackState.STATE_PAUSED;
+        if (playing) mediaPausedAt = 0;
+        else if (paused && mediaPausedAt == 0) mediaPausedAt = SystemClock.uptimeMillis();
+        boolean show = md != null && (playing || (paused && SystemClock.uptimeMillis() - mediaPausedAt < 3 * 60 * 1000));
+        if (!show) {
+            if (mediaAct != null) {
+                if (mediaAct.key.equals(expandedKey)) expandedKey = null;
+                mediaAct = null;
+                refresh();
+            }
+            return;
+        }
+        if (paused) {
+            h.removeCallbacks(mediaTimeout);
+            h.postDelayed(mediaTimeout, 3 * 60 * 1000 + 500);
+        }
+        Act a = mediaAct != null ? mediaAct : new Act(Act.MEDIA);
+        a.key = "media";
+        String mpkg = media.getPackageName();
+        if (a.appIcon == null || !mpkg.equals(a.pkg)) a.appIcon = appIcon(mpkg);
+        a.pkg = mpkg;
+        String t = str(md.getText(MediaMetadata.METADATA_KEY_TITLE));
+        String ar = str(md.getText(MediaMetadata.METADATA_KEY_ARTIST));
+        if (ar.isEmpty()) ar = str(md.getText(MediaMetadata.METADATA_KEY_ALBUM_ARTIST));
+        if (ar.isEmpty()) ar = appName(a.pkg);
+        Bitmap art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+        if (art == null) art = md.getBitmap(MediaMetadata.METADATA_KEY_ART);
+        if (art == null) art = md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+        if (art != a.art) {
+            a.art = art;
+            a.color = art != null ? artColor(art) : Prefs.i(app, Prefs.ACCENT);
+        }
+        a.title = t.isEmpty() ? appName(a.pkg) : t;
+        a.side = ar;
+        a.playing = playing;
+        a.durMs = md.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        if (st != null) {
+            a.posMs = st.getPosition();
+            a.posAt = st.getLastPositionUpdateTime() > 0 ? st.getLastPositionUpdateTime() : SystemClock.elapsedRealtime();
+            a.speed = st.getPlaybackSpeed() == 0 ? 1 : st.getPlaybackSpeed();
+        }
+        a.intent = media.getSessionActivity();
+        a.priority = playing ? 25 : 5;
+        mediaAct = a;
+        refresh();
+    }
+
+    // ---------------------------------------------------------------- demolar (ayarlar ekranı)
+
+    void demo(int type) {
+        Act a;
+        switch (type) {
+            case Act.NOTIF:
+                a = new Act(Act.NOTIF);
+                a.key = "demoNotif" + SystemClock.uptimeMillis();
+                a.pkg = app.getPackageName();
+                a.appIcon = appIcon(a.pkg);
+                a.title = "Canlı Ada";
+                a.text = "Bu bir deneme bildirimi. Dokun: büyüt, basılı tut: aç, yukarı kaydır: kapat.";
+                a.side = "Canlı Ada";
+                a.color = Prefs.i(app, Prefs.ACCENT);
+                showTemp(a, Prefs.i(app, Prefs.NOTIF_SEC) * 1000L);
+                break;
+            case Act.CHARGE: {
+                int old = level;
+                if (level < 0) level = 76;
+                a = chargeAct(true);
+                a.key = "chargeIn";
+                level = old;
+                showTemp(a, Prefs.i(app, Prefs.CHARGE_SEC) * 1000L);
+                chargeFeedback();
+                break;
+            }
+            case Act.TIMER: {
+                String k = "demoTimer";
+                if (live.containsKey(k)) {
+                    live.remove(k);
+                    refresh();
+                    break;
+                }
+                a = new Act(Act.TIMER);
+                a.key = k;
+                a.pkg = app.getPackageName();
+                a.appIcon = appIcon(a.pkg);
+                a.title = "Deneme zamanlayıcı";
+                a.text = "1 dakika";
+                a.icon = Icons.TIMER;
+                a.color = 0xFFFFA43A;
+                a.base = System.currentTimeMillis() + 60000;
+                a.countDown = true;
+                a.priority = 30;
+                live.put(k, a);
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.remove("demoTimer") != null) refresh();
+                    }
+                }, 61000);
+                refresh();
+                break;
+            }
+            case Act.MEDIA:
+                if (demoMedia) {
+                    demoMedia = false;
+                    mediaAct = null;
+                    updateMedia();
+                    refresh();
+                    break;
+                }
+                if (mediaAct != null) { // gerçek müzik zaten adada
+                    refresh();
+                    break;
+                }
+                a = new Act(Act.MEDIA);
+                a.key = "media";
+                a.pkg = "demo";
+                a.appIcon = appIcon(app.getPackageName());
+                a.title = "Gece Yolu";
+                a.side = "Deneme Sanatçısı";
+                a.color = 0xFFB46CFF;
+                a.playing = true;
+                a.durMs = 214000;
+                a.posMs = 42000;
+                a.posAt = SystemClock.elapsedRealtime();
+                a.priority = 25;
+                mediaAct = a;
+                demoMedia = true;
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (demoMedia) {
+                            demoMedia = false;
+                            mediaAct = null;
+                            updateMedia();
+                            refresh();
+                        }
+                    }
+                }, 30000);
+                refresh();
+                break;
+            case Act.PROGRESS: {
+                final String k = "demoProg";
+                if (live.containsKey(k)) {
+                    live.remove(k);
+                    refresh();
+                    break;
+                }
+                final Act pa = new Act(Act.PROGRESS);
+                pa.key = k;
+                pa.pkg = app.getPackageName();
+                pa.appIcon = appIcon(pa.pkg);
+                pa.title = "Deneme indirmesi";
+                pa.text = "dosya.zip";
+                pa.icon = Icons.DOWN;
+                pa.color = Prefs.i(app, Prefs.ACCENT);
+                pa.progress = 0f;
+                pa.priority = 20;
+                pa.since = SystemClock.uptimeMillis();
+                scheduleRingOnly();
+                live.put(k, pa);
+                h.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.get(k) != pa) return;
+                        pa.progress += 0.02f;
+                        if (pa.progress >= 1f) {
+                            live.remove(k);
+                            refresh();
+                            return;
+                        }
+                        for (IslandView v : views) v.invalidate();
+                        h.postDelayed(this, 150);
+                    }
+                });
+                refresh();
+                break;
+            }
+            case Act.RINGER:
+                a = new Act(Act.RINGER);
+                a.icon = Icons.BELL_OFF;
+                a.side = "Sessiz";
+                a.color = 0xFFFF5A4E;
+                showTemp(a, 1800);
+                break;
+            case Act.AUDIO:
+                a = new Act(Act.AUDIO);
+                a.icon = Icons.BLUETOOTH;
+                a.title = "Kulaklık";
+                a.side = "Bağlandı";
+                a.color = 0xFF5BE38C;
+                showTemp(a, 2200);
+                break;
+            case Act.UNLOCK:
+                a = new Act(Act.UNLOCK);
+                a.icon = Icons.LOCK;
+                a.color = 0xFFFFFFFF;
+                showTemp(a, 1300);
+                break;
+        }
+    }
+
+    // ---------------------------------------------------------------- yardımcılar
+
+    static String str(CharSequence s) {
+        return s == null ? "" : s.toString().trim();
+    }
+
+    Drawable appIcon(String pkg) {
+        try {
+            return app.getPackageManager().getApplicationIcon(pkg);
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
+    String appName(String pkg) {
+        try {
+            PackageManager pm = app.getPackageManager();
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Throwable e) {
+            return pkg;
+        }
+    }
+
+    private Drawable largeIcon(Notification n) {
+        try {
+            Icon ic = n.getLargeIcon();
+            if (ic != null) return ic.loadDrawable(app);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Object o = n.extras.get(Notification.EXTRA_LARGE_ICON);
+            if (o instanceof Bitmap) return new android.graphics.drawable.BitmapDrawable(app.getResources(), (Bitmap) o);
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    static boolean bright(int c) {
+        float[] hsv = new float[3];
+        Color.colorToHSV(c, hsv);
+        return hsv[2] > 0.45f;
+    }
+
+    /** Kapak resminden canlı bir renk çıkarır. */
+    static int artColor(Bitmap b) {
+        try {
+            Bitmap s = Bitmap.createScaledBitmap(b, 16, 16, true);
+            float bestScore = -1;
+            int best = 0xFF4FC3FF;
+            float[] hsv = new float[3];
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int c = s.getPixel(x, y);
+                    Color.colorToHSV(c, hsv);
+                    float score = hsv[1] * 1.2f + hsv[2] * 0.8f - (hsv[2] < 0.25f ? 1 : 0);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = c;
+                    }
+                }
+            }
+            Color.colorToHSV(best, hsv);
+            hsv[1] = Math.min(1f, hsv[1] * 1.1f);
+            hsv[2] = Math.max(0.75f, hsv[2]);
+            return Color.HSVToColor(hsv);
+        } catch (Throwable t) {
+            return 0xFF4FC3FF;
+        }
+    }
+}

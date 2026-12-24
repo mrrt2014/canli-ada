@@ -1,0 +1,1689 @@
+package com.mert.ada;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.text.TextUtils;
+import android.view.GestureDetector;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/** Adanın kendisi: şekil, içerik, animasyon ve dokunma. */
+final class IslandView extends View {
+    static final int M_IDLE = 0, M_COMPACT = 1, M_BANNER = 2, M_EXPANDED = 3;
+
+    interface Host {
+        void requestSize(int halfW, int h, boolean touchable);
+
+        int screenWidth();
+    }
+
+    private final Hub hub;
+    private final Host host;
+    private final float d;
+
+    // Ayarlar
+    private float idleW, idleH, activeH, mediaH;
+    private int radiusPct, activeW, expandPct, idleMode, bg, accent, opacity, speed, bounce;
+    private boolean glow, artColor, fx, haptic;
+
+    // Sahne
+    private Hub.Scene cur, prev;
+    private long contentStart;
+
+    // Şekil animasyonu
+    private final float[] from = new float[7], to = new float[7], now = new float[7]; // w,h,r,alpha,bubble,top cover,x offset
+    private long animStart, animDur = 1;
+    private boolean animating, finalApplied = true;
+    private float press = 1f, pressTo = 1f;
+    private long pulseStart;
+    private boolean active = true;
+    private float artAngle;
+    private long lastAngleT;
+    private int cover, chargeStyle, progStyle, progMargin, progColor;
+    private float camR;
+    private boolean callRing;
+    private int unlockW;
+    private boolean musicTiny, vinyl;
+    private float smMine, smOther;
+    private boolean chargePct;
+    private final RectF hitCompactPlay = new RectF();
+    private final RectF[] hitBtns = new RectF[8];
+    private final int[] btnCodes = new int[8];
+    {
+        for (int i = 0; i < hitBtns.length; i++) hitBtns[i] = new RectF();
+    }
+    private int btnCount;
+
+    // Çizim araçları
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final TextPaint tTitle = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint tBody = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint tSmall = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint tCompact = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint tBig = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final RectF r = new RectF(), tmp = new RectF();
+    private final Rect rc = new Rect();
+
+    // Dokunma bölgeleri
+    private final RectF hitPrev = new RectF(), hitPlay = new RectF(), hitNext = new RectF(), hitBar = new RectF(),
+            hitOpen = new RectF(), hitClose = new RectF(), island = new RectF();
+    private float bubbleX, bubbleY, bubbleR;
+
+    private final GestureDetector gd;
+    private StaticLayout notifLayout;
+    private Act notifLayoutAct;
+    private int notifLayoutW;
+
+    IslandView(Context c, Hub hub, Host host) {
+        super(c);
+        this.hub = hub;
+        this.host = host;
+        d = c.getResources().getDisplayMetrics().density;
+        Typeface med = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        tTitle.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        tTitle.setTextSize(14.5f * d);
+        tTitle.setColor(Color.WHITE);
+        tBody.setTextSize(13f * d);
+        tBody.setColor(0xFFB9BCC6);
+        tSmall.setTextSize(11f * d);
+        tSmall.setColor(0xFF9A9DA8);
+        tSmall.setFontFeatureSettings("tnum");
+        tCompact.setTypeface(med);
+        tCompact.setTextSize(13f * d);
+        tCompact.setFontFeatureSettings("tnum");
+        tBig.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        tBig.setTextSize(26f * d);
+        tBig.setFontFeatureSettings("tnum");
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+        loadPrefsOnly();
+        gd = new GestureDetector(c, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(MotionEvent e) {
+                onTap(e.getX(), e.getY());
+                return true;
+            }
+
+            @Override
+            public void onLongPress(MotionEvent e) {
+                buzz(HapticFeedbackConstants.LONG_PRESS);
+                Act m = cur != null ? cur.main : null;
+                hub.longPress(m); // boştaysa saat kartı açılır
+            }
+
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                Act m = cur != null ? cur.main : null;
+                if (Math.abs(vy) > Math.abs(vx)) {
+                    if (vy < -600) {
+                        buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+                        hub.swipeUp(m);
+                        return true;
+                    }
+                    if (vy > 600 && m != null && cur.mode != M_EXPANDED) {
+                        buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+                        hub.tap(m);
+                        return true;
+                    }
+                } else if (m != null && m.type == Act.MEDIA && Math.abs(vx) > 700) {
+                    buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+                    hub.mediaCmd(vx < 0 ? 1 : -1);
+                    return true;
+                }
+                return false;
+            }
+        });
+    }
+
+    int pad() {
+        return Math.round(28 * d);
+    }
+
+    void setActive(boolean a) {
+        active = a;
+        if (a) invalidate();
+    }
+
+    private void loadPrefsOnly() {
+        Context c = getContext();
+        idleW = Math.max(4, Prefs.px(c, Prefs.W, Prefs.WPX));
+        idleH = Math.max(4, Prefs.px(c, Prefs.H, Prefs.HPX));
+        activeH = Math.max(idleH, Prefs.i(c, Prefs.ACTIVE_H) * d);
+        mediaH = Math.max(180 * d, Prefs.i(c, Prefs.MEDIA_H) * d);
+        radiusPct = Prefs.i(c, Prefs.RADIUS);
+        activeW = Prefs.i(c, Prefs.ACTIVE_W);
+        expandPct = Prefs.i(c, Prefs.EXPAND_W);
+        idleMode = Prefs.i(c, Prefs.IDLE);
+        if (Hub.calibrating && idleMode == 2) idleMode = 0;
+        bg = Prefs.i(c, Prefs.BG);
+        accent = Prefs.i(c, Prefs.ACCENT);
+        opacity = Prefs.i(c, Prefs.OPACITY);
+        speed = Math.max(20, Prefs.i(c, Prefs.SPEED));
+        bounce = Prefs.i(c, Prefs.BOUNCE);
+        glow = Prefs.b(c, Prefs.GLOW);
+        artColor = Prefs.b(c, Prefs.ART_COLOR);
+        fx = Prefs.b(c, Prefs.FX);
+        haptic = Prefs.b(c, Prefs.HAPTIC);
+        cover = Prefs.i(c, Prefs.COVER);
+        chargeStyle = Prefs.i(c, Prefs.CHARGE_STYLE);
+        progStyle = Prefs.i(c, Prefs.PROG_STYLE);
+        progMargin = Prefs.i(c, Prefs.PROG_MARGIN);
+        progColor = Prefs.i(c, Prefs.PROG_COLOR);
+        callRing = Prefs.b(c, Prefs.CALL_RING);
+        unlockW = Prefs.i(c, Prefs.UNLOCK_W);
+        musicTiny = Prefs.b(c, Prefs.MUSIC_TINY);
+        vinyl = Prefs.b(c, Prefs.VINYL);
+        android.graphics.Rect cut = Prefs.cutout(c);
+        camR = cut != null ? Math.max(cut.width(), cut.height()) / 2f : idleH * 0.32f;
+        chargePct = Prefs.b(c, Prefs.CHARGE_PCT);
+    }
+
+    void loadPrefs() {
+        loadPrefsOnly();
+        if (cur != null) startAnim(cur, cur);
+        invalidate();
+    }
+
+    // ------------------------------------------------------------------ sahne ve hedefler
+
+    private static String keyOf(Act a) {
+        return a == null ? "-" : a.type + ":" + a.key;
+    }
+
+    void setScene(Hub.Scene s, boolean instant) {
+        if (cur != null && !instant && cur.mode == s.mode && keyOf(cur.main).equals(keyOf(s.main))
+                && keyOf(cur.second).equals(keyOf(s.second))) {
+            float[] t = target(s);
+            boolean sameSize = Math.abs(t[0] - to[0]) < 1 && Math.abs(t[1] - to[1]) < 1;
+            if (cur.main != s.main && s.main != null && s.main.temporary()) pulseStart = SystemClock.uptimeMillis();
+            cur = s;
+            if (!sameSize) startAnim(cur, s);
+            invalidate();
+            return;
+        }
+        Hub.Scene old = cur;
+        boolean newTempNotif = old != null && old.mode == M_BANNER && s.mode == M_BANNER;
+        cur = s;
+        contentStart = SystemClock.uptimeMillis();
+        if (old == null || instant) {
+            float[] t = target(s);
+            System.arraycopy(t, 0, from, 0, 7);
+            System.arraycopy(t, 0, to, 0, 7);
+            System.arraycopy(t, 0, now, 0, 7);
+            prev = null;
+            animating = false;
+            applySize(to, to);
+            invalidate();
+            return;
+        }
+        prev = old;
+        startAnim(old, s);
+        if (newTempNotif) pulseStart = SystemClock.uptimeMillis();
+        if (s.main != null && s.main.type == Act.NOTIF && s.mode == M_BANNER) buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+    }
+
+    private void startAnim(Hub.Scene a, Hub.Scene b) {
+        System.arraycopy(now, 0, from, 0, 7);
+        float[] t = target(b);
+        System.arraycopy(t, 0, to, 0, 7);
+        animStart = SystemClock.uptimeMillis();
+        animDur = Math.max(80, Math.round(560f * 100f / speed));
+        animating = true;
+        finalApplied = false;
+        applySize(from, to);
+        invalidate();
+    }
+
+    private int screenW() {
+        int w = host != null ? host.screenWidth() : getWidth();
+        if (w <= 0) w = getResources().getDisplayMetrics().widthPixels;
+        return w;
+    }
+
+    private float expandW() {
+        return Math.max(activeW * d, screenW() * expandPct / 100f);
+    }
+
+    /** Özelliğe göre açılan kart genişliği (ayarlanmamışsa genel ayar) */
+    private float expandW(Act m) {
+        if (m == null) return expandW();
+        int pct = Prefs.i(getContext(), "ew" + m.type);
+        return Math.max(activeW * d, screenW() * pct / 100f);
+    }
+
+    /** w, h, r, alpha, bubble */
+    private float[] target(Hub.Scene s) {
+        float h0 = idleH;
+        float w, h, a = 1f, b = 0f;
+        Act m = s.main;
+        switch (s.mode) {
+            case M_COMPACT:
+                h = activeH; // etkinlikte aşağı doğru da büyür
+                w = activeW * d;
+                if (m != null) {
+                    if (m.type == Act.UNLOCK) w = (idleMode == 0 ? idleW : h0) + unlockW * d;
+                    else if (m.type == Act.AUDIO) w = activeW * d * 1.15f;
+                    else if (m.type == Act.INFO) w = activeW * d * 1.05f;
+                }
+                if (m == null || m.type != Act.UNLOCK) w = Math.max(w, idleMode == 0 ? idleW : h0);
+                b = s.second != null ? 1f : 0f;
+                break;
+            case M_BANNER:
+                if (m != null && m.type == Act.CHARGE) {
+                    h = Math.max(64 * d, h0 * 1.8f);
+                    w = Math.min(expandW(m), Math.max(activeW * d * 1.45f, 250 * d));
+                } else {
+                    h = Math.max(70 * d, h0 * 2f);
+                    w = expandW(m);
+                }
+                break;
+            case M_EXPANDED:
+                w = expandW(m);
+                h = expandedHeight(m, w);
+                break;
+            default:
+                if (idleMode == 0) {
+                    w = idleW;
+                    h = h0;
+                } else if (idleMode == 1) {
+                    w = h0;
+                    h = h0;
+                } else {
+                    w = h0 * 0.8f;
+                    h = h0 * 0.6f;
+                    a = 0f;
+                }
+        }
+        float base = h <= activeH + 1 ? h / 2f * radiusPct / 100f
+                : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
+        float rad = Math.min(h / 2f, base);
+        if (ringMode(s) && hub.ringOnly(s.main)) {
+            // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
+            float dia = ringDia();
+            float cov2 = dia / 2f - h0 / 2f; // daire merkezi = boştaki adanın (kameranın) merkezi
+            return new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f};
+        }
+        if (ringMode(s)) {
+            // indirme: ada kameranın etrafında her yönden biraz büyür
+            float mg = progMargin * d;
+            float hh = h0 + 2 * mg;
+            float ww = Math.max(activeW * d * 1.12f, (idleMode == 0 ? idleW : h0) + 2 * mg);
+            return new float[]{ww, hh, Math.min(hh / 2f, hh / 2f * radiusPct / 100f), 1f, b, mg, 0f};
+        }
+        if (s.mode == M_COMPACT && m != null && m.type == Act.MEDIA && musicTiny) {
+            // müzik: kamera boyutunda; solda oynat/durdur, ortada kamera, sağda dönen logo
+            float dia = ringDia();
+            float cov4 = dia / 2f - h0 / 2f;
+            return new float[]{dia * 3f + 4 * d, dia, dia / 2f, 1f, b, cov4, 0f};
+        }
+        if (s.mode == M_COMPACT && m != null && m.type == Act.CHARGE && chargeStyle == 3) {
+            // şarj: kameranın etrafında yeşil halka, sağda küçük yüzde; halka kamerada kalır
+            float dia = ringDia();
+            float cov5 = dia / 2f - h0 / 2f;
+            float ww = dia + (chargePct ? 34 * d : 4 * d);
+            return new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f};
+        }
+        if (s.mode == M_COMPACT && m != null && m.type == Act.UNLOCK) {
+            // kilit açma: sadece aşağı doğru biraz uzar, yanlara genişlemez
+            float uw = idleMode == 0 ? idleW : h0;
+            float uh = h0 + unlockW * d;
+            float ur = Math.min(uw / 2f, h0 / 2f) * radiusPct / 100f;
+            return new float[]{uw, uh, ur, 1f, 0f, 0f, 0f};
+        }
+        if (camMode(s)) {
+            // mikrofon / arama: kameraya oturan halka; aramada sağda arayanın fotoğrafı
+            float dia = ringDia();
+            float cov3 = dia / 2f - h0 / 2f;
+            if (m.type == Act.CALL) {
+                float photo = dia * 0.86f, gap = 6 * d;
+                float ww = dia + gap + photo + 4 * d;
+                // sol kenar halkanın solunda kalsın: ada sağa kayar, solda bir şey olmaz
+                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
+            }
+            return new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f};
+        }
+        float cov = s.mode == M_IDLE ? 0f : cover * d;
+        return new float[]{w, h + cov, rad, a, b, cov, 0f};
+    }
+
+    private float ringSw() {
+        return 2.8f * d;
+    }
+
+    /** kamera deliği + aralık + halka kalınlığı */
+    private float ringDia() {
+        return 2f * (camR + 1.5f * d + ringSw()) + 1f * d;
+    }
+
+    /** Kameraya oturan halka: mikrofonda kırmızı, aramada sağ yarı yeşil (sen), sol yarı kırmızı (karşı taraf) */
+    private void drawCamRing(Canvas c, Act m, RectF r, long t) {
+        float dia = ringDia();
+        // kamera merkezi: adanın sol tarafındaki halka dairesinin merkezi
+        float ccx = m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX();
+        float ccy = r.centerY();
+        float sw = ringSw();
+        float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
+        tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
+        if (m.type == Act.MIC) {
+            float a = 0.65f + 0.35f * (float) Math.sin(t / 300.0);
+            stroke.setStrokeWidth(sw);
+            stroke.setColor(withAlpha(0xFFFF453A, a));
+            c.drawCircle(ccx, ccy, rad, stroke);
+            return;
+        }
+        // konuşan taraf hafifçe kalınlaşıp incelir, susunca normale döner; ölçülemeyen taraf sabit durur
+        float mineT = Math.max(0f, hub.myLevel()), otherT = Math.max(0f, hub.otherLevel());
+        smMine += (mineT - smMine) * 0.3f;
+        smOther += (otherT - smOther) * 0.3f;
+        float wob = 0.5f + 0.5f * (float) Math.sin(t / 90.0);
+        float mineW = 1f + 0.45f * smMine * (0.7f + 0.3f * wob);
+        float otherW = 1f + 0.45f * smOther * (0.7f + 0.3f * (1 - wob));
+        stroke.setStrokeWidth(sw * mineW);
+        stroke.setColor(withAlpha(0xFF34C759, 0.8f + 0.2f * smMine));
+        c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
+        stroke.setStrokeWidth(sw * otherW);
+        stroke.setColor(withAlpha(0xFFFF453A, 0.8f + 0.2f * smOther));
+        c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
+        // sağda arayanın fotoğrafı
+        float photo = dia * 0.86f;
+        float px = r.right - 2 * d - photo / 2f;
+        if (px - photo / 2f > ccx + rad + 2 * d) {
+            Drawable ph = m.bigIcon != null ? m.bigIcon : m.appIcon;
+            drawAppIcon(c, ph, px, ccy, photo);
+        }
+    }
+
+    /** Mikrofon ya da arama, giriş animasyonu bittikten sonra */
+    private boolean camMode(Hub.Scene s) {
+        if (s.mode != M_COMPACT || s.main == null) return false;
+        Act m = s.main;
+        if (m.type == Act.MIC) return !hub.intro(m);
+        return m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && !hub.intro(m);
+    }
+
+    private boolean ringMode(Hub.Scene s) {
+        return s.mode == M_COMPACT && s.main != null && s.main.type == Act.PROGRESS && progStyle == 0;
+    }
+
+    private float expandedHeight(Act m, float w) {
+        float p = 18 * d;
+        if (m == null) return 100 * d;
+        switch (m.type) {
+            case Act.MEDIA:
+                return mediaH;
+            case Act.NOTIF: {
+                StaticLayout l = notifLayout(m, (int) (w - 2 * p));
+                return p + 44 * d + 12 * d + (l != null ? l.getHeight() : 0) + 14 * d + 36 * d + p + extraRow(m);
+            }
+            case Act.CHARGE:
+                return p + 50 * d + 16 * d + 8 * d + 16 * d + 36 * d + p;
+            case Act.PROGRESS:
+                return p + 46 * d + 16 * d + 6 * d + 14 * d + 36 * d + p + extraRow(m);
+            case Act.CALL:
+                return p + 46 * d + 16 * d + 56 * d + p;
+            case Act.TIMER:
+                return p + 46 * d + 16 * d + 36 * d + p + (isOwn(m) ? 0 : extraRow(m));
+            case Act.VOLUME:
+                return p + 46 * d + 16 * d + 8 * d + 16 * d + 36 * d + p;
+            case Act.INFO:
+                return p + 46 * d + 18 * d + 8 * d + 16 * d + 36 * d + p;
+            default:
+                return p + 46 * d + 16 * d + 36 * d + p;
+        }
+    }
+
+    /** Bildirimin kendi düğmeleri varsa ikinci düğme satırı */
+    private float extraRow(Act m) {
+        return m.btns != null && !m.btns.isEmpty() ? 44 * d : 0;
+    }
+
+    private boolean isOwn(Act m) {
+        return "ownTimer".equals(m.key) || "ownWatch".equals(m.key);
+    }
+
+    private StaticLayout notifLayout(Act m, int w) {
+        if (w <= 0) return null;
+        if (notifLayoutAct == m && notifLayoutW == w && notifLayout != null) return notifLayout;
+        String t = m.text == null ? "" : m.text;
+        if (t.length() > 400) t = t.substring(0, 400) + "…";
+        StaticLayout l = new StaticLayout(t, tBody, w, Layout.Alignment.ALIGN_NORMAL, 1.1f, 0, false);
+        if (l.getLineCount() > 5) {
+            int end = l.getLineEnd(4);
+            String cut = t.substring(0, Math.max(0, end - 2)).trim() + "…";
+            l = new StaticLayout(cut, tBody, w, Layout.Alignment.ALIGN_NORMAL, 1.1f, 0, false);
+        }
+        notifLayout = l;
+        notifLayoutAct = m;
+        notifLayoutW = w;
+        return l;
+    }
+
+    private void applySize(float[] a, float[] b) {
+        if (host == null) return;
+        float bub = Math.max(a[4], b[4]) > 0.01f ? (6 * d + activeH) : 0;
+        float maxW = Math.max(a[0], b[0]);
+        float over = Math.abs(a[0] - b[0]) * 0.18f + 4 * d;
+        int hw = Math.round(maxW / 2f + over + bub + pad() + Math.max(Math.abs(a[6]), Math.abs(b[6])));
+        float maxH = Math.max(a[1], b[1]) + Math.abs(a[1] - b[1]) * 0.18f + 4 * d;
+        int hh = Math.round(maxH + 2 * pad());
+        boolean touch = Math.max(a[3], b[3]) > 0.01f;
+        host.requestSize(hw, hh, touch);
+    }
+
+    private float spring(float t) {
+        if (t >= 1f) return 1f;
+        double z = 1.0 - bounce / 100.0 * 0.62;
+        double w = 11.0;
+        if (z >= 0.999) return (float) (1 - (1 + w * t) * Math.exp(-w * t));
+        double wd = w * Math.sqrt(1 - z * z);
+        return (float) (1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t)));
+    }
+
+    private void step() {
+        long t = SystemClock.uptimeMillis();
+        float lin = Math.min(1f, (t - animStart) / (float) animDur);
+        float sp = spring(lin);
+        float ease = 1f - (1f - lin) * (1f - lin);
+        for (int i = 0; i < 3; i++) now[i] = Math.max(0, from[i] + (to[i] - from[i]) * sp);
+        now[3] = from[3] + (to[3] - from[3]) * ease;
+        now[4] = Math.max(0, from[4] + (to[4] - from[4]) * sp);
+        now[5] = from[5] + (to[5] - from[5]) * sp;
+        now[6] = from[6] + (to[6] - from[6]) * sp;
+        if (lin >= 1f) {
+            animating = false;
+            System.arraycopy(to, 0, now, 0, 7);
+            prev = null;
+            if (!finalApplied) {
+                finalApplied = true;
+                applySize(to, to);
+            }
+        }
+        // basma efekti
+        press += (pressTo - press) * 0.35f;
+        if (Math.abs(pressTo - press) < 0.002f) press = pressTo;
+    }
+
+    // ------------------------------------------------------------------ çizim
+
+    @Override
+    protected void onDraw(Canvas c) {
+        step();
+        if (cur == null) return;
+        long t = SystemClock.uptimeMillis();
+        float pulse = 1f;
+        if (pulseStart > 0) {
+            float pt = (t - pulseStart) / (280f * 100f / speed);
+            if (pt >= 1) pulseStart = 0;
+            else pulse = 1f + 0.035f * (float) Math.sin(pt * Math.PI);
+        }
+        float sc = press * pulse;
+        float w = now[0] * sc, h = now[1] * (1f - (1f - sc) * 0.4f), rad = Math.min(now[2] * sc, h / 2f);
+        float alpha = Math.max(0, Math.min(1, now[3]));
+        float cx = getWidth() / 2f + now[6];
+        float top = pad() - now[5]; // üst kenar sabit: basınca kamera açığa çıkmaz
+        // dönen kapak açısı
+        long dtA = lastAngleT == 0 ? 0 : Math.min(100, t - lastAngleT);
+        lastAngleT = t;
+        if (isMediaPlaying(cur.main) || isMediaPlaying(cur.second)) artAngle = (artAngle + dtA * 0.06f) % 360f;
+        r.set(cx - w / 2f, top, cx + w / 2f, top + h);
+        island.set(r);
+
+        if (alpha > 0.005f && w > 1 && h > 1) {
+            int bgc = withAlpha(bg, opacity / 100f * alpha);
+            Act m = cur.main;
+            int ac = m != null ? colorOf(m) : accent;
+
+            // kenar ışığı
+            if (glow && m != null && cur.mode != M_IDLE) {
+                float g = fx ? 0.55f + 0.35f * (float) Math.sin(t / 420.0) : 0.7f;
+                stroke.setStrokeWidth(5 * d);
+                stroke.setColor(withAlpha(ac, 0.16f * g * alpha));
+                c.drawRoundRect(r, rad, rad, stroke);
+                stroke.setStrokeWidth(1.3f * d);
+                stroke.setColor(withAlpha(ac, 0.6f * g * alpha));
+                tmp.set(r);
+                tmp.inset(0.6f * d, 0.6f * d);
+                c.drawRoundRect(tmp, rad, rad, stroke);
+            }
+
+            fill.setColor(bgc);
+            c.drawRoundRect(r, rad, rad, fill);
+            if (Hub.calibrating && host != null) {
+                stroke.setStrokeWidth(1f);
+                stroke.setColor(0xFF00E5FF);
+                c.drawRoundRect(r, rad, rad, stroke);
+            }
+
+            // ikinci etkinlik baloncuğu
+            bubbleR = 0;
+            Hub.Scene bs = cur.second != null ? cur : (prev != null && prev.second != null ? prev : null);
+            if (now[4] > 0.01f && bs != null) {
+                float bd = activeH * sc * Math.min(1f, 0.4f + now[4] * 0.6f);
+                float bxEnd = r.right + 6 * d + bd / 2f;
+                float bxStart = r.right - bd / 2f;
+                bubbleX = bxStart + (bxEnd - bxStart) * now[4];
+                bubbleY = r.centerY();
+                bubbleR = bd / 2f;
+                fill.setColor(withAlpha(bg, opacity / 100f * alpha * Math.min(1f, now[4] * 1.5f)));
+                c.drawCircle(bubbleX, bubbleY, bubbleR, fill);
+                if (glow) {
+                    stroke.setStrokeWidth(1.2f * d);
+                    stroke.setColor(withAlpha(colorOf(bs.second), 0.5f * now[4]));
+                    c.drawCircle(bubbleX, bubbleY, bubbleR - 0.6f * d, stroke);
+                }
+                int sv = c.save();
+                path.reset();
+                path.addCircle(bubbleX, bubbleY, bubbleR, Path.Direction.CW);
+                c.clipPath(path);
+                drawMini(c, bs.second, bubbleX, bubbleY, bubbleR * 2f, Math.min(1f, now[4]), t);
+                c.restoreToCount(sv);
+            }
+
+            // içerik
+            int sv = c.save();
+            path.reset();
+            path.addRoundRect(r, rad, rad, Path.Direction.CW);
+            c.clipPath(path);
+            float ct = animating ? Math.min(1f, (t - animStart) / (animDur * 0.75f)) : 1f;
+            if (prev != null && ct < 0.45f) drawContent(c, prev, r, (1f - ct / 0.45f) * alpha, t, false);
+            float na = prev == null ? 1f : Math.max(0f, Math.min(1f, (ct - 0.25f) / 0.75f));
+            if (na > 0) drawContent(c, cur, r, na * alpha, t, true);
+            c.restoreToCount(sv);
+        }
+
+        if (active && getVisibility() == VISIBLE) {
+            if (animating || Math.abs(press - pressTo) > 0.001f || pulseStart > 0) postInvalidateOnAnimation();
+            else if (needsAmbient(t)) postInvalidateDelayed(33);
+            else if (needsTick()) postInvalidateDelayed(500);
+        }
+    }
+
+    private boolean needsAmbient(long t) {
+        if (cur == null || cur.mode == M_IDLE) return false;
+        Act m = cur.main;
+        if (m != null && m.temporary()) return true;          // geri sayım halkası, simge animasyonları
+        if (t - contentStart < 1500) return true;
+        if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true; // dönen kapak
+        if (m != null && (m.type == Act.MIC || m.type == Act.CALL)) return true; // nabız / ses halkası
+        if (!fx) return false;
+        if (glow) return true;
+        if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true;
+        if (m != null && m.type == Act.CHARGE) return true;
+        return m != null && m.type == Act.PROGRESS && m.progress < 0;
+    }
+
+    private boolean isMediaPlaying(Act a) {
+        return a != null && a.type == Act.MEDIA && a.playing;
+    }
+
+    private boolean needsTick() {
+        if (cur == null) return false;
+        return isTicking(cur.main) || isTicking(cur.second);
+    }
+
+    private boolean isTicking(Act a) {
+        return a != null && (a.type == Act.TIMER || a.type == Act.CALL || a.type == Act.MEDIA);
+    }
+
+    private int colorOf(Act a) {
+        if (a.type == Act.MEDIA && !artColor) return accent;
+        return a.color != 0 ? a.color : accent;
+    }
+
+    private void drawContent(Canvas c, Hub.Scene s, RectF r, float a, long t, boolean isCur) {
+        if (a <= 0.01f || s.main == null) return;
+        int sv = c.saveLayerAlpha(r.left, r.top, r.right, r.bottom, Math.round(a * 255));
+        Act m = s.main;
+        switch (s.mode) {
+            case M_COMPACT:
+                drawCompact(c, m, r, t);
+                break;
+            case M_BANNER:
+                if (m.type == Act.CHARGE) drawChargeBanner(c, m, r, t);
+                else drawBanner(c, m, r, t);
+                break;
+            case M_EXPANDED:
+                if (m.type == Act.MEDIA) drawMediaExpanded(c, m, r, t, isCur);
+                else if (m.type == Act.NOTIF) drawNotifExpanded(c, m, r, isCur);
+                else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS)
+                    drawLiveExpanded(c, m, r, t, isCur);
+                else drawMiscExpanded(c, m, r, t, isCur);
+                break;
+            default:
+                break;
+        }
+        c.restoreToCount(sv);
+    }
+
+    // ---- küçük (kompakt) görünüm
+
+    private void drawCompact(Canvas c, Act m, RectF r, long t) {
+        float h = r.height();
+        float iz = h * 0.66f;
+        float lx = r.left + h / 2f + h * 0.08f, cy = r.centerY();
+        float rx = r.right - h / 2f - h * 0.08f;
+        int col = colorOf(m);
+        float at = Math.min(1f, (t - contentStart) / 900f);
+        tCompact.setColor(col);
+        if (m.type == Act.MIC || m.type == Act.CALL) {
+            boolean cam = m.type == Act.MIC ? !hub.intro(m) : (callRing && !hub.intro(m) && (m.base > 0 || m.voip));
+            if (cam) {
+                drawCamRing(c, m, r, t);
+                return;
+            }
+            if (m.type == Act.MIC) {
+                // giriş: mikrofon simgesi ve yazı
+                float pm = 1f + 0.08f * (float) Math.sin(t / 220.0);
+                Icons.draw(c, Icons.MIC, lx, cy, iz * 0.7f * pm, col, 0);
+                tCompact.setColor(Color.WHITE);
+                textRight(c, "Mikrofon", rx + h * 0.2f, cy, tCompact);
+                return;
+            }
+        }
+        switch (m.type) {
+            case Act.MEDIA: {
+                if (musicTiny) {
+                    float dia = ringDia();
+                    float step = dia + 2 * d;
+                    float pcx = r.centerX() - step, acx = r.centerX() + step;
+                    Icons.draw(c, m.playing ? Icons.PAUSE : Icons.PLAY, pcx, cy, dia * 0.42f, Color.WHITE, 0);
+                    hitCompactPlay.set(r.left - 8 * d, r.top - 8 * d, r.centerX() - dia / 2f, r.bottom + 8 * d);
+                    drawArtCircle(c, m, acx, cy, dia * 0.78f);
+                    break;
+                }
+                Icons.draw(c, m.playing ? Icons.PAUSE : Icons.PLAY, lx, cy, iz * 0.62f, Color.WHITE, 0);
+                hitCompactPlay.set(lx - h * 0.7f, r.top - 6 * d, lx + h * 0.7f, r.bottom + 6 * d);
+                drawArtCircle(c, m, rx, cy, iz);
+                if (fx && m.playing) drawEq(c, rx - iz / 2f - 8 * d, cy, h * 0.4f, col, true, t);
+                break;
+            }
+            case Act.CHARGE: {
+                if (chargeStyle == 3) {
+                    float dia = ringDia();
+                    float ccx = r.left + r.height() / 2f;
+                    float sw = ringSw();
+                    float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
+                    float glowA = fx ? 0.75f + 0.25f * (float) Math.sin(t / 420.0) : 1f;
+                    stroke.setStrokeWidth(sw);
+                    stroke.setColor(withAlpha(col, 0.25f));
+                    c.drawCircle(ccx, cy, rad, stroke);
+                    stroke.setColor(withAlpha(col, glowA));
+                    tmp.set(ccx - rad, cy - rad, ccx + rad, cy + rad);
+                    c.drawArc(tmp, -90, 360 * Math.max(0.03f, Math.min(1f, m.progress)), false, stroke);
+                    if (chargePct) {
+                        TextPaint sp = new TextPaint(tCompact);
+                        sp.setTextSize(Math.min(12f * d, r.height() * 0.42f));
+                        sp.setColor(col);
+                        String pc = m.side;
+                        float tw = sp.measureText(pc);
+                        float avail = r.right - (ccx + dia / 2f) - 2 * d;
+                        if (tw > avail) sp.setTextSize(sp.getTextSize() * avail / tw);
+                        c.drawText(pc, r.right - 3 * d - sp.measureText(pc), baseline(cy, sp), sp);
+                    }
+                    break;
+                }
+                if (chargeStyle == 2) fillWave(c, r, Math.max(0, m.progress), col, t);
+                float s = fx ? 1f + 0.06f * (float) Math.sin(t / 380.0) : 1f;
+                if (chargeStyle == 1) {
+                    drawRing(c, lx, cy, iz * 0.38f, Math.max(0, m.progress), col, t);
+                    Icons.draw(c, Icons.BOLT, lx, cy, iz * 0.42f * s, col, 0);
+                } else {
+                    Icons.draw(c, Icons.BOLT, lx, cy, iz * 0.82f * s, chargeStyle == 2 ? Color.WHITE : col, 0);
+                }
+                if (chargePct) {
+                    tCompact.setColor(chargeStyle == 2 ? Color.WHITE : col);
+                    textRight(c, m.side, rx + h * 0.2f, cy, tCompact);
+                } else {
+                    Icons.battery(c, rx, cy, h * 0.55f, Math.max(0, m.progress), 0xFF9A9DA8, col);
+                }
+                break;
+            }
+            case Act.TIMER:
+            case Act.CALL:
+                Icons.draw(c, m.icon, lx, cy, iz * 0.8f, col, m.type == Act.CALL ? 0 : (System.currentTimeMillis() % 60000) / 60000f);
+                textRight(c, chrono(m), rx + h * 0.2f, cy, tCompact);
+                break;
+            case Act.PROGRESS:
+                if (progStyle == 0) {
+                    drawCameraRing(c, m, r, t);
+                } else {
+                    drawAppIcon(c, m.appIcon, lx, cy, iz);
+                    drawRing(c, rx, cy, h * 0.27f, m.progress, col, t);
+                }
+                break;
+            case Act.VOLUME: {
+                Icons.draw(c, Icons.VOLUME, lx, cy, iz * 0.75f, Color.WHITE, 0);
+                float bl = lx + h * 0.55f, br = r.right - h * 0.5f;
+                drawBar(c, bl, br, cy, 5 * d, m.progress, col);
+                break;
+            }
+            case Act.INFO: {
+                tCompact.setColor(Color.WHITE);
+                String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+                c.drawText(time, r.left + h * 0.55f, baseline(cy, tCompact), tCompact);
+                int lv = hub.level();
+                String p = lv >= 0 ? "%" + lv : "";
+                tCompact.setColor(hub.charging() ? 0xFF5BE38C : lv >= 0 && lv <= 20 ? 0xFFFF5A4E : Color.WHITE);
+                float tw = tCompact.measureText(p);
+                c.drawText(p, rx + h * 0.2f - tw, baseline(cy, tCompact), tCompact);
+                Icons.battery(c, rx + h * 0.2f - tw - h * 0.55f, cy, h * 0.55f, Math.max(0, lv) / 100f, 0xFF9A9DA8,
+                        hub.charging() ? 0xFF5BE38C : lv <= 20 ? 0xFFFF5A4E : Color.WHITE);
+                break;
+            }
+            case Act.UNLOCK: {
+                // kameranın altında kilit, açılma animasyonuyla
+                float drop = r.height() - idleH;
+                if (drop < 6 * d) break;
+                float ly = r.top + idleH + drop / 2f - 2 * d;
+                float ls = Math.min(drop * 0.72f, r.width() * 0.55f);
+                Icons.draw(c, Icons.LOCK, r.centerX(), ly, ls, Color.WHITE, ease(Math.max(0f, Math.min(1f, (at - 0.15f) * 1.8f))));
+                break;
+            }
+            case Act.MIC:
+                break;
+            case Act.AUDIO: {
+                Icons.draw(c, m.icon, lx, cy, iz * 0.75f, col, 0);
+                float sw = tCompact.measureText(m.side);
+                c.drawText(m.side, rx + h * 0.2f - sw, baseline(cy, tCompact), tCompact);
+                TextPaint tp = new TextPaint(tCompact);
+                tp.setColor(Color.WHITE);
+                float avail = (rx + h * 0.2f - sw - 8 * d) - (lx + h * 0.5f);
+                c.drawText(ell(m.title, tp, avail), lx + h * 0.5f, baseline(cy, tp), tp);
+                break;
+            }
+            case Act.RINGER:
+            case Act.LOWBAT:
+                Icons.draw(c, m.icon, lx, cy, iz * 0.78f, col, m.type == Act.RINGER ? at : 0);
+                textRight(c, m.side, rx + h * 0.2f, cy, tCompact);
+                break;
+            default:
+                drawAppIcon(c, m.appIcon, lx, cy, iz);
+                break;
+        }
+    }
+
+    /** Baloncuk içindeki küçük simge */
+    private void drawMini(Canvas c, Act m, float cx, float cy, float size, float a, long t) {
+        if (m == null) return;
+        int col = withAlpha(colorOf(m), a);
+        float iz = size * 0.6f;
+        switch (m.type) {
+            case Act.MEDIA:
+                drawArtCircle(c, m, cx, cy, size * 0.78f);
+                break;
+            case Act.CHARGE:
+                Icons.draw(c, Icons.BOLT, cx, cy, iz, col, 0);
+                break;
+            case Act.PROGRESS:
+                drawRing(c, cx, cy, size * 0.3f, m.progress, col, t);
+                break;
+            default:
+                Icons.draw(c, m.icon, cx, cy, iz, col, 0);
+        }
+    }
+
+    // ---- bildirim afişi
+
+    private void drawBanner(Canvas c, Act m, RectF r, long t) {
+        float h = r.height();
+        float p = 12 * d;
+        float iz = h - 2 * p;
+        float ix = r.left + p + iz / 2f + 4 * d, cy = r.centerY();
+        if (m.bigIcon != null) {
+            drawAppIcon(c, m.bigIcon, ix, cy, iz);
+            if (m.appIcon != null) {
+                float bz = iz * 0.4f;
+                fill.setColor(bg | 0xFF000000);
+                c.drawCircle(ix + iz * 0.36f, cy + iz * 0.36f, bz / 2f + 1.5f * d, fill);
+                drawAppIcon(c, m.appIcon, ix + iz * 0.36f, cy + iz * 0.36f, bz);
+            }
+        } else {
+            drawAppIcon(c, m.appIcon, ix, cy, iz);
+        }
+        float tx = ix + iz / 2f + 12 * d;
+        float ringR = 8 * d;
+        float right = r.right - p - ringR * 2 - 10 * d;
+        float avail = right - tx;
+        c.drawText(ell(m.title, tTitle, avail), tx, cy - 3 * d, tTitle);
+        c.drawText(ell(m.text.replace('\n', ' '), tBody, avail), tx, cy + tBody.getTextSize() + 1 * d, tBody);
+        // kalan süre halkası
+        if (m.until > 0 && m.tempTotal > 0) {
+            float left = Math.max(0, Math.min(1f, (m.until - t) / (float) m.tempTotal));
+            float rcx = r.right - p - ringR - 4 * d;
+            stroke.setStrokeWidth(2.2f * d);
+            stroke.setColor(0x33FFFFFF);
+            c.drawCircle(rcx, cy, ringR, stroke);
+            stroke.setColor(colorOf(m));
+            tmp.set(rcx - ringR, cy - ringR, rcx + ringR, cy + ringR);
+            c.drawArc(tmp, -90, 360 * left, false, stroke);
+        }
+    }
+
+    private void drawChargeBanner(Canvas c, Act m, RectF r, long t) {
+        float h = r.height();
+        float p = 14 * d;
+        float cy = r.centerY();
+        float age = Math.min(1f, (t - contentStart) / 1100f);
+        float lv = m.progress < 0 ? 0 : m.progress * ease(age);
+        float bw = 46 * d;
+        float bx = r.left + p + bw / 2f + 4 * d;
+        int col = colorOf(m);
+        if (chargeStyle == 2) fillWave(c, r, lv, col, t);
+        chargeIcon(c, bx, cy, bw, lv, col, t);
+        float tx = bx + bw / 2f + 14 * d;
+        TextPaint big = new TextPaint(tBig);
+        big.setTextSize(22 * d);
+        big.setColor(chargeStyle == 2 ? Color.WHITE : col);
+        String pct = chargePct ? "%" + Math.round(lv * 100) : "";
+        float pw = big.measureText(pct);
+        c.drawText(pct, r.right - p - 6 * d - pw, baseline(cy, big), big);
+        float avail = r.right - p - pw - 16 * d - tx;
+        c.drawText(ell(m.title, tTitle, avail), tx, cy - 3 * d, tTitle);
+        c.drawText(ell(m.text, tBody, avail), tx, cy + tBody.getTextSize() + 1 * d, tBody);
+    }
+
+    // ---- genişletilmiş görünümler
+
+    private void drawMediaExpanded(Canvas c, Act m, RectF r, long t, boolean hits) {
+        float p = 18 * d;
+        float az = Math.max(58 * d, Math.min(96 * d, 58 * d + (mediaH - 178 * d) * 0.5f));
+        float ax = r.left + p, ay = r.top + p;
+        int col = colorOf(m);
+        drawArtCircle(c, m, ax + az / 2f, ay + az / 2f, az);
+        float tx = ax + az + 14 * d;
+        float eqW = 26 * d;
+        float avail = r.right - p - eqW - 8 * d - tx;
+        TextPaint tt = new TextPaint(tTitle);
+        tt.setTextSize(16 * d);
+        float ty = ay + az / 2f;
+        c.drawText(ell(m.title, tt, avail), tx, ty - 4 * d, tt);
+        c.drawText(ell(m.side, tBody, avail), tx, ty + tBody.getTextSize() + 2 * d, tBody);
+        drawEq(c, r.right - p, ay + 16 * d, 18 * d, col, m.playing, t);
+
+        // kontroller alt kenara bağlı: ada aşağı büyüdükçe birlikte iner
+        float ky = r.bottom - p - 20 * d;
+        float by = ky - 40 * d;
+        String a = fmt(m.mediaPos()), b = m.durMs > 0 ? "-" + fmt(Math.max(0, m.durMs - m.mediaPos())) : "";
+        float aw = tSmall.measureText("00:00") + 10 * d;
+        float bl = r.left + p + aw, br = r.right - p - aw;
+        float prog = m.durMs > 0 ? m.mediaPos() / (float) m.durMs : 0;
+        drawBar(c, bl, br, by, 5 * d, prog, Color.WHITE);
+        c.drawText(a, r.left + p, baseline(by, tSmall), tSmall);
+        float bw = tSmall.measureText(b);
+        c.drawText(b, r.right - p - bw, baseline(by, tSmall), tSmall);
+
+        float kx = r.centerX();
+        Icons.draw(c, Icons.PREV, kx - 76 * d, ky, 24 * d, Color.WHITE, 0);
+        Icons.draw(c, m.playing ? Icons.PAUSE : Icons.PLAY, kx, ky, 30 * d, Color.WHITE, 0);
+        Icons.draw(c, Icons.NEXT, kx + 76 * d, ky, 24 * d, Color.WHITE, 0);
+        if (hits) {
+            hitPrev.set(kx - 106 * d, ky - 24 * d, kx - 46 * d, ky + 24 * d);
+            hitPlay.set(kx - 30 * d, ky - 26 * d, kx + 30 * d, ky + 26 * d);
+            hitNext.set(kx + 46 * d, ky - 24 * d, kx + 106 * d, ky + 24 * d);
+            hitBar.set(bl, by - 14 * d, br, by + 14 * d);
+            hitOpen.set(ax, ay, r.right - p, ay + az); // kapağa / başlığa dokun: uygulamayı aç
+            hitClose.setEmpty();
+            btnCount = 0;
+        }
+    }
+
+    private void drawNotifExpanded(Canvas c, Act m, RectF r, boolean hits) {
+        float p = 18 * d;
+        float iz = 44 * d;
+        float ix = r.left + p + iz / 2f, iy = r.top + p + iz / 2f;
+        drawAppIcon(c, m.bigIcon != null ? m.bigIcon : m.appIcon, ix, iy, iz);
+        float tx = r.left + p + iz + 12 * d;
+        float avail = r.right - p - tx;
+        c.drawText(ell(m.title, tTitle, avail), tx, iy - 2 * d, tTitle);
+        c.drawText(ell(m.side, tSmall, avail), tx, iy + tSmall.getTextSize() + 3 * d, tSmall);
+        StaticLayout l = notifLayout(m, (int) (r.width() - 2 * p));
+        float ly = r.top + p + iz + 12 * d;
+        if (l != null) {
+            int sv = c.save();
+            c.translate(r.left + p, ly);
+            l.draw(c);
+            c.restoreToCount(sv);
+            ly += l.getHeight();
+        }
+        actionRow(c, m, r, r.bottom - p - 36 * d, colorOf(m), hits, true);
+    }
+
+    private void drawLiveExpanded(Canvas c, Act m, RectF r, long t, boolean hits) {
+        float p = 18 * d;
+        float iz = m.type == Act.CHARGE ? 50 * d : 46 * d;
+        float ix = r.left + p + iz / 2f, iy = r.top + p + iz / 2f;
+        int col = colorOf(m);
+        String big;
+        if (m.type == Act.CHARGE) {
+            if (chargeStyle == 2) fillWave(c, r, Math.max(0, m.progress), col, t);
+            chargeIcon(c, ix, iy, iz, Math.max(0, m.progress), col, t);
+            big = chargePct ? m.side : "";
+        } else {
+            drawAppIcon(c, m.appIcon, ix, iy, iz);
+            if (m.type == Act.PROGRESS) big = m.progress < 0 ? "…" : "%" + Math.round(m.progress * 100);
+            else big = chrono(m);
+        }
+        TextPaint bp = new TextPaint(tBig);
+        bp.setColor(col);
+        float bw = bp.measureText(big);
+        c.drawText(big, r.right - p - bw, baseline(iy, bp), bp);
+        float tx = r.left + p + iz + 12 * d;
+        float avail = r.right - p - bw - 12 * d - tx;
+        c.drawText(ell(m.title, tTitle, avail), tx, iy - 2 * d, tTitle);
+        c.drawText(ell(m.text, tBody, avail), tx, iy + tBody.getTextSize() + 2 * d, tBody);
+        float y = r.top + p + iz + 16 * d;
+        if (m.type == Act.CHARGE) {
+            drawBar(c, r.left + p, r.right - p, y + 4 * d, 8 * d, Math.max(0, m.progress), col);
+            customRow(c, r, y + 24 * d, col, new String[]{"Pil kullanımı", "Kapat"}, new int[]{-31, -2}, -1, hits);
+            return;
+        }
+        if (m.type == Act.PROGRESS) {
+            drawBar(c, r.left + p, r.right - p, y + 3 * d, 6 * d, m.progress < 0 ? (t % 1500) / 1500f : m.progress, col);
+            y += 20 * d;
+        }
+        if ("ownTimer".equals(m.key)) {
+            customRow(c, r, y, col, new String[]{"+10 sn", "+1 dk", m.paused ? "Devam" : "Duraklat", "İptal"},
+                    new int[]{-60, -61, -62, -63}, -1, hits);
+            return;
+        }
+        if ("ownWatch".equals(m.key)) {
+            customRow(c, r, y, col, new String[]{m.paused ? "Başlat" : "Duraklat", "Sıfırla", "Kapat"},
+                    new int[]{-64, -65, -66}, -1, hits);
+            return;
+        }
+        if (m.type == Act.CALL) {
+            callRow(c, m, r, y, hits);
+            return;
+        }
+        actionRow(c, m, r, y, col, hits, false);
+    }
+
+    /** Bilinen düğmeler için yazı yerine simge */
+    private static int iconFor(Act.Btn b) {
+        if (b.needsText()) return 0;
+        String l = b.label.toLowerCase(new Locale("tr"));
+        if (l.contains("duraklat") || l.contains("pause")) return Icons.PAUSE;
+        if (l.contains("devam") || l.contains("resume") || l.contains("başlat") || l.contains("start")) return Icons.PLAY;
+        if (l.contains("durdur") || l.contains("stop") || l.contains("sıfırla") || l.contains("reset")) return Icons.STOP;
+        if (l.contains("iptal") || l.contains("cancel") || l.contains("kapat") || l.contains("dismiss")) return Icons.CLOSE;
+        if (l.contains("reddet") || l.contains("decline") || l.contains("bitir") || l.contains("hang")) return Icons.PHONE_DOWN;
+        if (l.contains("cevap") || l.contains("answer")) return Icons.PHONE;
+        if (l.contains("sessiz") || l.contains("mute")) return Icons.MIC_OFF;
+        if (l.contains("hoparlör") || l.contains("speaker")) return Icons.SPEAKER;
+        return 0;
+    }
+
+    /** Arama kartı: yazı yerine simgeli yuvarlak düğmeler */
+    private void callRow(Canvas c, Act m, RectF r, float y, boolean hits) {
+        int answer = -1, decline = -1, hang = -1, mute = -1, speaker = -1;
+        for (int i = 0; m.btns != null && i < m.btns.size(); i++) {
+            String l = m.btns.get(i).label.toLowerCase(new Locale("tr"));
+            if (l.contains("cevap") || l.contains("answer") || l.contains("yanıtla") && !m.btns.get(i).needsText()) answer = i;
+            else if (l.contains("reddet") || l.contains("decline")) decline = i;
+            else if (l.contains("kapat") || l.contains("bitir") || l.contains("hang") || l.contains("end")) hang = i;
+            else if (l.contains("sessiz") || l.contains("mute")) mute = i;
+            else if (l.contains("hoparlör") || l.contains("speaker")) speaker = i;
+        }
+        int[] icons;
+        int[] codes;
+        int[] colors;
+        if (answer >= 0) { // gelen arama
+            icons = new int[]{Icons.PHONE_DOWN, Icons.PHONE};
+            codes = new int[]{decline >= 0 ? decline : (hang >= 0 ? hang : -92), answer};
+            colors = new int[]{0xFFE5483D, 0xFF2FB862};
+        } else {
+            boolean muted = hub.micMuted(), spk = hub.speakerOn();
+            icons = new int[]{muted ? Icons.MIC_OFF : Icons.MIC, Icons.SPEAKER, Icons.PHONE_DOWN};
+            codes = new int[]{mute >= 0 ? mute : -90, speaker >= 0 ? speaker : -91, hang >= 0 ? hang : (decline >= 0 ? decline : -92)};
+            colors = new int[]{muted ? 0xFFFFFFFF : 0xFF2C2D35, spk ? 0xFFFFFFFF : 0xFF2C2D35, 0xFFE5483D};
+        }
+        int n = icons.length;
+        float bd = 52 * d;
+        float span = r.width() - 2 * 18 * d;
+        float gap = (span - n * bd) / Math.max(1, n - 1);
+        if (n == 2) gap = Math.min(gap, 90 * d);
+        float total = n * bd + (n - 1) * gap;
+        float x0 = r.centerX() - total / 2f;
+        for (int i = 0; i < n; i++) {
+            float bx = x0 + i * (bd + gap) + bd / 2f, by = y + bd / 2f;
+            fill.setColor(colors[i]);
+            c.drawCircle(bx, by, bd / 2f, fill);
+            Icons.draw(c, icons[i], bx, by, bd * 0.42f, colors[i] == 0xFFFFFFFF ? Color.BLACK : Color.WHITE, 0);
+            if (hits && i < hitBtns.length) {
+                hitBtns[i].set(bx - bd / 2f, by - bd / 2f, bx + bd / 2f, by + bd / 2f);
+                btnCodes[i] = codes[i];
+            }
+        }
+        if (hits) {
+            btnCount = n;
+            hitOpen.set(r.left, r.top, r.right, y - 4 * d); // başlığa dokun: arama uygulamasını aç
+            hitClose.setEmpty();
+            hitPrev.setEmpty();
+            hitPlay.setEmpty();
+            hitNext.setEmpty();
+            hitBar.setEmpty();
+        }
+    }
+
+    /**
+     * Önce kaynak uygulamanın kendi düğmeleri (duraklat, iptal, cevapla, yanıtla...), altında Aç (+ Kapat).
+     * code: -1 aç, -2 kapat, n: bildirim düğmesi
+     */
+    private void actionRow(Canvas c, Act m, RectF r, float y, int col, boolean hits, boolean withClose) {
+        float p = 18 * d;
+        float bh = 36 * d;
+        float gap = 8 * d;
+        int k = 0;
+        TextPaint bt = new TextPaint(tCompact);
+        bt.setTextSize(13.5f * d);
+        if (m.btns != null && !m.btns.isEmpty()) {
+            int n = Math.min(4, m.btns.size());
+            float w = (r.width() - 2 * p - gap * (n - 1)) / n;
+            for (int i = 0; i < n; i++) {
+                Act.Btn b = m.btns.get(i);
+                float x = r.left + p + i * (w + gap);
+                tmp.set(x, y, x + w, y + bh);
+                fill.setColor(b.color != 0 ? b.color : 0xFF2C2D35);
+                c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+                int ic = iconFor(b);
+                if (ic != 0) {
+                    Icons.draw(c, ic, tmp.centerX(), tmp.centerY(), bh * 0.46f, Color.WHITE, 0);
+                } else {
+                    bt.setColor(Color.WHITE);
+                    String l = ell((b.needsText() ? "✎ " : "") + b.label, bt, w - 12 * d);
+                    c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
+                }
+                if (hits && k < hitBtns.length) {
+                    hitBtns[k].set(tmp);
+                    btnCodes[k++] = i;
+                }
+            }
+            y += bh + gap;
+        }
+        int n2 = withClose ? 2 : 1;
+        float w2 = (r.width() - 2 * p - gap * (n2 - 1)) / n2;
+        for (int i = 0; i < n2; i++) {
+            float x = r.left + p + i * (w2 + gap);
+            tmp.set(x, y, x + w2, y + bh);
+            fill.setColor(i == 0 ? withAlpha(col, 0.9f) : 0xFF2C2D35);
+            c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+            bt.setColor(i == 0 && Hub.bright(col) && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
+            String l = i == 0 ? "Aç" : "Kapat";
+            c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
+            if (hits && k < hitBtns.length) {
+                hitBtns[k].set(tmp);
+                btnCodes[k++] = i == 0 ? -1 : -2;
+            }
+        }
+        if (hits) {
+            btnCount = k;
+            hitOpen.setEmpty();
+            hitClose.setEmpty();
+            hitPrev.setEmpty();
+            hitPlay.setEmpty();
+            hitNext.setEmpty();
+            hitBar.setEmpty();
+        }
+    }
+
+    /** Zil, ses, kulaklık, kilit, düşük pil ve saat kartları */
+    private void drawMiscExpanded(Canvas c, Act m, RectF r, long t, boolean hits) {
+        float p = 18 * d;
+        float iz = 46 * d;
+        float ix = r.left + p + iz / 2f, iy = r.top + p + iz / 2f;
+        int col = colorOf(m);
+        String title, sub, big = "";
+        String[] labels;
+        int[] codes;
+        int sel = -1;
+        float at = Math.min(1f, (t - contentStart) / 900f);
+        // simge dairesi
+        fill.setColor(withAlpha(col, 0.18f));
+        c.drawCircle(ix, iy, iz / 2f, fill);
+        switch (m.type) {
+            case Act.RINGER:
+                Icons.draw(c, m.icon, ix, iy, iz * 0.5f, col, at);
+                title = "Zil modu";
+                sub = m.side;
+                labels = new String[]{"Zil", "Titreşim", "Sessiz"};
+                codes = new int[]{-10, -11, -12};
+                sel = m.mode == android.media.AudioManager.RINGER_MODE_SILENT ? 2
+                        : m.mode == android.media.AudioManager.RINGER_MODE_VIBRATE ? 1 : 0;
+                break;
+            case Act.VOLUME:
+                Icons.draw(c, Icons.VOLUME, ix, iy, iz * 0.5f, col, 0);
+                title = "Medya sesi";
+                sub = "Müzik ve videolar";
+                big = "%" + Math.round(Math.max(0, m.progress) * 100);
+                labels = new String[]{"−", "+"};
+                codes = new int[]{-20, -21};
+                break;
+            case Act.AUDIO:
+                Icons.draw(c, m.icon, ix, iy, iz * 0.5f, col, 0);
+                title = m.title;
+                sub = m.side + (m.icon == Icons.BLUETOOTH ? " · Bluetooth" : " · Kablolu");
+                labels = new String[]{"Bluetooth ayarları", "Kapat"};
+                codes = new int[]{-50, -2};
+                break;
+            case Act.UNLOCK:
+                Icons.draw(c, Icons.LOCK, ix, iy, iz * 0.5f, col, 1f);
+                title = "Kilit açıldı";
+                sub = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+                labels = new String[]{"Kapat"};
+                codes = new int[]{-2};
+                break;
+            case Act.MIC:
+                Icons.draw(c, Icons.MIC, ix, iy, iz * 0.5f, col, 0);
+                title = "Mikrofon kullanımda";
+                sub = "Bir uygulama şu an mikrofonu kullanıyor";
+                labels = new String[]{"Gizlilik ayarları", "Kapat"};
+                codes = new int[]{-80, -2};
+                break;
+            case Act.SETUP:
+                Icons.draw(c, Icons.TIMER, ix, iy, iz * 0.5f, col, at);
+                title = "Zamanlayıcı";
+                sub = "Süre seç, adada geri sayar";
+                labels = new String[]{"1 dk", "5 dk", "10 dk", "25 dk"};
+                codes = new int[]{-70, -71, -72, -73};
+                break;
+            case Act.LOWBAT:
+                Icons.battery(c, ix, iy, iz * 0.6f, Math.max(0, m.progress), col, col);
+                title = "Pil azaldı";
+                sub = "Şarja tak ya da pil tasarrufunu aç";
+                big = m.side;
+                labels = new String[]{"Pil tasarrufu", "Kapat"};
+                codes = new int[]{-30, -2};
+                break;
+            default: { // INFO: saat kartı
+                Icons.draw(c, Icons.CLOCK, ix, iy, iz * 0.5f, col, (System.currentTimeMillis() % 60000) / 60000f);
+                Date now = new Date();
+                big = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(now);
+                title = new SimpleDateFormat("d MMMM", new Locale("tr")).format(now);
+                sub = new SimpleDateFormat("EEEE", new Locale("tr")).format(now);
+                labels = new String[]{"Zamanlayıcı", "Kronometre", "Ayarlar"};
+                codes = new int[]{-74, -75, -40};
+            }
+        }
+        TextPaint bp = new TextPaint(tBig);
+        bp.setColor(m.type == Act.INFO ? Color.WHITE : col);
+        float bw = big.isEmpty() ? 0 : bp.measureText(big);
+        if (bw > 0) c.drawText(big, r.right - p - bw, baseline(iy, bp), bp);
+        float tx = r.left + p + iz + 12 * d;
+        float avail = r.right - p - bw - 12 * d - tx;
+        c.drawText(ell(title, tTitle, avail), tx, iy - 2 * d, tTitle);
+        c.drawText(ell(sub, tBody, avail), tx, iy + tBody.getTextSize() + 2 * d, tBody);
+        float y = r.top + p + iz + 16 * d;
+        if (m.type == Act.VOLUME) {
+            drawBar(c, r.left + p, r.right - p, y + 4 * d, 8 * d, Math.max(0, m.progress), col);
+            y += 24 * d;
+        } else if (m.type == Act.INFO) {
+            int lv = hub.level();
+            int bc = hub.charging() ? 0xFF5BE38C : lv <= 20 ? 0xFFFF5A4E : col;
+            drawBar(c, r.left + p + 40 * d, r.right - p, y + 6 * d, 8 * d, Math.max(0, lv) / 100f, bc);
+            c.drawText(lv >= 0 ? "%" + lv : "", r.left + p, baseline(y + 6 * d, tSmall), tSmall);
+            y += 26 * d;
+        }
+        customRow(c, r, y, col, labels, codes, sel, hits);
+    }
+
+    private void customRow(Canvas c, RectF r, float y, int col, String[] labels, int[] codes, int sel, boolean hits) {
+        float p = 18 * d;
+        float bh = 36 * d;
+        float gap = 8 * d;
+        int n = labels.length;
+        float w = (r.width() - 2 * p - gap * (n - 1)) / n;
+        TextPaint bt = new TextPaint(tCompact);
+        bt.setTextSize(14 * d);
+        for (int i = 0; i < n; i++) {
+            float x = r.left + p + i * (w + gap);
+            tmp.set(x, y, x + w, y + bh);
+            boolean on = sel >= 0 ? i == sel : (i == 0 && n > 1 && codes[i] != -20 && codes[i] != -60 && codes[i] > -70);
+            fill.setColor(on ? withAlpha(col, 0.9f) : 0xFF2C2D35);
+            c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+            bt.setColor(on && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
+            String l = ell(labels[i], bt, w - 10 * d);
+            c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
+            if (hits && i < hitBtns.length) {
+                hitBtns[i].set(tmp);
+                btnCodes[i] = codes[i];
+            }
+        }
+        if (hits) {
+            btnCount = Math.min(n, hitBtns.length);
+            hitOpen.setEmpty();
+            hitClose.setEmpty();
+            hitPrev.setEmpty();
+            hitPlay.setEmpty();
+            hitNext.setEmpty();
+            hitBar.setEmpty();
+        }
+    }
+
+    /** İndirme: kameranın etrafında dolan halka, solda uygulama adı, sağda yüzde ve simge */
+    private void drawCameraRing(Canvas c, Act m, RectF r, long t) {
+        float h = r.height();
+        float cx = r.centerX(), cy = r.centerY();
+        float sw = ringSw();
+        float rad = Math.min(h / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f); // kameraya tam oturur
+        stroke.setStrokeWidth(sw);
+        stroke.setColor(0x33FFFFFF);
+        c.drawCircle(cx, cy, rad, stroke);
+        stroke.setColor(progColor);
+        tmp.set(cx - rad, cy - rad, cx + rad, cy + rad);
+        if (m.progress < 0) c.drawArc(tmp, (t % 1200) * 0.3f, 90, false, stroke);
+        else c.drawArc(tmp, -90, 360 * Math.max(0.02f, Math.min(1f, m.progress)), false, stroke);
+        // yanlar ada daraldıkça silinir
+        float dia = ringDia();
+        float fullW = Math.max(activeW * d * 1.12f, (idleMode == 0 ? idleW : idleH) + 2 * progMargin * d);
+        float side = Math.max(0f, Math.min(1f, (r.width() - dia) / Math.max(1f, fullW - dia)));
+        side = side * side;
+        if (side < 0.02f) return;
+        int sv = c.saveLayerAlpha(r.left, r.top, r.right, r.bottom, Math.round(side * 255));
+        float iz = h * 0.6f;
+        float pad = h * 0.32f;
+        // sağ: simge, onun solunda yüzde
+        float icx = r.right - pad - iz / 2f;
+        drawAppIcon(c, m.appIcon, icx, cy, iz);
+        TextPaint tp = new TextPaint(tCompact);
+        tp.setColor(progColor);
+        String pct = m.progress < 0 ? "…" : "%" + Math.round(m.progress * 100);
+        float pw = tp.measureText(pct);
+        float pctRight = icx - iz / 2f - 6 * d;
+        if (pctRight - pw > cx + rad + 4 * d) c.drawText(pct, pctRight - pw, baseline(cy, tp), tp);
+        // sol: kısaltılmış uygulama adı
+        TextPaint np = new TextPaint(tCompact);
+        np.setColor(Color.WHITE);
+        float nl = r.left + pad;
+        float avail = cx - rad - 6 * d - nl;
+        String name = m.pkg != null ? hub.appName(m.pkg) : m.title;
+        if (avail > 8 * d) c.drawText(ell(name, np, avail), nl, baseline(cy, np), np);
+        c.restoreToCount(sv);
+    }
+
+    /** Adanın kenarı boyunca, tepeden başlayıp saat yönünde dolan ilerleme çizgisi */
+    private void drawBorderProgress(Canvas c, RectF r, float prog, int col, long t) {
+        float sw = 2.6f * d;
+        RectF b = new RectF(r);
+        b.inset(sw / 2f + 0.5f * d, sw / 2f + 0.5f * d);
+        float rr = Math.min(b.height() / 2f, now[2] - sw / 2f);
+        Path bp = new Path();
+        bp.addRoundRect(b, rr, rr, Path.Direction.CW);
+        android.graphics.PathMeasure pm = new android.graphics.PathMeasure(bp, true);
+        float len = pm.getLength();
+        if (len <= 0) return;
+        stroke.setStrokeWidth(sw);
+        stroke.setColor(0x33FFFFFF);
+        c.drawPath(bp, stroke);
+        float start = Math.max(0, b.width() / 2f - rr); // yolun başı sol üst köşe sonrası: tepe ortasına kaydır
+        float segLen;
+        if (prog < 0) {
+            start += (t % 1400) / 1400f * len;
+            segLen = len * 0.25f;
+        } else {
+            segLen = len * Math.max(0.01f, Math.min(1f, prog));
+        }
+        Path seg = new Path();
+        float s0 = start % len, e0 = s0 + segLen;
+        if (e0 <= len) {
+            pm.getSegment(s0, e0, seg, true);
+        } else {
+            pm.getSegment(s0, len, seg, true);
+            pm.getSegment(0, e0 - len, seg, true);
+        }
+        stroke.setColor(col);
+        c.drawPath(seg, stroke);
+    }
+
+    /** Şarj simgesi, seçilen stile göre */
+    private void chargeIcon(Canvas c, float cx, float cy, float size, float lv, int col, long t) {
+        if (chargeStyle == 1 || chargeStyle == 3) {
+            drawRing(c, cx, cy, size * 0.42f, lv, col, t);
+            Icons.draw(c, Icons.BOLT, cx, cy, size * 0.42f, col, 0);
+        } else if (chargeStyle == 2) {
+            Icons.draw(c, Icons.BOLT, cx, cy, size * 0.6f, Color.WHITE, 0);
+        } else {
+            Icons.battery(c, cx, cy, size, lv, 0xFF8A8D98, col);
+            Icons.draw(c, Icons.BOLT, cx - 2 * d, cy, size * 0.42f, Color.WHITE, 0);
+        }
+    }
+
+    /** Adanın içini soldan dalgalı bir sıvı gibi doldurur (adanın kırpma alanı içinde çağrılır) */
+    private void fillWave(Canvas c, RectF r, float lv, int col, long t) {
+        float edge = r.left + r.width() * Math.max(0.03f, Math.min(1f, lv));
+        float amp = 3.5f * d;
+        float ph = fx ? t / 260f : 0;
+        Path wp = new Path();
+        wp.moveTo(r.left, r.top);
+        wp.lineTo(edge, r.top);
+        int steps = 12;
+        for (int i = 0; i <= steps; i++) {
+            float yy = r.top + r.height() * i / steps;
+            float xx = edge + amp * (float) Math.sin(ph + i * 0.9f);
+            wp.lineTo(xx, yy);
+        }
+        wp.lineTo(r.left, r.bottom);
+        wp.close();
+        fill.setColor(withAlpha(col, 0.38f));
+        c.drawPath(wp, fill);
+    }
+
+    /** Yuvarlak, çalarken dönen albüm kapağı */
+    private void drawArtCircle(Canvas c, Act m, float cx, float cy, float size) {
+        if (m.art != null) {
+            circleBitmap(c, m.art, cx, cy, size, artAngle);
+        } else {
+            fill.setColor(0xFF2A2B33);
+            c.drawCircle(cx, cy, size / 2f, fill);
+            Bitmap ib = iconBitmap(m.appIcon);
+            if (ib != null) circleBitmap(c, ib, cx, cy, size * 0.62f, artAngle);
+        }
+        // plak deliği sadece istenirse
+        if (vinyl) {
+            fill.setColor(0xCC000000);
+            c.drawCircle(cx, cy, size * 0.09f, fill);
+        }
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(0x33FFFFFF);
+        c.drawCircle(cx, cy, size / 2f - 0.5f, stroke);
+    }
+
+    private final Paint shaderPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final android.graphics.Matrix shaderM = new android.graphics.Matrix();
+    private final java.util.WeakHashMap<Drawable, Bitmap> iconCache = new java.util.WeakHashMap<>();
+
+    /** Resmi köşeleri kesilmiş gerçek bir daire olarak çizer (kırpma değil, gölgelendirici ile: kenarlar pürüzsüz) */
+    private void circleBitmap(Canvas c, Bitmap bm, float cx, float cy, float size, float angle) {
+        if (bm == null || bm.isRecycled() || size <= 0) return;
+        android.graphics.BitmapShader sh = new android.graphics.BitmapShader(bm,
+                android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+        float sc = size / Math.min(bm.getWidth(), bm.getHeight()); // ortadan kırp
+        shaderM.reset();
+        shaderM.setTranslate(-bm.getWidth() / 2f, -bm.getHeight() / 2f);
+        shaderM.postScale(sc, sc);
+        shaderM.postRotate(angle);
+        shaderM.postTranslate(cx, cy);
+        sh.setLocalMatrix(shaderM);
+        shaderPaint.setShader(sh);
+        c.drawCircle(cx, cy, size / 2f, shaderPaint);
+        shaderPaint.setShader(null);
+    }
+
+    private Bitmap iconBitmap(Drawable dr) {
+        if (dr == null) return null;
+        Bitmap b = iconCache.get(dr);
+        if (b != null && !b.isRecycled()) return b;
+        try {
+            int s = Math.round(96 * d);
+            b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(b);
+            Rect old = dr.copyBounds();
+            dr.setBounds(0, 0, s, s);
+            dr.draw(cv);
+            dr.setBounds(old);
+            iconCache.put(dr, b);
+            return b;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private void buttons(Canvas c, RectF r, float y, int col, boolean hits, boolean two) {
+        float p = 18 * d;
+        float bh = 36 * d;
+        float gap = 10 * d;
+        float w = two ? (r.width() - 2 * p - gap) / 2f : r.width() - 2 * p;
+        tmp.set(r.left + p, y, r.left + p + w, y + bh);
+        fill.setColor(withAlpha(col, 0.9f));
+        c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+        TextPaint bt = new TextPaint(tCompact);
+        bt.setTextSize(14 * d);
+        bt.setColor(Hub.bright(col) && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
+        String o = "Aç";
+        c.drawText(o, tmp.centerX() - bt.measureText(o) / 2f, baseline(tmp.centerY(), bt), bt);
+        if (hits) hitOpen.set(tmp);
+        if (two) {
+            tmp.set(r.left + p + w + gap, y, r.right - p, y + bh);
+            fill.setColor(0xFF2C2D35);
+            c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+            bt.setColor(Color.WHITE);
+            String k = "Kapat";
+            c.drawText(k, tmp.centerX() - bt.measureText(k) / 2f, baseline(tmp.centerY(), bt), bt);
+            if (hits) hitClose.set(tmp);
+        } else if (hits) {
+            hitClose.setEmpty();
+        }
+        if (hits) {
+            hitPrev.setEmpty();
+            hitPlay.setEmpty();
+            hitNext.setEmpty();
+            hitBar.setEmpty();
+        }
+    }
+
+    // ---- çizim yardımcıları
+
+    private void drawAppIcon(Canvas c, Drawable dr, float cx, float cy, float size) {
+        if (dr == null) {
+            fill.setColor(0xFF3A3B45);
+            c.drawCircle(cx, cy, size / 2f, fill);
+            return;
+        }
+        Bitmap b = iconBitmap(dr);
+        if (b != null) circleBitmap(c, b, cx, cy, size, 0);
+    }
+
+    private void drawArtOrIcon(Canvas c, Act m, float cx, float cy, float size) {
+        if (m.art == null) {
+            drawAppIcon(c, m.appIcon, cx, cy, size);
+            return;
+        }
+        circleBitmap(c, m.art, cx, cy, size, 0);
+    }
+
+    /** Sağa yaslı hareketli ekolayzır çubukları; right = sağ kenar */
+    private void drawEq(Canvas c, float right, float cy, float maxH, int col, boolean playing, long t) {
+        float bw = 2.6f * d, gap = 2.2f * d;
+        fill.setColor(col);
+        for (int i = 0; i < 4; i++) {
+            float amp;
+            if (playing && fx) {
+                amp = 0.3f + 0.7f * Math.abs((float) (Math.sin(t / 170.0 + i * 1.3) * Math.sin(t / 290.0 + i * 0.7)));
+            } else {
+                amp = playing ? (i % 2 == 0 ? 0.6f : 0.42f) : 0.22f;
+            }
+            float hh = Math.max(bw, maxH * amp);
+            float x = right - (4 - i) * (bw + gap) + gap;
+            tmp.set(x, cy - hh / 2f, x + bw, cy + hh / 2f);
+            c.drawRoundRect(tmp, bw / 2f, bw / 2f, fill);
+        }
+    }
+
+    private void drawRing(Canvas c, float cx, float cy, float rad, float prog, int col, long t) {
+        stroke.setStrokeWidth(rad * 0.32f);
+        stroke.setColor(0x33FFFFFF);
+        c.drawCircle(cx, cy, rad, stroke);
+        stroke.setColor(col);
+        tmp.set(cx - rad, cy - rad, cx + rad, cy + rad);
+        if (prog < 0) c.drawArc(tmp, (t % 1200) * 0.3f, 90, false, stroke);
+        else c.drawArc(tmp, -90, 360 * Math.max(0.02f, Math.min(1, prog)), false, stroke);
+    }
+
+    private void drawBar(Canvas c, float l, float rr, float cy, float h, float prog, int col) {
+        tmp.set(l, cy - h / 2f, rr, cy + h / 2f);
+        fill.setColor(0x33FFFFFF);
+        c.drawRoundRect(tmp, h / 2f, h / 2f, fill);
+        float p = Math.max(0, Math.min(1, prog));
+        if (p <= 0) return;
+        tmp.set(l, cy - h / 2f, l + Math.max(h, (rr - l) * p), cy + h / 2f);
+        fill.setColor(col);
+        c.drawRoundRect(tmp, h / 2f, h / 2f, fill);
+    }
+
+    private void textRight(Canvas c, String s, float right, float cy, TextPaint p) {
+        if (s == null) return;
+        c.drawText(s, right - p.measureText(s), baseline(cy, p), p);
+    }
+
+    private static float baseline(float cy, Paint p) {
+        Paint.FontMetrics fm = p.getFontMetrics();
+        return cy - (fm.ascent + fm.descent) / 2f;
+    }
+
+    private static String ell(String s, TextPaint p, float w) {
+        if (s == null) return "";
+        if (w <= 0) return "";
+        return TextUtils.ellipsize(s, p, w, TextUtils.TruncateAt.END).toString();
+    }
+
+    private static float ease(float t) {
+        return 1f - (1f - t) * (1f - t) * (1f - t);
+    }
+
+    private static float lum(int c) {
+        return (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f;
+    }
+
+    static int withAlpha(int c, float a) {
+        int al = Math.round(Color.alpha(c) * Math.max(0, Math.min(1, a)));
+        return (c & 0x00FFFFFF) | (al << 24);
+    }
+
+    private static String fmt(long ms) {
+        long s = Math.max(0, ms / 1000);
+        long h = s / 3600;
+        if (h > 0) return String.format(Locale.US, "%d:%02d:%02d", h, (s % 3600) / 60, s % 60);
+        return String.format(Locale.US, "%d:%02d", s / 60, s % 60);
+    }
+
+    private String chrono(Act m) {
+        if (m.paused) return fmt(m.countDown ? m.remain + 999 : m.remain);
+        if (m.base <= 0) return m.type == Act.CALL ? "Arama" : "";
+        long nowMs = System.currentTimeMillis();
+        long v = m.countDown ? m.base - nowMs : nowMs - m.base;
+        if (m.countDown) v += 999;
+        return fmt(v);
+    }
+
+    private void buzz(int kind) {
+        if (haptic) performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+    }
+
+    // ------------------------------------------------------------------ dokunma
+
+    @Override
+    public boolean onTouchEvent(MotionEvent e) {
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN) {
+            boolean inIsland = tmpContains(island, e.getX(), e.getY(), 10 * d)
+                    || (bubbleR > 0 && dist(e.getX(), e.getY(), bubbleX, bubbleY) < bubbleR + 8 * d);
+            if (!inIsland) return false;
+            pressTo = cur != null && cur.mode == M_EXPANDED ? 0.985f : 0.94f;
+            invalidate();
+        } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+            pressTo = 1f;
+            invalidate();
+        }
+        gd.onTouchEvent(e);
+        return true;
+    }
+
+    private static boolean tmpContains(RectF rr, float x, float y, float slop) {
+        return x >= rr.left - slop && x <= rr.right + slop && y >= rr.top - slop && y <= rr.bottom + slop;
+    }
+
+    private static float dist(float x1, float y1, float x2, float y2) {
+        float dx = x1 - x2, dy = y1 - y2;
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    private void onTap(float x, float y) {
+        if (cur == null) return;
+        buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+        if (bubbleR > 0 && cur.second != null && dist(x, y, bubbleX, bubbleY) < bubbleR + 8 * d) {
+            hub.tapSecond(cur.second);
+            return;
+        }
+        Act m = cur.main;
+        if (cur.mode == M_COMPACT && m != null && m.type == Act.MEDIA && hitCompactPlay.contains(x, y)) {
+            hub.mediaCmd(0);
+            return;
+        }
+        if (cur.mode == M_EXPANDED && m != null) {
+            for (int i = 0; i < btnCount; i++) {
+                if (hitBtns[i].contains(x, y)) {
+                    int code = btnCodes[i];
+                    if (code == -1) hub.open(m);
+                    else if (code == -2) hub.swipeUp(m);
+                    else if (code <= -10) hub.special(m, code);
+                    else hub.action(m, code);
+                    return;
+                }
+            }
+            if (m.type == Act.MEDIA) {
+                if (hitPlay.contains(x, y)) {
+                    hub.mediaCmd(0);
+                    return;
+                }
+                if (hitPrev.contains(x, y)) {
+                    hub.mediaCmd(-1);
+                    return;
+                }
+                if (hitNext.contains(x, y)) {
+                    hub.mediaCmd(1);
+                    return;
+                }
+                if (hitBar.contains(x, y) && hitBar.width() > 0) {
+                    hub.seek((x - hitBar.left) / hitBar.width());
+                    return;
+                }
+                if (hitOpen.contains(x, y)) {
+                    hub.open(m);
+                    return;
+                }
+            } else {
+                if (hitOpen.contains(x, y)) {
+                    hub.open(m);
+                    return;
+                }
+                if (hitClose.contains(x, y)) {
+                    hub.swipeUp(m);
+                    return;
+                }
+            }
+        }
+        hub.tap(m);
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        if (host == null && cur != null) setScene(cur, true);
+    }
+
+}

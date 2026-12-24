@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Canlı Ada</string>
+    <string name="acc_desc">Canlı Ada, ekranın üstünde kameranın etrafında hareketli bir ada gösterir. Bu izin adayı durum çubuğunun üstüne çizmek ve bildirim paneli açıkken adayı gizlemek için kullanılır. Yalnızca pencerelerin yerine ve boyutuna bakılır; ekrandaki yazılar okunmaz.</string>
+</resources>
