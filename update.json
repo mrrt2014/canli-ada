@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "3.3",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.3.apk",
-  "notes": "Her özelliğin küçük hâline ayrı genişlik ve yükseklik."
+  "versionCode": 25,
+  "versionName": "3.4",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.4.apk",
+  "notes": "Zil modu büyük kartla açılıyor, her özelliğin görünme süresi ayarlanıyor."
 }

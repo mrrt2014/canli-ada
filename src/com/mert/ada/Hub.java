@@ -270,6 +270,10 @@ final class Hub {
     }
 
     void showTemp(Act a, long ms) {
+        // özelliğin kendi görünme süresi ayarlandıysa onu kullan (bildirim ve şarjın kendi süre ayarları var)
+        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 16 && Prefs.sp(app).contains("dt" + a.type)) {
+            ms = Prefs.i(app, "dt" + a.type) * 100L;
+        }
         a.until = SystemClock.uptimeMillis() + ms;
         a.tempTotal = ms;
         if (a.key == null) a.key = "temp" + a.type;
@@ -623,7 +627,14 @@ final class Hub {
 
     void restartCollapseTimer() {
         h.removeCallbacks(autoCollapse);
-        if (expandedKey != null) h.postDelayed(autoCollapse, mediaAct != null && expandedKey.equals(mediaAct.key) ? 12000 : 8000);
+        if (expandedKey == null) return;
+        int type = 0;
+        if (mediaAct != null && expandedKey.equals(mediaAct.key)) type = Act.MEDIA;
+        else if (temp != null && expandedKey.equals(temp.key)) type = temp.type;
+        else if (live.get(expandedKey) != null) type = live.get(expandedKey).type;
+        else if (charge != null && expandedKey.equals(charge.key)) type = Act.CHARGE;
+        long ms = type > 0 && type < 16 ? Prefs.i(app, "xt" + type) * 100L : 8000;
+        h.postDelayed(autoCollapse, Math.max(1500, ms));
     }
 
     void collapse() {
@@ -976,6 +987,18 @@ final class Hub {
         startSettings(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS);
     }
 
+    /** Zil modu değişti: ayara göre küçük bilgi ya da doğrudan açılan kart (zil / titreşim / sessiz düğmeleriyle) */
+    void showRinger(Act a) {
+        boolean card = Prefs.b(app, Prefs.RINGER_CARD);
+        if (a.key == null) a.key = "ringer";
+        showTemp(a, card ? 3000 : 1800);
+        if (card) {
+            expandedKey = a.key;
+            restartCollapseTimer();
+            refresh();
+        }
+    }
+
     void showInfo() {
         showTemp(infoAct(), 2500);
     }
@@ -1143,7 +1166,7 @@ final class Hub {
                     refresh();
                     return;
                 }
-                showTemp(a, 1800);
+                showRinger(a);
             }
         }, new IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION));
 
@@ -1972,13 +1995,11 @@ final class Hub {
                 refresh();
                 break;
             }
-            case Act.RINGER:
-                a = new Act(Act.RINGER);
-                a.icon = Icons.BELL_OFF;
-                a.side = "Sessiz";
-                a.color = 0xFFFF5A4E;
-                showTemp(a, 1800);
+            case Act.RINGER: {
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                showRinger(ringerAct(am != null ? am.getRingerMode() : AudioManager.RINGER_MODE_SILENT));
                 break;
+            }
             case Act.AUDIO:
                 a = new Act(Act.AUDIO);
                 a.icon = Icons.BLUETOOTH;

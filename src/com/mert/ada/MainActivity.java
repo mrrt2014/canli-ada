@@ -242,7 +242,8 @@ public class MainActivity extends Activity {
                 break;
             case "f_ringer":
                 featurePage("Zil modu", Icons.VIBRATE, 0xFFFFB443, Prefs.F_RINGER,
-                        "Zil, titreşim ya da sessiz moda geçince adada sallanan zil simgesiyle kısa bir bilgi çıkar.", Act.RINGER);
+                        "Zil, titreşim ya da sessiz moda geçince adada sallanan zil simgesi ve modun adı çıkar. İstersen doğrudan büyük kart açılır: Zil, Titreşim ve Sessiz düğmeleriyle oradan hemen değiştirirsin.", Act.RINGER);
+                card("Görünüm").addView(sw("Değişince büyük kart olarak aç", Prefs.RINGER_CARD));
                 break;
             case "f_audio":
                 featurePage("Kulaklık", Icons.HEADPHONES, 0xFF5BE38C, Prefs.F_AUDIO,
@@ -546,6 +547,16 @@ public class MainActivity extends Activity {
             TextView sct = text("Sadece bu özelliğin küçük hâli. Boyut ve konum sayfasındaki genel küçük ada ayarıyla çarpılır. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
             sct.setPadding(0, dp(6), 0, 0);
             sc.addView(sct);
+            LinearLayout tc = card("Süre");
+            boolean tempType = at == Act.RINGER || at == Act.AUDIO || at == Act.UNLOCK || at == Act.VOLUME
+                    || at == Act.LOWBAT || at == Act.INFO;
+            if (tempType) tc.addView(slider("Görünme süresi", "dt" + at, 5, 150, " sn", 10));
+            tc.addView(slider("Açılan kart kaç saniye açık kalsın", "xt" + at, 20, 300, " sn", 10));
+            if (at == Act.NOTIF || at == Act.CHARGE) {
+                TextView tt = text("Küçük hâlin görünme süresi aşağıdaki seçeneklerde.", 12, SUB, false);
+                tt.setPadding(0, dp(4), 0, 0);
+                tc.addView(tt);
+            }
             LinearLayout kc = card("Açılan kart");
             kc.addView(slider("Genişlik", "ew" + at, 50, 100, "%"));
             kc.addView(slider("Yükseklik", "eh" + at, 70, 160, "%"));
@@ -597,6 +608,8 @@ public class MainActivity extends Activity {
                 return new String[]{Prefs.LOWBAT_AT};
             case Prefs.F_MIC:
                 return new String[]{Prefs.MIC_PULSE};
+            case Prefs.F_RINGER:
+                return new String[]{Prefs.RINGER_CARD};
             default:
                 return new String[0];
         }
