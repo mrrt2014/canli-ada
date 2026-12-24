@@ -466,11 +466,12 @@ final class IslandView extends View {
     /** Halka yarıçapı: kameraya + seçilen uzaklık, adanın içine sığacak kadar */
     private float ringRad(int type, float h) {
         float sw = ringW(type);
-        return Math.min(h / 2f - sw / 2f - 0.5f * d, camR + ringGap(type) + sw / 2f);
+        return Math.min(h / 2f - sw / 2f - 0.5f * d, Math.max(sw / 2f + 1f * d, camR + ringGap(type) + sw / 2f));
     }
 
+    /** Halkanın iç kenarı = kamera deliği kenarı + uzaklık (eksi değer halkayı deliğin içine çeker) */
     private float ringDia(int type) {
-        return 2f * (camR + ringGap(type) + ringW(type)) + 1f * d;
+        return 2f * Math.max(ringW(type) + 1f * d, camR + ringGap(type) + ringW(type)) + 1f * d;
     }
 
     /** kamera deliği + aralık + halka kalınlığı */

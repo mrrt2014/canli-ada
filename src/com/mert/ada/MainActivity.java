@@ -598,7 +598,10 @@ public class MainActivity extends Activity {
 
     /** Kameraya oturan halkanın ayarları (uzaklık, kalınlık) */
     private void ringCard(LinearLayout o, int type, boolean thickness) {
-        o.addView(slider("Kameraya uzaklık", "rg" + type, 0, 80, " dp", 10));
+        o.addView(slider("Kameraya uzaklık", "rg" + type, -80, 80, " dp", 10));
+        TextView gh = text("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.", 12, SUB, false);
+        gh.setPadding(0, 0, 0, dp(6));
+        o.addView(gh);
         if (thickness) o.addView(slider("Halka kalınlığı", "rw" + type, 10, 80, " dp", 10));
     }
 
@@ -649,7 +652,10 @@ public class MainActivity extends Activity {
         rg.addView(rd);
         rg.addView(label("Halka rengi"));
         rg.addView(swatches(Prefs.CRING_COLOR, new int[]{0xFF34C759, 0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFFFFFFF}));
-        rg.addView(slider("Kameraya uzaklık", "rg" + Act.CHARGE, 0, 80, " dp", 10));
+        rg.addView(slider("Kameraya uzaklık", "rg" + Act.CHARGE, -80, 80, " dp", 10));
+        TextView gh = text("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.", 12, SUB, false);
+        gh.setPadding(0, 0, 0, dp(6));
+        rg.addView(gh);
         rg.addView(slider("Halka kalınlığı", Prefs.CRING_W, 10, 80, " dp", 10));
         rg.addView(sw("Halkanın sağında yüzde", Prefs.CRING_PCT));
         rg.addView(sw("Halka parıldasın", Prefs.CRING_GLOW));
