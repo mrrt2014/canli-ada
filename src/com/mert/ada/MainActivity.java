@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /** Ayarlar: ana liste ve her satırın kendi alt ekranı. */
@@ -41,7 +42,8 @@ public class MainActivity extends Activity {
     private static final int BG = 0xFF0B0C10, CARD = 0xFF16171D, TXT = 0xFFF2F3F7, SUB = 0xFF9A9DA8, LINE = 0xFF24252D;
 
     private Hub hub;
-    private int liveDemo; // bu sayfada ayar değişince adada gösterilecek özellik
+    private int liveDemo;
+    private String currentId = "main"; // bu sayfada ayar değişince adada gösterilecek özellik
     private final android.os.Handler ui = new android.os.Handler();
     private final Runnable liveDemoR = new Runnable() {
         @Override
@@ -136,6 +138,7 @@ public class MainActivity extends Activity {
     private void show(String id, int dir) {
         refreshers.clear();
         liveDemo = 0;
+        currentId = id;
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         sv.setBackgroundColor(BG);
@@ -143,7 +146,9 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16), dp(14), dp(16), dp(40));
         sv.addView(root);
+        resetBtn = null;
         build(id);
+        addResetButton();
         final View old = frame.getChildCount() > 0 ? frame.getChildAt(frame.getChildCount() - 1) : null;
         frame.addView(sv);
         if (dir != 0 && old != null) {
@@ -185,6 +190,9 @@ public class MainActivity extends Activity {
                 mg.addView(sw("Kapak rengini vurgu olarak kullan", Prefs.ART_COLOR));
                 mg.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
                 mg.addView(slider("Küçükken yükseklik", Prefs.ACTIVE_H, 20, 80, "dp"));
+                mg.addView(slider("Kapak boyutu (küçük görünüm)", Prefs.M_ART, 50, 150, "%"));
+                mg.addView(slider("Oynat düğmesi boyutu", Prefs.M_PLAY, 50, 160, "%"));
+                mg.addView(slider("Kamerayla aradaki boşluk", Prefs.M_GAP, 0, 16, " dp"));
                 mediaStatusCard();
                 break;
             case "f_charge":
@@ -227,6 +235,7 @@ public class MainActivity extends Activity {
                 LinearLayout pg = card("Görünüm");
                 pg.addView(segment(Prefs.PROG_STYLE, new String[]{"Kamera halkası", "Geniş ada"}));
                 pg.addView(slider("Kameranın etrafındaki pay", Prefs.PROG_MARGIN, 0, 16, "dp"));
+                ringCard(pg, Act.PROGRESS, true);
                 pg.addView(slider("Kaç saniye sonra sadece halka kalsın (0 = hiç)", Prefs.PROG_HIDE, 0, 10, " sn"));
                 pg.addView(label("Halka rengi"));
                 pg.addView(swatches(Prefs.PROG_COLOR, new int[]{0xFF2E8BFF, 0xFF4FC3FF, 0xFF5BE38C, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF}));
@@ -251,6 +260,11 @@ public class MainActivity extends Activity {
             case "f_mic":
                 featurePage("Mikrofon", Icons.MIC, 0xFFFF453A, Prefs.F_MIC,
                         "Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor.", Act.MIC);
+                LinearLayout mr = card("Halka");
+                ringCard(mr, Act.MIC, true);
+                mr.addView(label("Renk"));
+                mr.addView(swatches("rc14", RING_COLORS));
+                mr.addView(sw("Halka nabız gibi atsın", Prefs.MIC_PULSE));
                 break;
             case "f_idletap":
                 featurePage("Boştayken dokunma", Icons.CLOCK, 0xFF9A9DA8, Prefs.F_IDLE_TAP,
@@ -512,10 +526,7 @@ public class MainActivity extends Activity {
         d.setPadding(0, dp(12), 0, 0);
         d.setLineSpacing(0, 1.15f);
         c.addView(d);
-        int at = cardType(key);
-        if (at != 0) {
-            c.addView(slider("Açılınca kart genişliği", "ew" + at, 50, 100, "%"));
-        }
+        final int at = cardType(key);
         liveDemo = demo;
         if (demo != 0) {
             Button b = button("Dene", 0xFF2E5BFF);
@@ -528,11 +539,81 @@ public class MainActivity extends Activity {
             });
             c.addView(b, fullW(dp(14)));
         }
+        if (at != 0) {
+            LinearLayout kc = card("Açılan kart");
+            kc.addView(slider("Genişlik", "ew" + at, 50, 100, "%"));
+            kc.addView(slider("Yükseklik", "eh" + at, 70, 160, "%"));
+            kc.addView(slider("Köşe yuvarlaklığı", "er" + at, 0, 150, "%"));
+            kc.addView(slider("Saydamlık", "eo" + at, 30, 100, "%"));
+        }
+        final String[] extra = resetKeys(key);
+        final String fkey = key;
+        Button rs = button("Bu özelliği varsayılana döndür", 0xFF2C2D35);
+        rs.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Prefs.reset(MainActivity.this, at, extra);
+                show(currentId, 0);
+            }
+        });
+        resetBtn = rs;
+        resetKey = fkey;
     }
+
+    private Button resetBtn;
+    private String resetKey;
+
+    /** Sayfanın en altına sıfırlama düğmesi (sayfa kurulduktan sonra eklenir) */
+    private void addResetButton() {
+        if (resetBtn == null) return;
+        LinearLayout c = card(null);
+        c.addView(resetBtn, fullW(0));
+        resetBtn = null;
+    }
+
+    private String[] resetKeys(String key) {
+        switch (key) {
+            case Prefs.F_CHARGE:
+                return new String[]{Prefs.CRING, Prefs.CRING_COLOR, Prefs.CRING_W, Prefs.CRING_GLOW, Prefs.CRING_PCT,
+                        Prefs.CHARGE_STYLE, Prefs.CHARGE_COLOR, Prefs.CHARGE_PCT, Prefs.CHARGE_ETA, Prefs.CHARGE_SEC,
+                        Prefs.CHARGE_VIBE, Prefs.CHARGE_SOUND, Prefs.F_CHARGE_STAY};
+            case Prefs.F_PROGRESS:
+                return new String[]{Prefs.PROG_STYLE, Prefs.PROG_MARGIN, Prefs.PROG_COLOR, Prefs.PROG_HIDE};
+            case Prefs.F_MEDIA:
+                return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP};
+            case Prefs.F_CALL:
+                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S};
+            case Prefs.F_UNLOCK:
+                return new String[]{Prefs.UNLOCK_W};
+            case Prefs.F_NOTIF:
+                return new String[]{Prefs.NOTIF_SEC, Prefs.F_HIDE_HEADSUP};
+            case Prefs.F_LOWBAT:
+                return new String[]{Prefs.LOWBAT_AT};
+            case Prefs.F_MIC:
+                return new String[]{Prefs.MIC_PULSE};
+            default:
+                return new String[0];
+        }
+    }
+
+    /** Kameraya oturan halkanın ayarları (uzaklık, kalınlık) */
+    private void ringCard(LinearLayout o, int type, boolean thickness) {
+        o.addView(slider("Kameraya uzaklık", "rg" + type, 0, 80, " dp", 10));
+        if (thickness) o.addView(slider("Halka kalınlığı", "rw" + type, 10, 80, " dp", 10));
+    }
+
+    private static final int[] RING_COLORS = {0xFFFF453A, 0xFF34C759, 0xFF4FC3FF, 0xFF2E8BFF, 0xFFFFD60A, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF};
 
     private void callOptions() {
         LinearLayout o = card("Görünüm");
         o.addView(sw("Kamerada yeşil / kırmızı halka", Prefs.CALL_RING));
+        ringCard(o, Act.CALL, true);
+        o.addView(label("Senin tarafın (sağ yarı)"));
+        o.addView(swatches("rc6", RING_COLORS));
+        o.addView(label("Karşı taraf (sol yarı)"));
+        o.addView(swatches("ro6", RING_COLORS));
+        o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
+        o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));
         Switch vis = (Switch) sw("Konuşana göre halka hareket etsin (deneysel)", Prefs.CALL_VIS);
         vis.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -568,7 +649,8 @@ public class MainActivity extends Activity {
         rg.addView(rd);
         rg.addView(label("Halka rengi"));
         rg.addView(swatches(Prefs.CRING_COLOR, new int[]{0xFF34C759, 0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFFFFFFF}));
-        rg.addView(slider("Halka kalınlığı (x0,1 dp)", Prefs.CRING_W, 15, 60, ""));
+        rg.addView(slider("Kameraya uzaklık", "rg" + Act.CHARGE, 0, 80, " dp", 10));
+        rg.addView(slider("Halka kalınlığı", Prefs.CRING_W, 10, 80, " dp", 10));
         rg.addView(sw("Halkanın sağında yüzde", Prefs.CRING_PCT));
         rg.addView(sw("Halka parıldasın", Prefs.CRING_GLOW));
         LinearLayout st = card("Diğer stil (halka kapalıyken ve takınca açılan afişte)");
@@ -702,10 +784,11 @@ public class MainActivity extends Activity {
         s.addView(slider("Etkinlikteki yükseklik", Prefs.ACTIVE_H, 20, 80, "dp"));
         s.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
         s.addView(slider("Açılınca kart genişliği (genel)", Prefs.EXPAND_W, 50, 100, "%"));
+        s.addView(slider("Açılınca kart yüksekliği (genel)", Prefs.EXPAND_H, 70, 160, "%"));
         LinearLayout sm = card("Küçük ada (kamera boyutundaki görünüm)");
         sm.addView(slider("Genişlik", Prefs.SMALL_W, 60, 200, "%"));
         sm.addView(slider("Yükseklik", Prefs.SMALL_H, 60, 160, "%"));
-        TextView smt = text("Müzik, şarj halkası, mikrofon, arama ve indirme halkası gibi kameraya oturan küçük görünümlerin boyutu. Halka hep kamerada kalır. Kaydırıcıyı bırakınca adada deneme çıkar.", 12, SUB, false);
+        TextView smt = text("Adanın küçük hâllerinin hepsine uygulanır: zamanlayıcı, kulaklık, zil gibi küçük görünümler ve kameraya oturan müzik, şarj, mikrofon, arama, indirme halkaları. Halka hep kamerada kalır. Kaydırıcıyı bırakınca adada deneme çıkar.", 12, SUB, false);
         smt.setPadding(0, dp(6), 0, 0);
         sm.addView(smt);
     }
@@ -1091,6 +1174,15 @@ public class MainActivity extends Activity {
     }
 
     private View slider(final String name, final String key, final int min, int max, final String unit) {
+        return slider(name, key, min, max, unit, 1);
+    }
+
+    private static String fmt(int v, int div) {
+        if (div <= 1) return String.valueOf(v);
+        return String.format(new Locale("tr"), "%.1f", v / (float) div);
+    }
+
+    private View slider(final String name, final String key, final int min, int max, final String unit, final int div) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(0, dp(6), 0, dp(2));
@@ -1108,11 +1200,11 @@ public class MainActivity extends Activity {
         sb.setProgressTintList(ColorStateList.valueOf(0xFF2E5BFF));
         sb.setThumbTintList(ColorStateList.valueOf(0xFFFFFFFF));
         sb.setProgressBackgroundTintList(ColorStateList.valueOf(0xFF3A3C46));
-        val.setText(v + unit);
+        val.setText(fmt(v, div) + unit);
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar s, int p, boolean user) {
-                val.setText((p + min) + unit);
+                val.setText(fmt(p + min, div) + unit);
                 if (user) Prefs.put(MainActivity.this, key, p + min);
             }
 

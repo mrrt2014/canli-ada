@@ -35,6 +35,8 @@ final class Prefs {
             PROG_STYLE = "progStyle", PROG_MARGIN = "progMargin", PROG_COLOR = "progColor", PROG_HIDE = "progHide",
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
     // Şarjda kamera halkası (kendi ayarları)
+    static final String M_ART = "mArt", M_PLAY = "mPlay", M_GAP = "mGap", C_PHOTO = "cPhoto", C_PHOTO_S = "cPhotoS", MIC_PULSE = "rp14";
+    static final String EXPAND_H = "expandH";
     static final String SMALL_W = "smallW", SMALL_H = "smallH", LOWBAT_AT = "lowBatAt";
     static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
@@ -52,6 +54,7 @@ final class Prefs {
             int[] a = autoPos(c, p.getInt(H, defInt(H)));
             return Y.equals(k) ? a[1] : a[0];
         }
+        if (isTyped(k) && !p.contains(k)) return typedDef(c, k);
         if (CHARGE_STYLE.equals(k)) {
             int v = p.getInt(k, defInt(k));
             return v == 3 ? 0 : v; // eski "Kamera" stili artık ayrı ayar
@@ -81,6 +84,36 @@ final class Prefs {
         int id = c.getResources().getIdentifier("status_bar_height", "dimen", "android");
         float sb = id > 0 ? c.getResources().getDimensionPixelSize(id) / d : 28;
         return new int[]{0, Math.max(1, Math.round((sb - hDp) / 2f))};
+    }
+
+    /** Özelliğe özel ayar: iki harf + tür numarası (ör. rg3 = şarj halkasının kameraya uzaklığı) */
+    static boolean isTyped(String k) {
+        if (k.length() < 3 || k.length() > 4 || !Character.isDigit(k.charAt(2))) return false;
+        String p = k.substring(0, 2);
+        return p.equals("eh") || p.equals("er") || p.equals("eo") || p.equals("rg") || p.equals("rw")
+                || p.equals("rc") || p.equals("ro");
+    }
+
+    private static int typedDef(Context c, String k) {
+        String p = k.substring(0, 2);
+        int t = Integer.parseInt(k.substring(2));
+        switch (p) {
+            case "eh": case "er": return 100;          // kart yüksekliği / köşe (%)
+            case "eo": return sp(c).getInt(OPACITY, defInt(OPACITY)); // kart saydamlığı: genel ayar
+            case "rg": return 15;                      // halkanın kameraya uzaklığı (x0,1 dp)
+            case "rw": return t == 3 ? sp(c).getInt(CRING_W, defInt(CRING_W)) : 28; // halka kalınlığı (x0,1 dp)
+            case "rc": return t == 6 ? 0xFF34C759 : 0xFFFF453A;  // halka rengi (aramada senin tarafın)
+            case "ro": return 0xFFFF453A;              // aramada karşı taraf
+            default: return 0;
+        }
+    }
+
+    /** Bir özelliğin ayarlarını varsayılana döndürür */
+    static void reset(Context c, int type, String... extra) {
+        SharedPreferences.Editor e = sp(c).edit();
+        for (String p : new String[]{"ew", "eh", "er", "eo", "rg", "rw", "rc", "ro", "rp"}) e.remove(p + type);
+        for (String k : extra) e.remove(k);
+        e.apply();
     }
 
     static void clearPos(Context c) {
@@ -139,9 +172,12 @@ final class Prefs {
             case COVER: return 4;          // kamerayı örtme payı (dp)
             case CHARGE_STYLE: return 0;   // 0 pil, 1 halka, 2 dalga (kamera halkası artık ayrı ayar)
             case CRING_COLOR: return 0xFF34C759;
+            case EXPAND_H: return 100;     // açılan kartların yüksekliği (%), genel
             case SMALL_W: return 100;      // kamera boyutundaki küçük adanın genişliği (%)
             case SMALL_H: return 100;      // ve yüksekliği (%)
             case LOWBAT_AT: return 20;     // düşük pil uyarısı (%)
+            case M_ART: case M_PLAY: case C_PHOTO_S: return 100; // müzik kapağı / oynat düğmesi / arayan fotoğrafı boyutu (%)
+            case M_GAP: return 2;          // müzikte kamerayla düğmeler arası (dp)
             case CRING_W: return 28;       // halka kalınlığı, dp x10
             case CHARGE_COLOR: return 0xFF5BE38C;
             case CHARGE_SEC: return 3;

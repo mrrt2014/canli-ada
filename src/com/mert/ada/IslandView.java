@@ -62,7 +62,12 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor;
-    private float smallW = 1f, smallH = 1f;
+    private float smallW = 1f, smallH = 1f, expandH = 1f;
+    // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
+    private final float[] rGap = new float[16], rW = new float[16], eH = new float[16], eR = new float[16], eO = new float[16];
+    private int micColor, callMine, callOther;
+    private boolean micPulse, callPhoto;
+    private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
     private float camR;
     private boolean callRing;
     private int unlockW;
@@ -209,6 +214,24 @@ final class IslandView extends View {
         chargePct = Prefs.b(c, Prefs.CHARGE_PCT);
         cRing = Prefs.b(c, Prefs.CRING);
         chargeColor = Prefs.i(c, Prefs.CHARGE_COLOR);
+        for (int k = 1; k < 16; k++) {
+            rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
+            rW[k] = Math.max(0.5f, Prefs.i(c, "rw" + k) / 10f) * d;
+            eH[k] = Prefs.i(c, "eh" + k) / 100f;
+            eR[k] = Prefs.i(c, "er" + k) / 100f;
+            eO[k] = Prefs.i(c, "eo" + k);
+        }
+        rW[Act.CHARGE] = cRingW;
+        micColor = Prefs.i(c, "rc14");
+        callMine = Prefs.i(c, "rc6");
+        callOther = Prefs.i(c, "ro6");
+        micPulse = Prefs.b(c, Prefs.MIC_PULSE);
+        callPhoto = Prefs.b(c, Prefs.C_PHOTO);
+        mArt = Prefs.i(c, Prefs.M_ART) / 100f;
+        mPlay = Prefs.i(c, Prefs.M_PLAY) / 100f;
+        mGap = Prefs.i(c, Prefs.M_GAP) * d;
+        cPhotoS = Prefs.i(c, Prefs.C_PHOTO_S) / 100f;
+        expandH = Prefs.i(c, Prefs.EXPAND_H) / 100f;
         smallW = Prefs.i(c, Prefs.SMALL_W) / 100f;
         smallH = Prefs.i(c, Prefs.SMALL_H) / 100f;
         cRingColor = Prefs.i(c, Prefs.CRING_COLOR);
@@ -240,7 +263,7 @@ final class IslandView extends View {
 
     /** Şarj halkasının çapı: kendi kalınlığına göre kameraya oturur */
     private float cRingDia() {
-        return 2f * (camR + 1.5f * d + cRingW) + 1f * d;
+        return ringDia(Act.CHARGE);
     }
 
     void loadPrefs() {
@@ -357,7 +380,7 @@ final class IslandView extends View {
                 break;
             case M_EXPANDED:
                 w = expandW(m);
-                h = expandedHeight(m, w);
+                h = expandedHeight(m, w) * expandH * (m != null && m.type < 16 ? eH[m.type] : 1f);
                 break;
             default:
                 if (idleMode == 0) {
@@ -372,12 +395,17 @@ final class IslandView extends View {
                     a = 0f;
                 }
         }
-        float base = h <= activeH + 1 ? h / 2f * radiusPct / 100f
+        if (s.mode == M_COMPACT) { // küçük ada genişlik / yükseklik ayarı bütün küçük görünümlerde
+            w *= smallW;
+            h *= smallH;
+        }
+        float base = h <= activeH * smallH + 1 ? h / 2f * radiusPct / 100f
                 : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
+        if (s.mode == M_EXPANDED && m != null && m.type < 16) base *= eR[m.type]; // karta özel köşe
         float rad = Math.min(h / 2f, base);
         if (ringMode(s) && look(s) == 2) {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
-            float dia = ringDia();
+            float dia = ringDia(Act.PROGRESS);
             float cov2 = dia / 2f - h0 / 2f; // daire merkezi = boştaki adanın (kameranın) merkezi
             return small(new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f}, false, dia);
         }
@@ -392,7 +420,8 @@ final class IslandView extends View {
             // müzik: kamera boyutunda; solda oynat/durdur, ortada kamera, sağda dönen logo
             float dia = ringDia();
             float cov4 = dia / 2f - h0 / 2f;
-            return small(new float[]{dia * 3f + 4 * d, dia, dia / 2f, 1f, b, cov4, 0f}, false, dia);
+            float side = Math.max(dia * mPlay * 0.42f, dia * 0.78f * mArt) + mGap;
+            return small(new float[]{dia + 2f * (side + 4 * d), dia, dia / 2f, 1f, b, cov4, 0f}, false, dia);
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.CHARGE && cRing) {
             // şarj: kameranın etrafında halka, sağda küçük yüzde; halka kamerada kalır
@@ -410,10 +439,10 @@ final class IslandView extends View {
         }
         if (camMode(s)) {
             // mikrofon / arama: kameraya oturan halka; aramada sağda arayanın fotoğrafı
-            float dia = ringDia();
+            float dia = ringDia(m.type);
             float cov3 = dia / 2f - h0 / 2f;
             if (m.type == Act.CALL) {
-                float photo = dia * 0.86f, gap = 6 * d;
+                float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
                 float ww = dia + gap + photo + 4 * d;
                 // sol kenar halkanın solunda kalsın: ada sağa kayar, solda bir şey olmaz
                 return small(new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f}, true, dia);
@@ -424,28 +453,44 @@ final class IslandView extends View {
         return new float[]{w, h + cov, rad, a, b, cov, 0f};
     }
 
-    private float ringSw() {
-        return 2.8f * d;
+    /** Halka kalınlığı, özelliğe göre */
+    private float ringW(int type) {
+        return type > 0 && type < 16 ? rW[type] : 2.8f * d;
+    }
+
+    /** Halkanın kameraya uzaklığı, özelliğe göre */
+    private float ringGap(int type) {
+        return type > 0 && type < 16 ? rGap[type] : 1.5f * d;
+    }
+
+    /** Halka yarıçapı: kameraya + seçilen uzaklık, adanın içine sığacak kadar */
+    private float ringRad(int type, float h) {
+        float sw = ringW(type);
+        return Math.min(h / 2f - sw / 2f - 0.5f * d, camR + ringGap(type) + sw / 2f);
+    }
+
+    private float ringDia(int type) {
+        return 2f * (camR + ringGap(type) + ringW(type)) + 1f * d;
     }
 
     /** kamera deliği + aralık + halka kalınlığı */
     private float ringDia() {
-        return 2f * (camR + 1.5f * d + ringSw()) + 1f * d;
+        return ringDia(0);
     }
 
     /** Kameraya oturan halka: mikrofonda kırmızı, aramada sağ yarı yeşil (sen), sol yarı kırmızı (karşı taraf) */
     private void drawCamRing(Canvas c, Act m, RectF r, long t) {
-        float dia = ringDia();
+        float dia = ringDia(m.type);
         // kamera merkezi: adanın sol tarafındaki halka dairesinin merkezi
         float ccx = host != null ? camX() : (m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX());
         float ccy = r.centerY();
-        float sw = ringSw();
-        float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
+        float sw = ringW(m.type);
+        float rad = ringRad(m.type, r.height());
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
         if (m.type == Act.MIC) {
-            float a = 0.65f + 0.35f * (float) Math.sin(t / 300.0);
+            float a = micPulse ? 0.65f + 0.35f * (float) Math.sin(t / 300.0) : 1f;
             stroke.setStrokeWidth(sw);
-            stroke.setColor(withAlpha(0xFFFF453A, a));
+            stroke.setColor(withAlpha(micColor, a));
             c.drawCircle(ccx, ccy, rad, stroke);
             return;
         }
@@ -457,15 +502,15 @@ final class IslandView extends View {
         float mineW = 1f + 0.45f * smMine * (0.7f + 0.3f * wob);
         float otherW = 1f + 0.45f * smOther * (0.7f + 0.3f * (1 - wob));
         stroke.setStrokeWidth(sw * mineW);
-        stroke.setColor(withAlpha(0xFF34C759, 0.8f + 0.2f * smMine));
+        stroke.setColor(withAlpha(callMine, 0.8f + 0.2f * smMine));
         c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
         stroke.setStrokeWidth(sw * otherW);
-        stroke.setColor(withAlpha(0xFFFF453A, 0.8f + 0.2f * smOther));
+        stroke.setColor(withAlpha(callOther, 0.8f + 0.2f * smOther));
         c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
         // sağda arayanın fotoğrafı
-        float photo = dia * 0.86f;
+        float photo = dia * 0.86f * cPhotoS;
         float px = r.right - 2 * d - photo / 2f;
-        if (px - photo / 2f > ccx + rad + 2 * d) {
+        if (callPhoto && px - photo / 2f > ccx + rad + 2 * d) {
             Drawable ph = m.bigIcon != null ? m.bigIcon : m.appIcon;
             drawAppIcon(c, ph, px, ccy, photo);
         }
@@ -630,7 +675,8 @@ final class IslandView extends View {
         island.set(r);
 
         if (alpha > 0.005f && w > 1 && h > 1) {
-            int bgc = withAlpha(bg, opacity / 100f * alpha);
+            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 16 ? Math.round(eO[cur.main.type]) : opacity;
+            int bgc = withAlpha(bg, op / 100f * alpha);
             Act m = cur.main;
             int ac = m != null ? colorOf(m) : accent;
 
@@ -799,11 +845,12 @@ final class IslandView extends View {
             case Act.MEDIA: {
                 if (musicTiny) {
                     float dia = ringDia();
-                    float step = dia + 2 * d;
-                    float pcx = r.centerX() - step, acx = r.centerX() + step;
-                    Icons.draw(c, m.playing ? Icons.PAUSE : Icons.PLAY, pcx, cy, dia * 0.42f, Color.WHITE, 0);
+                    float pz = dia * 0.42f * mPlay, az = dia * 0.78f * mArt;
+                    float pcx = r.centerX() - dia / 2f - mGap - pz / 2f - 2 * d;
+                    float acx = r.centerX() + dia / 2f + mGap + az / 2f + 2 * d;
+                    Icons.draw(c, m.playing ? Icons.PAUSE : Icons.PLAY, pcx, cy, pz, Color.WHITE, 0);
                     hitCompactPlay.set(r.left - 8 * d, r.top - 8 * d, r.centerX() - dia / 2f, r.bottom + 8 * d);
-                    drawArtCircle(c, m, acx, cy, dia * 0.78f);
+                    drawArtCircle(c, m, acx, cy, az);
                     break;
                 }
                 Icons.draw(c, m.playing ? Icons.PAUSE : Icons.PLAY, lx, cy, iz * 0.62f, Color.WHITE, 0);
@@ -817,7 +864,7 @@ final class IslandView extends View {
                     float dia = cRingDia();
                     float ccx = host != null ? camX() : r.left + r.height() / 2f;
                     float sw = cRingW;
-                    float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
+                    float rad = ringRad(Act.CHARGE, r.height());
                     col = cRingColor;
                     float glowA = cRingGlow ? 0.7f + 0.3f * (float) Math.sin(t / 420.0) : 1f;
                     float sweep = 360 * Math.max(0.03f, Math.min(1f, m.progress));
@@ -1386,8 +1433,8 @@ final class IslandView extends View {
     private void drawCameraRing(Canvas c, Act m, RectF r, long t) {
         float h = r.height();
         float cx = r.centerX(), cy = r.centerY();
-        float sw = ringSw();
-        float rad = Math.min(h / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f); // kameraya tam oturur
+        float sw = ringW(Act.PROGRESS);
+        float rad = ringRad(Act.PROGRESS, h); // kameraya seçilen uzaklıkta oturur
         stroke.setStrokeWidth(sw);
         stroke.setColor(0x33FFFFFF);
         c.drawCircle(cx, cy, rad, stroke);
@@ -1396,7 +1443,7 @@ final class IslandView extends View {
         if (m.progress < 0) c.drawArc(tmp, (t % 1200) * 0.3f, 90, false, stroke);
         else c.drawArc(tmp, -90, 360 * Math.max(0.02f, Math.min(1f, m.progress)), false, stroke);
         // yanlar ada daraldıkça silinir
-        float dia = ringDia();
+        float dia = ringDia(Act.PROGRESS);
         float fullW = Math.max(activeW * d * 1.12f, (idleMode == 0 ? idleW : idleH) + 2 * progMargin * d);
         float side = Math.max(0f, Math.min(1f, (r.width() - dia) / Math.max(1f, fullW - dia)));
         side = side * side;
