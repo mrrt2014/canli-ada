@@ -195,6 +195,7 @@ final class Hub {
     static final class Scene {
         int mode;      // IslandView.M_*
         Act main, second;
+        int look = -1; // IslandView: 0 normal, 1 kamera halkası, 2 sadece indirme halkası (geçişte sabitlenir)
     }
 
     Scene scene() {

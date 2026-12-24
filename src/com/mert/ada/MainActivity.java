@@ -696,9 +696,12 @@ public class MainActivity extends Activity {
         header("Animasyon");
         addPreview(true);
         LinearLayout c = card(null);
-        c.addView(slider("Hız", Prefs.SPEED, 40, 250, "%"));
+        c.addView(slider("Hız", Prefs.SPEED, 25, 300, "%"));
         c.addView(slider("Yaylanma", Prefs.BOUNCE, 0, 100, "%"));
         c.addView(sw("Hareketli efektler (ekolayzır, nabız, parıltı)", Prefs.FX));
+        TextView an = text("Hız ve yaylanmayı bırakınca adada deneme bildirimi çıkar, farkı hemen görürsün.", 13, SUB, false);
+        an.setPadding(0, dp(8), 0, 0);
+        c.addView(an);
     }
 
     private void updatePage() {
@@ -1069,6 +1072,8 @@ public class MainActivity extends Activity {
 
             @Override
             public void onStopTrackingTouch(SeekBar s) {
+                // animasyon ayarı değişince hemen göster
+                if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
             }
         });
         box.addView(sb);

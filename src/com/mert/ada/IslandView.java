@@ -52,6 +52,7 @@ final class IslandView extends View {
     private final float[] from = new float[7], to = new float[7], now = new float[7]; // w,h,r,alpha,bubble,top cover,x offset
     private long animStart, animDur = 1;
     private boolean animating, finalApplied = true;
+    private boolean phased, shrinking; // içerik değişirken: küçülürken önce sön, sonra küçül, sonra yeni içerik
     private float press = 1f, pressTo = 1f;
     private long pulseStart;
     private boolean active = true;
@@ -217,13 +218,21 @@ final class IslandView extends View {
     }
 
     void setScene(Hub.Scene s, boolean instant) {
+        s.look = liveLook(s);
         if (cur != null && !instant && cur.mode == s.mode && keyOf(cur.main).equals(keyOf(s.main))
                 && keyOf(cur.second).equals(keyOf(s.second))) {
             float[] t = target(s);
             boolean sameSize = Math.abs(t[0] - to[0]) < 1 && Math.abs(t[1] - to[1]) < 1;
             if (cur.main != s.main && s.main != null && s.main.temporary()) pulseStart = SystemClock.uptimeMillis();
+            Hub.Scene old = cur;
             cur = s;
-            if (!sameSize) startAnim(cur, s);
+            boolean sameDrawing = s.main != null && s.main.type == Act.PROGRESS; // indirme halkası aynı çizim, sadece yanlar silinir
+            if (old.look != s.look && !sameDrawing) {
+                // aynı etkinlik ama görünüm değişiyor (ör. mikrofon simgesi -> kamera halkası): eski içerik söner, sonra boyut, sonra yeni içerik
+                prev = old;
+                contentStart = SystemClock.uptimeMillis();
+                startAnim(old, s);
+            } else if (!sameSize) startAnim(cur, s);
             invalidate();
             return;
         }
@@ -253,7 +262,12 @@ final class IslandView extends View {
         float[] t = target(b);
         System.arraycopy(t, 0, to, 0, 7);
         animStart = SystemClock.uptimeMillis();
-        animDur = Math.max(80, Math.round(560f * 100f / speed));
+        if (a == b) prev = null; // aynı sahnede sadece boyut değişiyor
+        phased = prev != null;
+        float areaFrom = from[0] * from[1], areaTo = to[0] * to[1];
+        shrinking = areaTo < areaFrom * 0.97f;
+        float base = 600f * 100f / speed;
+        animDur = Math.max(70, Math.round(phased && shrinking ? base * 1.35f : base));
         animating = true;
         finalApplied = false;
         applySize(from, to);
@@ -323,7 +337,7 @@ final class IslandView extends View {
         float base = h <= activeH + 1 ? h / 2f * radiusPct / 100f
                 : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
         float rad = Math.min(h / 2f, base);
-        if (ringMode(s) && hub.ringOnly(s.main)) {
+        if (ringMode(s) && look(s) == 2) {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
             float dia = ringDia();
             float cov2 = dia / 2f - h0 / 2f; // daire merkezi = boştaki adanın (kameranın) merkezi
@@ -419,12 +433,24 @@ final class IslandView extends View {
         }
     }
 
+    /** Sahnenin şu anki görünümü: 0 normal, 1 kamera halkası (mikrofon/arama), 2 sadece indirme halkası */
+    private int liveLook(Hub.Scene s) {
+        if (s == null || s.mode != M_COMPACT || s.main == null) return 0;
+        Act m = s.main;
+        if (m.type == Act.MIC && !hub.intro(m)) return 1;
+        if (m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && !hub.intro(m)) return 1;
+        if (ringMode(s) && hub.ringOnly(m)) return 2;
+        return 0;
+    }
+
+    /** Geçiş sırasında eski sahne kendi görünümünü korur */
+    private int look(Hub.Scene s) {
+        return s.look >= 0 ? s.look : liveLook(s);
+    }
+
     /** Mikrofon ya da arama, giriş animasyonu bittikten sonra */
     private boolean camMode(Hub.Scene s) {
-        if (s.mode != M_COMPACT || s.main == null) return false;
-        Act m = s.main;
-        if (m.type == Act.MIC) return !hub.intro(m);
-        return m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && !hub.intro(m);
+        return s.mode == M_COMPACT && s.main != null && look(s) == 1;
     }
 
     private boolean ringMode(Hub.Scene s) {
@@ -496,10 +522,19 @@ final class IslandView extends View {
         host.requestSize(hw, hh, touch);
     }
 
+    private static final float SHRINK_WAIT = 0.22f;
+
+    /** 0..1 arası yumuşak geçiş */
+    private static float smooth(float x) {
+        x = Math.max(0f, Math.min(1f, x));
+        return x * x * (3f - 2f * x);
+    }
+
     private float spring(float t) {
         if (t >= 1f) return 1f;
-        double z = 1.0 - bounce / 100.0 * 0.62;
-        double w = 11.0;
+        // yaylanma 0: hiç sekmeden oturur, 100: belirgin şekilde sekip oturur
+        double z = 1.0 - bounce / 100.0 * 0.78;
+        double w = Math.max(10.0, 4.8 / z);
         if (z >= 0.999) return (float) (1 - (1 + w * t) * Math.exp(-w * t));
         double wd = w * Math.sqrt(1 - z * z);
         return (float) (1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t)));
@@ -508,8 +543,10 @@ final class IslandView extends View {
     private void step() {
         long t = SystemClock.uptimeMillis();
         float lin = Math.min(1f, (t - animStart) / (float) animDur);
-        float sp = spring(lin);
-        float ease = 1f - (1f - lin) * (1f - lin);
+        // küçülürken: önce eski içerik söner (ilk %22), sonra boyut değişir
+        float sl = phased && shrinking ? Math.max(0f, (lin - SHRINK_WAIT) / (1f - SHRINK_WAIT)) : lin;
+        float sp = spring(sl);
+        float ease = 1f - (1f - sl) * (1f - sl);
         for (int i = 0; i < 3; i++) now[i] = Math.max(0, from[i] + (to[i] - from[i]) * sp);
         now[3] = from[3] + (to[3] - from[3]) * ease;
         now[4] = Math.max(0, from[4] + (to[4] - from[4]) * sp);
@@ -525,7 +562,7 @@ final class IslandView extends View {
             }
         }
         // basma efekti
-        press += (pressTo - press) * 0.35f;
+        press += (pressTo - press) * Math.min(0.8f, 0.35f * speed / 100f);
         if (Math.abs(pressTo - press) < 0.002f) press = pressTo;
     }
 
@@ -610,10 +647,22 @@ final class IslandView extends View {
             path.reset();
             path.addRoundRect(r, rad, rad, Path.Direction.CW);
             c.clipPath(path);
-            float ct = animating ? Math.min(1f, (t - animStart) / (animDur * 0.75f)) : 1f;
-            if (prev != null && ct < 0.45f) drawContent(c, prev, r, (1f - ct / 0.45f) * alpha, t, false);
-            float na = prev == null ? 1f : Math.max(0f, Math.min(1f, (ct - 0.25f) / 0.75f));
-            if (na > 0) drawContent(c, cur, r, na * alpha, t, true);
+            float ct = animating ? Math.min(1f, (t - animStart) / (float) animDur) : 1f;
+            float oa, na;
+            if (prev == null) {
+                oa = 0f;
+                na = 1f;
+            } else if (shrinking) {
+                // önce eski içerik söner, ada küçülür, en son yeni içerik belirir
+                oa = 1f - smooth(ct / SHRINK_WAIT);
+                na = smooth((ct - 0.62f) / 0.3f);
+            } else {
+                // büyürken: eski içerik hemen söner, ada büyürken yeni içerik yavaşça belirir
+                oa = 1f - smooth(ct / 0.2f);
+                na = smooth((ct - 0.3f) / 0.4f);
+            }
+            if (prev != null && oa > 0.01f) drawContent(c, prev, r, oa * alpha, t, false);
+            if (na > 0.01f) drawContent(c, cur, r, na * alpha, t, true);
             c.restoreToCount(sv);
         }
 
@@ -662,7 +711,7 @@ final class IslandView extends View {
         Act m = s.main;
         switch (s.mode) {
             case M_COMPACT:
-                drawCompact(c, m, r, t);
+                drawCompact(c, m, r, t, look(s));
                 break;
             case M_BANNER:
                 if (m.type == Act.CHARGE) drawChargeBanner(c, m, r, t);
@@ -683,16 +732,16 @@ final class IslandView extends View {
 
     // ---- küçük (kompakt) görünüm
 
-    private void drawCompact(Canvas c, Act m, RectF r, long t) {
+    private void drawCompact(Canvas c, Act m, RectF r, long t, int lk) {
         float h = r.height();
         float iz = h * 0.66f;
         float lx = r.left + h / 2f + h * 0.08f, cy = r.centerY();
         float rx = r.right - h / 2f - h * 0.08f;
         int col = colorOf(m);
-        float at = Math.min(1f, (t - contentStart) / 900f);
+        float at = Math.min(1f, (t - contentStart) / (900f * 100f / speed));
         tCompact.setColor(col);
         if (m.type == Act.MIC || m.type == Act.CALL) {
-            boolean cam = m.type == Act.MIC ? !hub.intro(m) : (callRing && !hub.intro(m) && (m.base > 0 || m.voip));
+            boolean cam = lk == 1;
             if (cam) {
                 drawCamRing(c, m, r, t);
                 return;
@@ -889,7 +938,7 @@ final class IslandView extends View {
         float h = r.height();
         float p = 14 * d;
         float cy = r.centerY();
-        float age = Math.min(1f, (t - contentStart) / 1100f);
+        float age = Math.min(1f, (t - contentStart) / (1100f * 100f / speed));
         float lv = m.progress < 0 ? 0 : m.progress * ease(age);
         float bw = 46 * d;
         float bx = r.left + p + bw / 2f + 4 * d;
@@ -1162,7 +1211,7 @@ final class IslandView extends View {
         String[] labels;
         int[] codes;
         int sel = -1;
-        float at = Math.min(1f, (t - contentStart) / 900f);
+        float at = Math.min(1f, (t - contentStart) / (900f * 100f / speed));
         // simge dairesi
         fill.setColor(withAlpha(col, 0.18f));
         c.drawCircle(ix, iy, iz / 2f, fill);
