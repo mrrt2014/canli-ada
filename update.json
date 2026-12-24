@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "2.6",
+  "versionCode": 18,
+  "versionName": "2.7",
   "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda.apk",
-  "notes": "Animasyon ayarları belirgin; ada önce küçülüyor, sonra içerik değişiyor."
+  "notes": "Ayarlar adada hemen görünüyor, her özelliğe Dene, şarjda kamera halkası ayrı ayar."
 }

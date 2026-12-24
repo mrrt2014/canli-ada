@@ -58,7 +58,10 @@ final class IslandView extends View {
     private boolean active = true;
     private float artAngle;
     private long lastAngleT;
-    private int cover, chargeStyle, progStyle, progMargin, progColor;
+    private int cover, chargeStyle, progStyle, progMargin, progColor, cRingColor;
+    private float cRingW;
+    private boolean cRing, cRingGlow, cRingPct;
+    private int chargeColor;
     private float camR;
     private boolean callRing;
     private int unlockW;
@@ -203,6 +206,17 @@ final class IslandView extends View {
         android.graphics.Rect cut = Prefs.cutout(c);
         camR = cut != null ? Math.max(cut.width(), cut.height()) / 2f : idleH * 0.32f;
         chargePct = Prefs.b(c, Prefs.CHARGE_PCT);
+        cRing = Prefs.b(c, Prefs.CRING);
+        chargeColor = Prefs.i(c, Prefs.CHARGE_COLOR);
+        cRingColor = Prefs.i(c, Prefs.CRING_COLOR);
+        cRingW = Math.max(1f, Prefs.i(c, Prefs.CRING_W) / 10f) * d;
+        cRingGlow = Prefs.b(c, Prefs.CRING_GLOW);
+        cRingPct = Prefs.b(c, Prefs.CRING_PCT);
+    }
+
+    /** Şarj halkasının çapı: kendi kalınlığına göre kameraya oturur */
+    private float cRingDia() {
+        return 2f * (camR + 1.5f * d + cRingW) + 1f * d;
     }
 
     void loadPrefs() {
@@ -356,11 +370,11 @@ final class IslandView extends View {
             float cov4 = dia / 2f - h0 / 2f;
             return new float[]{dia * 3f + 4 * d, dia, dia / 2f, 1f, b, cov4, 0f};
         }
-        if (s.mode == M_COMPACT && m != null && m.type == Act.CHARGE && chargeStyle == 3) {
-            // şarj: kameranın etrafında yeşil halka, sağda küçük yüzde; halka kamerada kalır
-            float dia = ringDia();
+        if (s.mode == M_COMPACT && m != null && m.type == Act.CHARGE && cRing) {
+            // şarj: kameranın etrafında halka, sağda küçük yüzde; halka kamerada kalır
+            float dia = cRingDia();
             float cov5 = dia / 2f - h0 / 2f;
-            float ww = dia + (chargePct ? 34 * d : 4 * d);
+            float ww = dia + (cRingPct ? 34 * d : 4 * d);
             return new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f};
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.UNLOCK) {
@@ -680,6 +694,7 @@ final class IslandView extends View {
         if (t - contentStart < 1500) return true;
         if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true; // dönen kapak
         if (m != null && (m.type == Act.MIC || m.type == Act.CALL)) return true; // nabız / ses halkası
+        if (m != null && m.type == Act.CHARGE && cRing && cRingGlow) return true; // şarj halkası parıltısı
         if (!fx) return false;
         if (glow) return true;
         if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true;
@@ -702,6 +717,7 @@ final class IslandView extends View {
 
     private int colorOf(Act a) {
         if (a.type == Act.MEDIA && !artColor) return accent;
+        if (a.type == Act.CHARGE) return chargeColor; // ayar değişince hemen uygulansın
         return a.color != 0 ? a.color : accent;
     }
 
@@ -773,19 +789,27 @@ final class IslandView extends View {
                 break;
             }
             case Act.CHARGE: {
-                if (chargeStyle == 3) {
-                    float dia = ringDia();
+                if (cRing) {
+                    float dia = cRingDia();
                     float ccx = r.left + r.height() / 2f;
-                    float sw = ringSw();
+                    float sw = cRingW;
                     float rad = Math.min(r.height() / 2f - sw / 2f - 0.5f * d, camR + 1.5f * d + sw / 2f);
-                    float glowA = fx ? 0.75f + 0.25f * (float) Math.sin(t / 420.0) : 1f;
+                    col = cRingColor;
+                    float glowA = cRingGlow ? 0.7f + 0.3f * (float) Math.sin(t / 420.0) : 1f;
+                    float sweep = 360 * Math.max(0.03f, Math.min(1f, m.progress));
+                    tmp.set(ccx - rad, cy - rad, ccx + rad, cy + rad);
+                    if (cRingGlow) {
+                        // halkanın etrafında yumuşak parıltı
+                        stroke.setStrokeWidth(sw * 2.6f);
+                        stroke.setColor(withAlpha(col, 0.18f * glowA));
+                        c.drawArc(tmp, -90, sweep, false, stroke);
+                    }
                     stroke.setStrokeWidth(sw);
                     stroke.setColor(withAlpha(col, 0.25f));
                     c.drawCircle(ccx, cy, rad, stroke);
                     stroke.setColor(withAlpha(col, glowA));
-                    tmp.set(ccx - rad, cy - rad, ccx + rad, cy + rad);
-                    c.drawArc(tmp, -90, 360 * Math.max(0.03f, Math.min(1f, m.progress)), false, stroke);
-                    if (chargePct) {
+                    c.drawArc(tmp, -90, sweep, false, stroke);
+                    if (cRingPct) {
                         TextPaint sp = new TextPaint(tCompact);
                         sp.setTextSize(Math.min(12f * d, r.height() * 0.42f));
                         sp.setColor(col);
@@ -1411,7 +1435,7 @@ final class IslandView extends View {
 
     /** Şarj simgesi, seçilen stile göre */
     private void chargeIcon(Canvas c, float cx, float cy, float size, float lv, int col, long t) {
-        if (chargeStyle == 1 || chargeStyle == 3) {
+        if (chargeStyle == 1) {
             drawRing(c, cx, cy, size * 0.42f, lv, col, t);
             Icons.draw(c, Icons.BOLT, cx, cy, size * 0.42f, col, 0);
         } else if (chargeStyle == 2) {

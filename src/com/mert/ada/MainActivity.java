@@ -41,6 +41,14 @@ public class MainActivity extends Activity {
     private static final int BG = 0xFF0B0C10, CARD = 0xFF16171D, TXT = 0xFFF2F3F7, SUB = 0xFF9A9DA8, LINE = 0xFF24252D;
 
     private Hub hub;
+    private int liveDemo; // bu sayfada ayar değişince adada gösterilecek özellik
+    private final android.os.Handler ui = new android.os.Handler();
+    private final Runnable liveDemoR = new Runnable() {
+        @Override
+        public void run() {
+            if (liveDemo != 0) hub.demoShow(liveDemo);
+        }
+    };
     private IslandView preview;
     private FrameLayout previewBox;
     private FrameLayout frame;
@@ -127,6 +135,7 @@ public class MainActivity extends Activity {
     /** dir: 1 ileri, -1 geri, 0 animasyonsuz */
     private void show(String id, int dir) {
         refreshers.clear();
+        liveDemo = 0;
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         sv.setBackgroundColor(BG);
@@ -186,7 +195,7 @@ public class MainActivity extends Activity {
                 break;
             case "f_lowbat":
                 featurePage("Düşük pil", Icons.BATTERY_LOW, 0xFFFF5A4E, Prefs.F_LOWBAT,
-                        "Şarjda değilken pil %20, %10 ve %5'e düşünce adada kırmızı uyarı çıkar.", 0);
+                        "Şarjda değilken pil %20, %10 ve %5'e düşünce adada kırmızı uyarı çıkar.", Act.LOWBAT);
                 break;
             case "f_timer":
                 featurePage("Zamanlayıcı ve kronometre", Icons.TIMER, 0xFFFFA43A, Prefs.F_TIMER,
@@ -195,7 +204,7 @@ public class MainActivity extends Activity {
                 break;
             case "f_call":
                 featurePage("Aramalar", Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
-                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) önce arama simgesi çıkar, sonra ada kameraya küçülür: kameranın sağ yarısı yeşil (sen), sol yarısı kırmızı (karşı taraf), sağda arayanın fotoğrafı. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler.", 0);
+                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) önce arama simgesi çıkar, sonra ada kameraya küçülür: kameranın sağ yarısı yeşil (sen), sol yarısı kırmızı (karşı taraf), sağda arayanın fotoğrafı. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
                 callOptions();
                 break;
             case "f_progress":
@@ -223,15 +232,15 @@ public class MainActivity extends Activity {
                 break;
             case "f_volume":
                 featurePage("Ses seviyesi", Icons.VOLUME, 0xFF4FC3FF, Prefs.F_VOLUME,
-                        "Ses tuşlarına basınca adada ses çubuğu görünür. Deneysel: bazı telefonlarda sistemin kendi ses çubuğu da çıkar.", 0);
+                        "Ses tuşlarına basınca adada ses çubuğu görünür. Deneysel: bazı telefonlarda sistemin kendi ses çubuğu da çıkar.", Act.VOLUME);
                 break;
             case "f_mic":
                 featurePage("Mikrofon", Icons.MIC, 0xFFFF453A, Prefs.F_MIC,
-                        "Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor.", 0);
+                        "Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor.", Act.MIC);
                 break;
             case "f_idletap":
                 featurePage("Boştayken dokunma", Icons.CLOCK, 0xFF9A9DA8, Prefs.F_IDLE_TAP,
-                        "Ada boştayken dokununca saat ve pil yüzdesi kısa süre görünür.", 0);
+                        "Ada boştayken dokununca saat ve pil yüzdesi kısa süre görünür.", Act.INFO);
                 break;
             default:
                 mainPage();
@@ -397,6 +406,7 @@ public class MainActivity extends Activity {
             @Override
             public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
                 Prefs.put(MainActivity.this, key, on);
+                changed();
             }
         });
         return w;
@@ -492,6 +502,7 @@ public class MainActivity extends Activity {
         if (at != 0) {
             c.addView(slider("Açılınca kart genişliği", "ew" + at, 50, 100, "%"));
         }
+        liveDemo = demo;
         if (demo != 0) {
             Button b = button("Dene", 0xFF2E5BFF);
             final int dt = demo;
@@ -536,9 +547,19 @@ public class MainActivity extends Activity {
     }
 
     private void chargeOptions() {
-        LinearLayout st = card("Animasyon stili");
-        st.addView(segment(Prefs.CHARGE_STYLE, new String[]{"Pil", "Halka", "Dalga", "Kamera"}));
-        TextView sd = text("Kamera: ada kamera boyutunda kalır, kameranın etrafında pil seviyesiyle dolan yeşil halka, sağında küçük yüzde. Dalga: adanın içi pil seviyesine kadar dalgalı bir sıvıyla dolar.", 12, SUB, false);
+        LinearLayout rg = card("Kamera halkası");
+        rg.addView(sw("Şarjdayken kameranın etrafında halka", Prefs.CRING));
+        TextView rd = text("Açıkken ada kamera boyutunda kalır, kameranın etrafında pil seviyesiyle dolan bir halka yanar. Kapalıyken aşağıdaki stil kullanılır.", 12, SUB, false);
+        rd.setPadding(0, 0, 0, dp(6));
+        rg.addView(rd);
+        rg.addView(label("Halka rengi"));
+        rg.addView(swatches(Prefs.CRING_COLOR, new int[]{0xFF34C759, 0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFFFFFFF}));
+        rg.addView(slider("Halka kalınlığı (x0,1 dp)", Prefs.CRING_W, 15, 60, ""));
+        rg.addView(sw("Halkanın sağında yüzde", Prefs.CRING_PCT));
+        rg.addView(sw("Halka parıldasın", Prefs.CRING_GLOW));
+        LinearLayout st = card("Diğer stil (halka kapalıyken ve takınca açılan afişte)");
+        st.addView(segment(Prefs.CHARGE_STYLE, new String[]{"Pil", "Halka", "Dalga"}));
+        TextView sd = text("Dalga: adanın içi pil seviyesine kadar dalgalı bir sıvıyla dolar.", 12, SUB, false);
         sd.setPadding(0, dp(8), 0, 0);
         st.addView(sd);
         LinearLayout cl = card("Renk");
@@ -682,6 +703,7 @@ public class MainActivity extends Activity {
     private void colorsPage() {
         header("Renkler");
         addPreview(true);
+        liveDemo = Act.NOTIF;
         LinearLayout c = card(null);
         c.addView(label("Ada rengi"));
         c.addView(swatches(Prefs.BG, new int[]{0xFF000000, 0xFF1C1C22, 0xFF101A33, 0xFF24123A, 0xFF0E2A22, 0xFF3A1414, 0xFFF2F2F5}));
@@ -695,6 +717,7 @@ public class MainActivity extends Activity {
     private void animPage() {
         header("Animasyon");
         addPreview(true);
+        liveDemo = Act.NOTIF;
         LinearLayout c = card(null);
         c.addView(slider("Hız", Prefs.SPEED, 25, 300, "%"));
         c.addView(slider("Yaylanma", Prefs.BOUNCE, 0, 100, "%"));
@@ -1021,6 +1044,13 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    /** Ayar değişti: bu sayfanın özelliğini adada hemen göster */
+    private void changed() {
+        if (liveDemo == 0) return;
+        ui.removeCallbacks(liveDemoR);
+        ui.postDelayed(liveDemoR, 350);
+    }
+
     private View sw(String s, final String key) {
         Switch w = new Switch(this);
         w.setText(s);
@@ -1072,8 +1102,9 @@ public class MainActivity extends Activity {
 
             @Override
             public void onStopTrackingTouch(SeekBar s) {
-                // animasyon ayarı değişince hemen göster
+                // ayar değişince o özelliği adada hemen göster
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
+                else changed();
             }
         });
         box.addView(sb);
@@ -1099,6 +1130,7 @@ public class MainActivity extends Activity {
                 public void onClick(View v) {
                     Prefs.put(MainActivity.this, key, idx);
                     paint.run();
+                    changed();
                 }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1);
@@ -1138,6 +1170,7 @@ public class MainActivity extends Activity {
                 public void onClick(View vv) {
                     Prefs.put(MainActivity.this, key, c);
                     paint.run();
+                    changed();
                 }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(38), dp(38));

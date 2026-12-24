@@ -946,6 +946,14 @@ final class Hub {
                 return;
             } else if (code == -50) {
                 startSettings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
+            } else if (a != null && a.key != null && a.key.startsWith("demo") && code <= -90 && code >= -92) {
+                // deneme araması: gerçek aramaya dokunma
+                if (code == -92) {
+                    live.remove(a.key);
+                    collapse();
+                }
+                refresh();
+                return;
             } else if (code == -90) { // sessize al
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
                 am.setMicrophoneMute(!am.isMicrophoneMute());
@@ -1775,7 +1783,17 @@ final class Hub {
                 if (level < 0) level = 76;
                 a = chargeAct(true);
                 a.key = "chargeIn";
+                final Act ca = chargeAct(false); // takınca açılan afişten sonra küçük görünüm (kamera halkası)
+                ca.key = "demoCharge";
+                ca.priority = 35;
                 level = old;
+                live.put(ca.key, ca);
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.remove("demoCharge") != null) refresh();
+                    }
+                }, Prefs.i(app, Prefs.CHARGE_SEC) * 1000L + 9000);
                 showTemp(a, Prefs.i(app, Prefs.CHARGE_SEC) * 1000L);
                 chargeFeedback();
                 break;
@@ -1905,7 +1923,95 @@ final class Hub {
                 a.color = 0xFFFFFFFF;
                 showTemp(a, 1300);
                 break;
+            case Act.LOWBAT:
+                a = new Act(Act.LOWBAT);
+                a.icon = Icons.BATTERY_LOW;
+                a.color = 0xFFFF5A4E;
+                a.side = "%10";
+                a.progress = 0.1f;
+                showTemp(a, 3000);
+                break;
+            case Act.VOLUME:
+                a = new Act(Act.VOLUME);
+                a.icon = Icons.VOLUME;
+                a.key = "volume";
+                a.color = Prefs.i(app, Prefs.ACCENT);
+                a.progress = 0.6f;
+                showTemp(a, 1800);
+                break;
+            case Act.INFO:
+                showInfo();
+                break;
+            case Act.MIC: {
+                final String k = "demoMic";
+                if (live.remove(k) != null) {
+                    refresh();
+                    break;
+                }
+                a = new Act(Act.MIC);
+                a.key = k;
+                a.icon = Icons.MIC;
+                a.color = 0xFFFF453A;
+                a.title = "Mikrofon kullanımda";
+                a.text = "Deneme: bir uygulama mikrofonu kullanıyor";
+                a.since = SystemClock.uptimeMillis();
+                a.priority = 38;
+                live.put(k, a);
+                scheduleIntro();
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.remove(k) != null) refresh();
+                    }
+                }, 12000);
+                refresh();
+                break;
+            }
+            case Act.CALL: {
+                final String k = "demoCall";
+                if (live.remove(k) != null) {
+                    refresh();
+                    break;
+                }
+                a = new Act(Act.CALL);
+                a.key = k;
+                a.pkg = app.getPackageName();
+                a.appIcon = appIcon(a.pkg);
+                a.icon = Icons.PHONE;
+                a.color = 0xFF5BE38C;
+                a.title = "Deneme Kişi";
+                a.text = "Arama sürüyor";
+                a.base = System.currentTimeMillis();
+                a.since = SystemClock.uptimeMillis();
+                a.priority = 40;
+                live.put(k, a);
+                scheduleIntro();
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.remove(k) != null) refresh();
+                    }
+                }, 20000);
+                refresh();
+                break;
+            }
         }
+    }
+
+    /** Ayar değişince o özelliği adada göster: süren deneme varsa kapatmaz, yeniden çizer */
+    void demoShow(int type) {
+        boolean running = false;
+        switch (type) {
+            case Act.TIMER: running = live.containsKey("demoTimer"); break;
+            case Act.MEDIA: running = demoMedia || mediaAct != null; break;
+            case Act.PROGRESS: running = live.containsKey("demoProg"); break;
+            case Act.MIC: running = live.containsKey("demoMic"); break;
+            case Act.CALL: running = live.containsKey("demoCall"); break;
+            case Act.CHARGE: running = live.containsKey("demoCharge") || (temp != null && temp.type == Act.CHARGE); break;
+            default: break;
+        }
+        if (running) refresh();
+        else demo(type);
     }
 
     // ---------------------------------------------------------------- yardımcılar

@@ -34,6 +34,8 @@ final class Prefs {
             CHARGE_ETA = "chargeEta", CHARGE_SEC = "chargeSec", CHARGE_VIBE = "chargeVibe", CHARGE_SOUND = "chargeSound",
             PROG_STYLE = "progStyle", PROG_MARGIN = "progMargin", PROG_COLOR = "progColor", PROG_HIDE = "progHide",
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
+    // Şarjda kamera halkası (kendi ayarları)
+    static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
     // Kalibrasyondan gelen piksel ince ayarları
     static final String XPX = "xPx", YPX = "yPx", WPX = "wPx", HPX = "hPx", CUTOUT = "showCutout";
@@ -48,6 +50,10 @@ final class Prefs {
         if ((Y.equals(k) || X.equals(k)) && !p.contains(k)) {
             int[] a = autoPos(c, p.getInt(H, defInt(H)));
             return Y.equals(k) ? a[1] : a[0];
+        }
+        if (CHARGE_STYLE.equals(k)) {
+            int v = p.getInt(k, defInt(k));
+            return v == 3 ? 0 : v; // eski "Kamera" stili artık ayrı ayar
         }
         return p.getInt(k, defInt(k));
     }
@@ -130,7 +136,9 @@ final class Prefs {
             case BOUNCE: return 50;      // yaylanma miktarı
             case NOTIF_SEC: return 4;
             case COVER: return 4;          // kamerayı örtme payı (dp)
-            case CHARGE_STYLE: return 3;   // 0 pil, 1 halka, 2 dalga, 3 kamera halkası
+            case CHARGE_STYLE: return 0;   // 0 pil, 1 halka, 2 dalga (kamera halkası artık ayrı ayar)
+            case CRING_COLOR: return 0xFF34C759;
+            case CRING_W: return 28;       // halka kalınlığı, dp x10
             case CHARGE_COLOR: return 0xFF5BE38C;
             case CHARGE_SEC: return 3;
             case PROG_STYLE: return 0;     // 0 kamera halkası, 1 geniş ada
