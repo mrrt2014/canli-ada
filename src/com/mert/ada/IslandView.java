@@ -427,7 +427,7 @@ final class IslandView extends View {
             // şarj: kameranın etrafında halka, sağda küçük yüzde; halka kamerada kalır
             float dia = cRingDia();
             float cov5 = dia / 2f - h0 / 2f;
-            float ww = dia + (cRingPct ? 34 * d : 4 * d);
+            float ww = cRingPct ? dia + 34 * d : dia; // yüzde kapalıyken tam daire: sağda çıkıntı kalmasın
             return small(new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f}, true, dia);
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.UNLOCK) {
@@ -869,17 +869,15 @@ final class IslandView extends View {
                     float glowA = cRingGlow ? 0.7f + 0.3f * (float) Math.sin(t / 420.0) : 1f;
                     float sweep = 360 * Math.max(0.03f, Math.min(1f, m.progress));
                     tmp.set(ccx - rad, cy - rad, ccx + rad, cy + rad);
-                    if (cRingGlow) {
-                        // halkanın etrafında yumuşak parıltı
-                        stroke.setStrokeWidth(sw * 2.6f);
-                        stroke.setColor(withAlpha(col, 0.18f * glowA));
-                        c.drawArc(tmp, -90, sweep, false, stroke);
-                    }
+                    // düz uçlu çizgi: yuvarlak uç, halkanın başında ve sonunda çıkıntı yapıyordu
+                    stroke.setStrokeCap(Paint.Cap.BUTT);
+                    // parıltı: halkanın kendisi yavaşça parlayıp söner; ayrı, daha kalın bir çizgi yok (halkayı kalın gösteriyordu)
                     stroke.setStrokeWidth(sw);
                     stroke.setColor(withAlpha(col, 0.25f));
                     c.drawCircle(ccx, cy, rad, stroke);
                     stroke.setColor(withAlpha(col, glowA));
                     c.drawArc(tmp, -90, sweep, false, stroke);
+                    stroke.setStrokeCap(Paint.Cap.ROUND);
                     if (cRingPct) {
                         TextPaint sp = new TextPaint(tCompact);
                         sp.setTextSize(Math.min(12f * d, r.height() * 0.42f));

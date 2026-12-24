@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "2.9",
+  "versionCode": 21,
+  "versionName": "3.0",
   "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda.apk",
-  "notes": "Halkalara kameraya uzaklık ve kalınlık, kartlara yükseklik, köşe ve saydamlık, özellik başına sıfırlama."
+  "notes": "Şarj halkasındaki çıkıntı düzeltildi."
 }
