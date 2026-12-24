@@ -36,7 +36,7 @@ final class Prefs {
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
     // Şarjda kamera halkası (kendi ayarları)
     static final String M_ART = "mArt", M_PLAY = "mPlay", M_GAP = "mGap", C_PHOTO = "cPhoto", C_PHOTO_S = "cPhotoS", MIC_PULSE = "rp14";
-    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor";
+    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound";
     static final String SMALL_W = "smallW", SMALL_H = "smallH", LOWBAT_AT = "lowBatAt";
     static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
@@ -186,6 +186,7 @@ final class Prefs {
             case CHARGE_STYLE: return 0;   // 0 pil, 1 halka, 2 dalga (kamera halkası artık ayrı ayar)
             case CRING_COLOR: return 0xFF34C759;
             case SF_COLOR: return 0xFF2E8BFF;     // süper hızlı şarj rengi
+            case SF_W: return 17;                 // bu güçten (W) sonrası süper hızlı sayılır
             case EXPAND_H: return 100;     // açılan kartların yüksekliği (%), genel
             case SMALL_W: return 100;      // kamera boyutundaki küçük adanın genişliği (%)
             case SMALL_H: return 100;      // ve yüksekliği (%)

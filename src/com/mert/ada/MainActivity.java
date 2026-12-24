@@ -684,6 +684,7 @@ public class MainActivity extends Activity {
         rg.addView(gh);
         rg.addView(slider("Halka kalınlığı", Prefs.CRING_W, 10, 80, " dp", 10));
         rg.addView(sw("Halkanın sağında yüzde", Prefs.CRING_PCT));
+        rg.addView(sw("Halkanın uçları yuvarlak (bütün halkalarda)", Prefs.RING_ROUND));
         rg.addView(sw("Halka parıldasın", Prefs.CRING_GLOW));
         LinearLayout st = card("Diğer stil (halka kapalıyken ve takınca açılan afişte)");
         st.addView(segment(Prefs.CHARGE_STYLE, new String[]{"Pil", "Halka", "Dalga"}));
@@ -699,6 +700,21 @@ public class MainActivity extends Activity {
         TextView sft = text("Şarj cihazı yaklaşık 20 W ve üstünü verince halka, yüzde ve pil bu renge döner, kartta \"Süper hızlı şarj\" yazar. Takınca birkaç saniye sonra anlaşılır.", 12, SUB, false);
         sft.setPadding(0, dp(6), 0, 0);
         sf.addView(sft);
+        sf.addView(slider("Süper hızlı sayılma sınırı", Prefs.SF_W, 10, 40, " W"));
+        final TextView diag = text("", 12, TXT, false);
+        diag.setTypeface(android.graphics.Typeface.MONOSPACE);
+        diag.setTextIsSelectable(true);
+        diag.setPadding(0, dp(8), 0, 0);
+        sf.addView(diag);
+        final String myPage = currentId;
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!myPage.equals(currentId) || isFinishing()) return;
+                diag.setText("Ölçüm\n" + hub.chargeDiag());
+                ui.postDelayed(this, 1000);
+            }
+        });
         Button sfb = button("Süper hızlı şarjı dene", 0xFF2C2D35);
         sfb.setOnClickListener(new View.OnClickListener() {
             @Override

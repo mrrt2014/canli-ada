@@ -1478,44 +1478,121 @@ final class Hub {
         }, 12100);
     }
 
-    /**
-     * Önce şarj cihazının bildirdiği en yüksek güç (max_charging_current x max_charging_voltage),
-     * olmazsa anlık akım x gerilim. 20 W ve üstü süper hızlı sayılır; şarjdan çıkana kadar öyle kalır.
-     */
-    private void detectSuperFast(Intent i, int pl) {
-        boolean was = superFast;
-        if (pl == 0) {
-            superFast = false;
-        } else if (!superFast) {
-            float w = 0f;
+    // ölçüm bilgileri (Şarj sayfasında gösterilir)
+    private float diagW, diagV, diagA, diagMaxW, diagPeakW;
+    private String diagExtras = "";
+    private boolean sfPolling;
+
+    /** Şarj sayfası için: ölçülen güç, gerilim, akım ve telefonun ek şarj bilgileri */
+    String chargeDiag() {
+        if (plugged <= 0) return "Şarjda değil.";
+        StringBuilder b = new StringBuilder();
+        b.append(String.format(java.util.Locale.US, "Şu an: %.1f W (%.2f V x %.2f A), en yüksek: %.1f W", diagW, diagV, diagA, diagPeakW));
+        if (diagMaxW > 0) b.append(String.format(java.util.Locale.US, "\nŞarj cihazı en fazla: %.1f W", diagMaxW));
+        b.append("\nSüper hızlı: ").append(superFast ? "evet" : "hayır").append(" (sınır ").append(Prefs.i(app, Prefs.SF_W)).append(" W)");
+        if (!diagExtras.isEmpty()) b.append("\nEk bilgiler: ").append(diagExtras);
+        return b.toString();
+    }
+
+    private static final java.util.Set<String> STD_BAT = new java.util.HashSet<>(java.util.Arrays.asList(
+            "status", "health", "present", "level", "scale", "icon-small", "plugged", "voltage", "temperature",
+            "technology", "invalid_charger", "max_charging_current", "max_charging_voltage", "charge_counter",
+            "seq", "android.os.extra.CYCLE_COUNT", "android.os.extra.CHARGING_STATUS", "battery_low"));
+
+    /** Şarj sırasında her birkaç saniyede bir ölç: takınca hızlı şarjın devreye girmesi birkaç saniye sürer */
+    private final Runnable sfPoll = new Runnable() {
+        @Override
+        public void run() {
+            h.removeCallbacks(this);
+            if (plugged <= 0) {
+                sfPolling = false;
+                return;
+            }
             try {
-                long mc = i.getIntExtra("max_charging_current", 0);   // mikroamper
-                long mv = i.getIntExtra("max_charging_voltage", 0);   // mikrovolt
-                if (mc > 0 && mv > 0) w = (mc / 1e6f) * (mv / 1e6f);
+                Intent bi = app.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (bi != null) measure(bi);
             } catch (Throwable ignored) {
             }
-            if (w < 20f) {
-                try {
-                    BatteryManager bm = (BatteryManager) app.getSystemService(Context.BATTERY_SERVICE);
-                    long cur = Math.abs((long) bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
-                    if (cur > 0 && cur < 20000) cur *= 1000; // bazı telefonlar miliamper verir
-                    int mvNow = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0); // milivolt
-                    if (mvNow > 0 && mvNow < 100) mvNow *= 1000;
-                    float wNow = (cur / 1e6f) * (mvNow / 1000f);
-                    w = Math.max(w, wNow * 1.1f); // pil gerilimiyle ölçülen güç, kablodaki güçten biraz düşük
-                } catch (Throwable ignored) {
+            h.postDelayed(this, 3000);
+        }
+    };
+
+    private void detectSuperFast(Intent i, int pl) {
+        if (pl == 0) {
+            boolean was = superFast;
+            superFast = false;
+            diagPeakW = 0;
+            diagMaxW = 0;
+            diagExtras = "";
+            h.removeCallbacks(sfPoll);
+            sfPolling = false;
+            if (was) onSuperFastChanged();
+            return;
+        }
+        measure(i);
+        if (!sfPolling) {
+            sfPolling = true;
+            h.postDelayed(sfPoll, 2000);
+        }
+    }
+
+    /**
+     * Süper hızlı şarj: Samsung'un ek bilgilerinde "super" geçen bir işaret, şarj cihazının bildirdiği en yüksek güç
+     * ya da ölçülen güç (akım x gerilim) sınırı geçerse. Şarjdan çıkana kadar öyle kalır.
+     */
+    private void measure(Intent i) {
+        boolean flag = false;
+        StringBuilder ex = new StringBuilder();
+        try {
+            Bundle b = i.getExtras();
+            if (b != null) {
+                int n = 0;
+                for (String k : b.keySet()) {
+                    if (STD_BAT.contains(k)) continue;
+                    Object v = b.get(k);
+                    if (v == null || v instanceof Bundle || v instanceof android.os.Parcelable) continue;
+                    if (n++ < 10) ex.append(ex.length() > 0 ? ", " : "").append(k).append('=').append(v);
+                    String lk = k.toLowerCase(java.util.Locale.US);
+                    if ((lk.contains("super") || lk.contains("sfc")) && (Boolean.TRUE.equals(v) || (v instanceof Integer && (Integer) v > 0))) flag = true;
                 }
             }
-            superFast = w >= 20f;
+        } catch (Throwable ignored) {
         }
-        if (was != superFast) {
-            updateCharge();
-            if (temp != null && temp.type == Act.CHARGE) {
-                Act n = chargeAct(true);
-                temp.text = n.text;
-            }
-            for (IslandView v : views) v.invalidate();
+        diagExtras = ex.toString();
+        try {
+            long mc = i.getIntExtra("max_charging_current", 0);   // mikroamper
+            long mv = i.getIntExtra("max_charging_voltage", 0);   // mikrovolt
+            if (mc > 0 && mv > 0) diagMaxW = (mc / 1e6f) * (mv / 1e6f);
+        } catch (Throwable ignored) {
         }
+        try {
+            BatteryManager bm = (BatteryManager) app.getSystemService(Context.BATTERY_SERVICE);
+            long cur = Math.abs((long) bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
+            if (cur == Long.MIN_VALUE || cur > 50_000_000L) cur = 0;
+            float amps = cur < 20000 ? cur / 1000f : cur / 1e6f;   // bazı telefonlar (Samsung) miliamper verir
+            int mvNow = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+            float volts = mvNow > 1000 ? mvNow / 1000f : mvNow;     // milivolt ya da volt
+            diagA = amps;
+            diagV = volts;
+            diagW = amps * volts;
+            diagPeakW = Math.max(diagPeakW, diagW);
+        } catch (Throwable ignored) {
+        }
+        int thr = Prefs.i(app, Prefs.SF_W);
+        boolean sf = flag || (diagMaxW >= thr + 3) || diagPeakW * 1.1f >= thr;
+        if (sf && !superFast) {
+            superFast = true;
+            onSuperFastChanged();
+        }
+    }
+
+    private void onSuperFastChanged() {
+        updateCharge();
+        if (temp != null && temp.type == Act.CHARGE) {
+            Act n = chargeAct(true);
+            temp.text = n.text;
+        }
+        refresh();
     }
 
     boolean charging() {

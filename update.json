@@ -1,6 +1,6 @@
 {
-  "versionCode": 27,
-  "versionName": "3.6",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.6.apk",
-  "notes": "Süper hızlı şarjda halka, yüzde ve pil mavi."
+  "versionCode": 28,
+  "versionName": "3.7",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.7.apk",
+  "notes": "Süper hızlı şarj algılaması iyileşti, ölçüm satırı ve sınır ayarı; halka uçları yuvarlak."
 }

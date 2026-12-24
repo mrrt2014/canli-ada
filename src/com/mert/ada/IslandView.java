@@ -62,6 +62,7 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor, sfColor;
+    private boolean ringRound = true;
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
@@ -217,6 +218,7 @@ final class IslandView extends View {
         cRing = Prefs.b(c, Prefs.CRING);
         chargeColor = Prefs.i(c, Prefs.CHARGE_COLOR);
         sfAuto = Prefs.b(c, Prefs.SF_AUTO);
+        ringRound = Prefs.b(c, Prefs.RING_ROUND);
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
@@ -271,6 +273,35 @@ final class IslandView extends View {
         return a;
     }
 
+    /**
+     * Kamera halkasının dolan kısmı. Yuvarlak uçta yay, uç yarıçapı kadar kısaltılır: uç halkanın dışına taşmaz,
+     * başlangıç ve bitiş noktası da kaymaz. Tam dolunca uçsuz tam daire çizilir.
+     */
+    private void ringArc(Canvas c, RectF oval, float start, float sweep, float sw, float rad) {
+        if (sweep <= 0.2f) return;
+        if (sweep >= 359.5f) {
+            stroke.setStrokeCap(Paint.Cap.BUTT);
+            c.drawArc(oval, start, 360f, false, stroke);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            return;
+        }
+        if (!ringRound) {
+            stroke.setStrokeCap(Paint.Cap.BUTT);
+            c.drawArc(oval, start, sweep, false, stroke);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            return;
+        }
+        float cap = rad > 0 ? (float) Math.toDegrees((sw / 2f) / rad) : 0f;
+        float s2 = sweep - 2f * cap;
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+        if (s2 <= 0.1f) {
+            // çok kısa: yay yerine uçların birleştiği küçük bir nokta
+            c.drawArc(oval, start + sweep / 2f, 0.1f, false, stroke);
+            return;
+        }
+        c.drawArc(oval, start + cap, s2, false, stroke);
+    }
+
     /** Mod animasyonunun evresi: 0 halka açılıyor, 1 ada aşağıda (simge), 2 halka kapanıyor */
     private int modePhase(Act m) {
         long el = SystemClock.uptimeMillis() - m.since;
@@ -297,10 +328,8 @@ final class IslandView extends View {
         stroke.setStrokeCap(Paint.Cap.BUTT);
         stroke.setStrokeWidth(sw);
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
-        if (sweep > 0.5f) {
-            stroke.setColor(col);
-            c.drawArc(tmp, -90, sweep, false, stroke);
-        }
+        stroke.setColor(col);
+        ringArc(c, tmp, -90, sweep, sw, rad);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         // aşağı uzayan kısımda modun simgesi
         float dropH = r.bottom - (ccy + dia / 2f);
@@ -952,7 +981,7 @@ final class IslandView extends View {
                     stroke.setColor(withAlpha(col, 0.25f));
                     c.drawCircle(ccx, cy, rad, stroke);
                     stroke.setColor(withAlpha(col, glowA));
-                    c.drawArc(tmp, -90, sweep, false, stroke);
+                    ringArc(c, tmp, -90, sweep, sw, rad);
                     stroke.setStrokeCap(Paint.Cap.ROUND);
                     if (cRingPct) {
                         TextPaint sp = new TextPaint(tCompact);
@@ -1528,8 +1557,8 @@ final class IslandView extends View {
         c.drawCircle(cx, cy, rad, stroke);
         stroke.setColor(progColor);
         tmp.set(cx - rad, cy - rad, cx + rad, cy + rad);
-        if (m.progress < 0) c.drawArc(tmp, (t % 1200) * 0.3f, 90, false, stroke);
-        else c.drawArc(tmp, -90, 360 * Math.max(0.02f, Math.min(1f, m.progress)), false, stroke);
+        if (m.progress < 0) ringArc(c, tmp, (t % 1200) * 0.3f, 90, sw, rad);
+        else ringArc(c, tmp, -90, 360 * Math.max(0.02f, Math.min(1f, m.progress)), sw, rad);
         // yanlar ada daraldıkça silinir
         float dia = ringDia(Act.PROGRESS);
         float fullW = Math.max(activeW * d * 1.12f, (idleMode == 0 ? idleW : idleH) + 2 * progMargin * d);
