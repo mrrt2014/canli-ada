@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "3.7",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.7.apk",
-  "notes": "Süper hızlı şarj algılaması iyileşti, ölçüm satırı ve sınır ayarı; halka uçları yuvarlak."
+  "versionCode": 29,
+  "versionName": "3.8",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.8.apk",
+  "notes": "Müzik ya da video çalarken adaya dokununca çalan uygulama açılıyor."
 }

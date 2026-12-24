@@ -182,10 +182,11 @@ public class MainActivity extends Activity {
             case "f_notif": notifPage(); break;
             case "f_media":
                 featurePage("Müzik ve medya", Icons.PLAY, 0xFFB46CFF, Prefs.F_MEDIA,
-                        "Müzik çalarken ada kamera boyutunda kalır: kameranın hemen solunda oynat / durdur, sağında dönen yuvarlak logo (durdurunca dönmeyi bırakır). Dokunmak kartı açmaz, sadece basılı tutunca büyük kart açılır: dönen kapak, şarkı adı, ilerleme çubuğu, önceki / oynat / sonraki. Çubuğa dokunarak şarkıda ileri geri gidersin, kapağa dokununca müzik uygulaması açılır. Adada sola kaydır: sonraki, sağa kaydır: önceki.",
+                        "Müzik çalarken ada kamera boyutunda kalır: kameranın hemen solunda oynat / durdur, sağında dönen yuvarlak logo (durdurunca dönmeyi bırakır). Dokununca çalan uygulama açılır, basılı tutunca büyük kart açılır: dönen kapak, şarkı adı, ilerleme çubuğu, önceki / oynat / sonraki. Çubuğa dokunarak şarkıda ileri geri gidersin, kapağa ya da şarkı adına dokununca çalan uygulama açılır. Adada sola kaydır: sonraki, sağa kaydır: önceki.",
                         Act.MEDIA);
                 LinearLayout mg = card("Görünüm");
                 mg.addView(sw("Kameraya sığan küçük görünüm", Prefs.MUSIC_TINY));
+                mg.addView(sw("Dokununca çalan uygulamayı aç", Prefs.MEDIA_OPEN));
                 mg.addView(sw("Kapakta plak deliği", Prefs.VINYL));
                 mg.addView(sw("Kapak rengini vurgu olarak kullan", Prefs.ART_COLOR));
                 mg.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
@@ -604,7 +605,7 @@ public class MainActivity extends Activity {
             case Prefs.F_PROGRESS:
                 return new String[]{Prefs.PROG_STYLE, Prefs.PROG_MARGIN, Prefs.PROG_COLOR, Prefs.PROG_HIDE};
             case Prefs.F_MEDIA:
-                return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP};
+                return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP, Prefs.MEDIA_OPEN};
             case Prefs.F_CALL:
                 return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S};
             case Prefs.F_UNLOCK:

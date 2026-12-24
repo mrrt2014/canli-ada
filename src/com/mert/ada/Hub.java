@@ -579,7 +579,8 @@ final class Hub {
 
     void tap(Act a) {
         if (a != null && a.type == Act.MEDIA && !a.key.equals(expandedKey)) {
-            // müzik: dokunmak kartı açmaz (büyük kart sadece basılı tutunca)
+            // müzik / video: dokununca çalan uygulama açılır (büyük kart sadece basılı tutunca)
+            if (Prefs.b(app, Prefs.MEDIA_OPEN)) open(a);
             return;
         }
         if (a != null && ringOnly(a) && !a.key.equals(expandedKey)) {
