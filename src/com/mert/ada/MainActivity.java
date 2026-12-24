@@ -600,7 +600,7 @@ public class MainActivity extends Activity {
             case Prefs.F_CHARGE:
                 return new String[]{Prefs.CRING, Prefs.CRING_COLOR, Prefs.CRING_W, Prefs.CRING_GLOW, Prefs.CRING_PCT,
                         Prefs.CHARGE_STYLE, Prefs.CHARGE_COLOR, Prefs.CHARGE_PCT, Prefs.CHARGE_ETA, Prefs.CHARGE_SEC,
-                        Prefs.CHARGE_VIBE, Prefs.CHARGE_SOUND, Prefs.F_CHARGE_STAY};
+                        Prefs.CHARGE_VIBE, Prefs.CHARGE_SOUND, Prefs.F_CHARGE_STAY, Prefs.SF_AUTO, Prefs.SF_COLOR};
             case Prefs.F_PROGRESS:
                 return new String[]{Prefs.PROG_STYLE, Prefs.PROG_MARGIN, Prefs.PROG_COLOR, Prefs.PROG_HIDE};
             case Prefs.F_MEDIA:
@@ -692,6 +692,21 @@ public class MainActivity extends Activity {
         st.addView(sd);
         LinearLayout cl = card("Renk");
         cl.addView(swatches(Prefs.CHARGE_COLOR, new int[]{0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF}));
+        LinearLayout sf = card("Süper hızlı şarj");
+        sf.addView(sw("Süper hızlı şarjda rengi kendiliğinden değiştir", Prefs.SF_AUTO));
+        sf.addView(label("Süper hızlı şarj rengi"));
+        sf.addView(swatches(Prefs.SF_COLOR, new int[]{0xFF2E8BFF, 0xFF4FC3FF, 0xFF5BE38C, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF}));
+        TextView sft = text("Şarj cihazı yaklaşık 20 W ve üstünü verince halka, yüzde ve pil bu renge döner, kartta \"Süper hızlı şarj\" yazar. Takınca birkaç saniye sonra anlaşılır.", 12, SUB, false);
+        sft.setPadding(0, dp(6), 0, 0);
+        sf.addView(sft);
+        Button sfb = button("Süper hızlı şarjı dene", 0xFF2C2D35);
+        sfb.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                hub.demoSuperFast();
+            }
+        });
+        sf.addView(sfb, fullW(dp(8)));
         LinearLayout o = card("Seçenekler");
         o.addView(sw("Yüzdeyi göster", Prefs.CHARGE_PCT));
         o.addView(sw("Dolma süresini göster", Prefs.CHARGE_ETA));

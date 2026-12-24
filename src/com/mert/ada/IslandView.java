@@ -61,7 +61,8 @@ final class IslandView extends View {
     private int cover, chargeStyle, progStyle, progMargin, progColor, cRingColor;
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
-    private int chargeColor;
+    private int chargeColor, sfColor;
+    private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
     private final float[] rGap = new float[16], rW = new float[16], eH = new float[16], eR = new float[16], eO = new float[16],
@@ -215,6 +216,8 @@ final class IslandView extends View {
         chargePct = Prefs.b(c, Prefs.CHARGE_PCT);
         cRing = Prefs.b(c, Prefs.CRING);
         chargeColor = Prefs.i(c, Prefs.CHARGE_COLOR);
+        sfAuto = Prefs.b(c, Prefs.SF_AUTO);
+        sfColor = Prefs.i(c, Prefs.SF_COLOR);
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
             rW[k] = Math.max(0.5f, Prefs.i(c, "rw" + k) / 10f) * d;
@@ -860,7 +863,7 @@ final class IslandView extends View {
 
     private int colorOf(Act a) {
         if (a.type == Act.MEDIA && !artColor) return accent;
-        if (a.type == Act.CHARGE) return chargeColor; // ayar değişince hemen uygulansın
+        if (a.type == Act.CHARGE) return sfAuto && hub.superFast() ? sfColor : chargeColor; // süper hızlı şarjda mavi
         return a.color != 0 ? a.color : accent;
     }
 
@@ -938,7 +941,7 @@ final class IslandView extends View {
                     float ccx = host != null ? camX() : r.left + r.height() / 2f;
                     float sw = cRingW;
                     float rad = ringRad(Act.CHARGE, r.height());
-                    col = cRingColor;
+                    col = sfAuto && hub.superFast() ? sfColor : cRingColor;
                     float glowA = cRingGlow ? 0.7f + 0.3f * (float) Math.sin(t / 420.0) : 1f;
                     float sweep = 360 * Math.max(0.03f, Math.min(1f, m.progress));
                     tmp.set(ccx - rad, cy - rad, ccx + rad, cy + rad);

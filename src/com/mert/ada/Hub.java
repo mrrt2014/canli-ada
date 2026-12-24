@@ -1364,6 +1364,7 @@ final class Hub {
         level = pct;
         plugged = pl;
         boolean nowFull = status == BatteryManager.BATTERY_STATUS_FULL || pct >= 100;
+        detectSuperFast(i, pl);
         if (!initial && oldPl >= 0) {
             if (oldPl == 0 && pl > 0 && Prefs.b(app, Prefs.F_CHARGE)) {
                 Act a = chargeAct(true);
@@ -1399,6 +1400,7 @@ final class Hub {
         String src = plugged == BatteryManager.BATTERY_PLUGGED_AC ? "Adaptör"
                 : plugged == BatteryManager.BATTERY_PLUGGED_USB ? "USB"
                 : plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS ? "Kablosuz" : "Kablo";
+        if (superFast()) src = "Süper hızlı şarj";
         a.text = src + (temperature > 0 ? " · " + (temperature / 10) + "°C" : "");
         if (Prefs.b(app, Prefs.CHARGE_ETA) && !full) {
             try {
@@ -1451,6 +1453,69 @@ final class Hub {
 
     int level() {
         return level;
+    }
+
+    // ---------------------------------------------------------------- süper hızlı şarj
+
+    private boolean superFast;
+    private long demoSuperFastUntil;
+
+    /** Süper hızlı şarj (yaklaşık 20 W ve üstü) */
+    boolean superFast() {
+        return superFast || SystemClock.uptimeMillis() < demoSuperFastUntil;
+    }
+
+    void demoSuperFast() {
+        demoSuperFastUntil = SystemClock.uptimeMillis() + 12000;
+        updateCharge();
+        demo(Act.CHARGE);
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                updateCharge();
+                refresh();
+            }
+        }, 12100);
+    }
+
+    /**
+     * Önce şarj cihazının bildirdiği en yüksek güç (max_charging_current x max_charging_voltage),
+     * olmazsa anlık akım x gerilim. 20 W ve üstü süper hızlı sayılır; şarjdan çıkana kadar öyle kalır.
+     */
+    private void detectSuperFast(Intent i, int pl) {
+        boolean was = superFast;
+        if (pl == 0) {
+            superFast = false;
+        } else if (!superFast) {
+            float w = 0f;
+            try {
+                long mc = i.getIntExtra("max_charging_current", 0);   // mikroamper
+                long mv = i.getIntExtra("max_charging_voltage", 0);   // mikrovolt
+                if (mc > 0 && mv > 0) w = (mc / 1e6f) * (mv / 1e6f);
+            } catch (Throwable ignored) {
+            }
+            if (w < 20f) {
+                try {
+                    BatteryManager bm = (BatteryManager) app.getSystemService(Context.BATTERY_SERVICE);
+                    long cur = Math.abs((long) bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
+                    if (cur > 0 && cur < 20000) cur *= 1000; // bazı telefonlar miliamper verir
+                    int mvNow = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0); // milivolt
+                    if (mvNow > 0 && mvNow < 100) mvNow *= 1000;
+                    float wNow = (cur / 1e6f) * (mvNow / 1000f);
+                    w = Math.max(w, wNow * 1.1f); // pil gerilimiyle ölçülen güç, kablodaki güçten biraz düşük
+                } catch (Throwable ignored) {
+                }
+            }
+            superFast = w >= 20f;
+        }
+        if (was != superFast) {
+            updateCharge();
+            if (temp != null && temp.type == Act.CHARGE) {
+                Act n = chargeAct(true);
+                temp.text = n.text;
+            }
+            for (IslandView v : views) v.invalidate();
+        }
     }
 
     boolean charging() {
