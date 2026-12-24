@@ -4,9 +4,9 @@ Android için kameranın etrafında yaşayan hareketli ada: bildirimler, müzik,
 
 ## Kurulum
 
-[Sürümler](https://github.com/mrrt2014/canli-ada/releases) sayfasından son APK'yı indirip kur. Uygulama açılınca İzinler ekranındaki izinleri ver (erişilebilirlik, bildirim erişimi, pil kısıtlaması yok).
+Son APK: [apk/CanliAda.apk](apk/CanliAda.apk). İndirip kur. Uygulama açılınca İzinler ekranındaki izinleri ver (erişilebilirlik, bildirim erişimi, pil kısıtlaması yok).
 
-Uygulama açılışta ve günde bir kez bu sayfadaki son sürümü denetler, yenisi varsa indirip kurulum ekranını açar.
+Uygulama açılışta ve günde bir kez `update.json` dosyasına bakar; `versionCode` yüklü olandan büyükse APK'yı indirip kurulum ekranını açar. Her yeni sürümde `apk/CanliAda.apk` ve `update.json` birlikte güncellenir.
 
 ## Derleme
 

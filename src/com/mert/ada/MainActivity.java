@@ -743,7 +743,7 @@ public class MainActivity extends Activity {
                 perm.setText(ok ? "✓ Güncelleme kurma izni var" : "Güncelleme kurma iznini ver");
             }
         });
-        TextView n = text("Sürümler GitHub'daki " + Updater.REPO + " sayfasından gelir. Kurulumu Android her seferinde senden onaylatır.", 12, SUB, false);
+        TextView n = text("Yeni sürümler GitHub'daki " + Updater.REPO + " deposundan gelir (depo herkese açık olmalı). Kurulumu Android her seferinde senden onaylatır.", 12, SUB, false);
         n.setPadding(0, dp(10), 0, 0);
         c.addView(n);
         if (getIntent() != null && getIntent().getBooleanExtra("update", false)) {

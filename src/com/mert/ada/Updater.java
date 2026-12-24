@@ -14,7 +14,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.widget.Toast;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
@@ -29,12 +28,21 @@ final class Updater {
     private Updater() {}
 
     static final String REPO = "mrrt2014/canli-ada";
-    static final String PAGE = "https://github.com/" + REPO + "/releases";
-    private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    static final String PAGE = "https://github.com/" + REPO;
+    /** Depodaki sürüm dosyası: {"versionCode":16,"versionName":"2.5","apk":"..."} */
+    private static final String API = "https://raw.githubusercontent.com/" + REPO + "/main/update.json";
 
     interface Result {
         /** newer: yeni sürüm adı (yoksa null), apkUrl: indirme adresi, error: hata metni (yoksa null) */
         void done(String newer, String apkUrl, String error);
+    }
+
+    static int currentCode(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
     }
 
     static String currentVersion(Context c) {
@@ -66,13 +74,13 @@ final class Updater {
                 String newer = null, url = null, err = null;
                 try {
                     HttpURLConnection con = (HttpURLConnection) new URL(API).openConnection();
-                    con.setRequestProperty("Accept", "application/vnd.github+json");
+                    con.setUseCaches(false);
                     con.setRequestProperty("User-Agent", "CanliAda-Updater");
                     con.setConnectTimeout(10000);
                     con.setReadTimeout(10000);
                     int code = con.getResponseCode();
                     if (code == 404) {
-                        err = "Güncelleme sayfası bulunamadı (depo herkese açık değil ya da henüz sürüm yok).";
+                        err = "Güncelleme dosyasına ulaşılamadı (GitHub deposu henüz herkese açık değil).";
                     } else if (code != 200) {
                         err = "GitHub yanıt vermedi (" + code + ").";
                     } else {
@@ -83,18 +91,12 @@ final class Updater {
                         while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
                         in.close();
                         JSONObject o = new JSONObject(bo.toString("UTF-8"));
-                        String tag = o.optString("tag_name", "");
-                        JSONArray assets = o.optJSONArray("assets");
-                        if (assets != null) {
-                            for (int i = 0; i < assets.length(); i++) {
-                                JSONObject a = assets.getJSONObject(i);
-                                if (a.optString("name").endsWith(".apk")) {
-                                    url = a.optString("browser_download_url");
-                                    break;
-                                }
-                            }
-                        }
-                        if (url != null && compare(tag, currentVersion(app)) > 0) newer = tag.replaceFirst("^v", "");
+                        int vc = o.optInt("versionCode", 0);
+                        String vn = o.optString("versionName", "");
+                        url = o.optString("apk", null);
+                        // sadece kendi deposundan gelen APK'yı kabul et
+                        if (url != null && !url.startsWith("https://raw.githubusercontent.com/" + REPO + "/")) url = null;
+                        if (url != null && vc > currentCode(app)) newer = vn;
                     }
                     con.disconnect();
                 } catch (Throwable t) {
