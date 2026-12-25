@@ -1538,6 +1538,24 @@ final class Hub {
     }
 
     /** Büyük kartlardaki özel düğmeler */
+    /** Adadaki sessize al düğmesi: görüşme uygulamasının kendi düğmesi, telefon aramasında Android'in sessizi */
+    void toggleCallMute(Act a) {
+        if (a == null) return;
+        if (a.tc != null) {
+            telecomAction(a, "mute");
+            refresh();
+            return;
+        }
+        for (int i = 0; a.btns != null && i < a.btns.size(); i++) {
+            String l = a.btns.get(i).label.toLowerCase(new java.util.Locale("tr"));
+            if (l.contains("mute") || l.contains("sessiz")) {
+                action(a, i);
+                return;
+            }
+        }
+        special(a, -90);
+    }
+
     void special(Act a, int code) {
         try {
             if (code >= -12 && code <= -10) {

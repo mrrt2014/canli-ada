@@ -72,6 +72,14 @@ final class IslandView extends View {
     private int micColor, camColor, callMine, callOther;
     private boolean micPulse, camPulse, callPhoto;
     private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
+
+    /** Parça payı: 100'ü tam bölen en yakın değer (1, 2, 4, 5, 10, 20, 25, 50, 100) */
+    static int div100(int v) {
+        int[] ok = {1, 2, 4, 5, 10, 20, 25, 50, 100};
+        int best = 10;
+        for (int o : ok) if (Math.abs(o - v) < Math.abs(best - v)) best = o;
+        return best;
+    }
     private float callSens = 1f;
     private int callSpin = 40;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
@@ -251,7 +259,7 @@ final class IslandView extends View {
         callSens = Prefs.i(c, Prefs.CALL_SENS) / 100f;
         callSpin = Prefs.i(c, Prefs.CALL_SPIN);
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
-        camSeg = Math.max(1, Prefs.i(c, Prefs.CAM_SEG));
+        camSeg = div100(Prefs.i(c, Prefs.CAM_SEG));
         for (int k = 1; k < 16; k++) {
             eH[k] = Prefs.i(c, "eh" + k) / 100f;
             eR[k] = Prefs.i(c, "er" + k) / 100f;
@@ -660,9 +668,11 @@ final class IslandView extends View {
             float cov3 = dia / 2f - h0 / 2f;
             if (m.type == Act.CALL) {
                 float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
-                float ww = dia + gap + photo + 4 * d;
-                // sol kenar halkanın solunda kalsın: ada sağa kayar, solda bir şey olmaz
-                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
+                float right = gap + photo + (callPhoto ? 4 * d : 0f);
+                // solda sessize al düğmesi: ada sola doğru genişler, halka kamerada kalır
+                float left = m.base > 0 || m.voip ? dia * 0.86f + 8 * d : 0f;
+                float ww = dia + right + left;
+                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (right - left) / 2f};
             }
             return new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f};
         }
@@ -778,15 +788,16 @@ final class IslandView extends View {
         // konuşan tarafın rengi kendi yanından öbür yana doğru uzar (sesi arttıkça daha çok), susunca yerine döner;
         // halka dışa doğru kalınlaşmaz
         if (true) {
-            // aramada iki renkli halka yavaşça ve sürekli döner (ses ölçülmez)
-            float rot = callSpin > 0 ? (t / 1000f * callSpin) % 360f : 0f;
-            int mc = meMuted ? darken(callMine, 0.45f) : callMine;
+            // aramada iki renkli halka sabit; solda sessize al düğmesi
+            boolean muted = m.appMuted >= 0 ? m.appMuted == 1 : hub.micMuted();
+            int mc = muted ? darken(callMine, 0.45f) : callMine;
             stroke.setStrokeWidth(sw);
             stroke.setColor(withAlpha(mc, popA));
-            c.drawArc(tmp, -90 - rot, 180, false, stroke);   // yeşil
+            c.drawArc(tmp, -90, 180, false, stroke);   // yeşil (sen)
             stroke.setColor(withAlpha(callOther, popA));
-            c.drawArc(tmp, 90 - rot, 180, false, stroke);    // kırmızı
+            c.drawArc(tmp, 90, 180, false, stroke);    // kırmızı (karşı taraf)
             drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
+            drawCallMute(c, m, r, ccx, ccy, rad, dia, muted);
             return;
         }
         // iki taraf birbirinden bağımsız uzar (biri öbürünü götürmez); sesi yüksek olan üstte çizilir
@@ -894,6 +905,29 @@ final class IslandView extends View {
     }
 
     /** Aramada sağda arayanın fotoğrafı */
+    final RectF hitMute = new RectF();
+
+    /** Aramada adanın solundaki sessize al düğmesi: açıkken beyaz mikrofon, sessizdeyken kırmızı ve çizgili */
+    private void drawCallMute(Canvas c, Act m, RectF r, float ccx, float ccy, float rad, float dia, boolean muted) {
+        hitMute.setEmpty();
+        if (!(m.base > 0 || m.voip)) return;
+        float bz = dia * 0.86f;
+        float bx = ccx - dia / 2f - 8 * d - bz / 2f + 4 * d;
+        if (bx - bz / 2f < r.left - 1) bx = r.left + bz / 2f + 2 * d;
+        fill.setColor(0xFF000000);
+        c.drawCircle(bx, ccy, bz / 2f, fill);
+        stroke.setStrokeWidth(1f * d);
+        stroke.setColor(0xFF3A3B42);
+        c.drawCircle(bx, ccy, bz / 2f - 0.5f * d, stroke);
+        Icons.draw(c, Icons.MIC, bx, ccy, bz * 0.42f, muted ? 0xFFFF453A : Color.WHITE, 0);
+        if (muted) {
+            stroke.setStrokeWidth(2f * d);
+            stroke.setColor(Color.WHITE);
+            c.drawLine(bx - bz * 0.26f, ccy - bz * 0.26f, bx + bz * 0.26f, ccy + bz * 0.26f, stroke);
+        }
+        hitMute.set(bx - bz / 2f - 6 * d, r.top - 8 * d, bx + bz / 2f + 4 * d, r.bottom + 8 * d);
+    }
+
     private void drawCallPhoto(Canvas c, Act m, RectF r, float ccx, float ccy, float rad, float dia) {
         float photo = dia * 0.86f * cPhotoS;
         float px = r.right - 2 * d - photo / 2f;
@@ -1090,11 +1124,15 @@ final class IslandView extends View {
             if (bgK < 0.99f && ringOnlyLook(cur) && r.width() > r.height() + 2 * d) {
                 // halkanın yanında bir şey varsa (yüzde, fotoğraf): siyah zemin halkanın ortasından başlar,
                 // halkanın dış kenarının dışında siyah kalmaz
-                float rcx = r.left + r.height() / 2f;
+                float rcx = host != null ? camX() : r.left + r.height() / 2f;
                 fill.setColor(withAlpha(bg, op / 100f * alpha * (1f - bgK)));
-                tmp.set(rcx, r.top, r.right, r.bottom);
-                c.drawRoundRect(tmp, rad, rad, fill);
-                c.drawRect(rcx, r.top, Math.min(r.right, rcx + rad), r.bottom, fill);
+                if (r.left < rcx - r.height() / 2f - 2 * d) {
+                    c.drawRoundRect(r, rad, rad, fill); // iki yanda da bir şey var (sessize al düğmesi, fotoğraf): tam zemin
+                } else {
+                    tmp.set(rcx, r.top, r.right, r.bottom);
+                    c.drawRoundRect(tmp, rad, rad, fill);
+                    c.drawRect(rcx, r.top, Math.min(r.right, rcx + rad), r.bottom, fill);
+                }
             }
             if (Hub.calibrating && host != null) {
                 stroke.setStrokeWidth(1f);
@@ -2337,6 +2375,10 @@ final class IslandView extends View {
             return;
         }
         Act m = cur.main;
+        if (cur.mode == M_COMPACT && m != null && m.type == Act.CALL && !hitMute.isEmpty() && hitMute.contains(x, y)) {
+            hub.toggleCallMute(m);
+            return;
+        }
         if (cur.mode == M_COMPACT && m != null && m.type == Act.MEDIA && hitCompactPlay.contains(x, y)) {
             hub.mediaCmd(0);
             return;

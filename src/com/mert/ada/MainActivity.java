@@ -280,7 +280,8 @@ public class MainActivity extends Activity {
                 cc.addView(swatches(Prefs.CAM_COLOR, RING_COLORS));
                 cc.addView(sw("Halka nabız gibi atsın", "rp16"));
                 cc.addView(slider("Kamera ve mikrofon birlikteyken dönme hızı", Prefs.CAM_SPIN, 0, 720, "°/sn"));
-                cc.addView(slider("Her parçanın payı", Prefs.CAM_SEG, 2, 50, "%"));
+                cc.addView(label("Her parçanın payı"));
+                cc.addView(choice(Prefs.CAM_SEG, new int[]{1, 2, 4, 5, 10, 20, 25, 50, 100}, "%"));
                 TextView spt = text("İkisi birden kullanılınca halka kırmızı (mikrofon) ve mavi (kamera) parçalardan oluşur ve döner. Hız 0'da durur.", 12, SUB, false);
                 cc.addView(spt);
                 cc.addView(sw("Halkanın uçları yuvarlak (bütün halkalarda)", Prefs.RING_ROUND));
@@ -598,7 +599,8 @@ public class MainActivity extends Activity {
             c.addView(b, fullW(dp(14)));
         }
         if (at != 0) {
-          if (at != Act.LOWBAT) { // düşük pil doğrudan büyük kart açar, küçük hâli yok
+          // küçük hâli olmayan ya da boyutu kendi ayarından gelenler: düşük pil (doğrudan büyük kart), indirme (halka / kendi payı)
+          if (at != Act.LOWBAT && at != Act.PROGRESS) {
             LinearLayout sc = card(at == Act.NOTIF ? "Küçük görünüm (afiş)" : "Küçük görünüm");
             sc.addView(slider("Genişlik", "sw" + at, 50, 200, "%"));
             sc.addView(slider("Yükseklik", "sh" + at, 50, 200, "%"));
@@ -763,8 +765,7 @@ public class MainActivity extends Activity {
         o.addView(swatches("ro6", RING_COLORS));
         o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
         o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));
-        o.addView(slider("Halkanın dönme hızı", Prefs.CALL_SPIN, 0, 360, "°/sn"));
-        TextView spn = text("Aramada iki renkli halka yavaşça döner. 0'da durur.", 12, SUB, false);
+        TextView spn = text("Aramada ada kameranın soluna doğru genişler, orada sessize al düğmesi durur. Dokununca mikrofon kapanır ya da açılır.", 12, SUB, false);
         spn.setPadding(0, dp(6), 0, 0);
         o.addView(spn);
         Button perm = button("Aramayı kapatma izni ver", 0xFF2C2D35);
@@ -1404,6 +1405,54 @@ public class MainActivity extends Activity {
             }
         });
         box.addView(sb);
+        return box;
+    }
+
+    /** Değer seçimi: düğmeler, seçilen değerin kendisi kaydedilir */
+    private View choice(final String key, final int[] vals, final String unit) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final List<Button> bs = new ArrayList<>();
+        final Runnable paint = new Runnable() {
+            @Override
+            public void run() {
+                int sel = IslandView.div100(Prefs.i(MainActivity.this, key));
+                for (int k = 0; k < bs.size(); k++) tint(bs.get(k), vals[k] == sel ? 0xFF2E5BFF : 0xFF2C2D35);
+            }
+        };
+        int perRow = 5;
+        LinearLayout row = null;
+        for (int k = 0; k < vals.length; k++) {
+            if (k % perRow == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
+                if (k > 0) rp.topMargin = dp(8);
+                box.addView(row, rp);
+            }
+            final int v = vals[k];
+            Button b = button(v + unit, 0xFF2C2D35);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View vw) {
+                    Prefs.put(MainActivity.this, key, v);
+                    paint.run();
+                    changed();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1);
+            if (k % perRow > 0) lp.leftMargin = dp(6);
+            row.addView(b, lp);
+            bs.add(b);
+        }
+        int rest = (perRow - vals.length % perRow) % perRow;
+        for (int k = 0; k < rest; k++) {
+            View sp = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1);
+            lp.leftMargin = dp(6);
+            row.addView(sp, lp);
+        }
+        paint.run();
         return box;
     }
 

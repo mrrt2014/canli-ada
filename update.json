@@ -1,6 +1,6 @@
 {
-  "versionCode": 68,
-  "versionName": "4.33",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.33.apk",
-  "notes": "Aramada iki renkli halka yavaşça dönüyor; hızı Aramalar sayfasından ayarlanıyor. Mikrofon kullanılmıyor."
+  "versionCode": 69,
+  "versionName": "4.34",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.34.apk",
+  "notes": "Aramada ada sola genişliyor, orada sessize al düğmesi var. Kamera+mikrofon halkasında parça payı 100'ü bölen değerlerden seçiliyor. İşe yaramayan ayarlar kaldırıldı."
 }
