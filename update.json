@@ -1,6 +1,6 @@
 {
-  "versionCode": 45,
-  "versionName": "4.10",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.10.apk",
-  "notes": "Ada artık ekranın üst kenarına değmiyor; kartlar ve afişler kameranın hizasından aşağıda kalıyor."
+  "versionCode": 46,
+  "versionName": "4.11",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.11.apk",
+  "notes": "Halkalar kayıyordu: artık hep kalibrasyondaki kamera merkezinde duruyor. Ayarlar Android yedeğine dahil."
 }

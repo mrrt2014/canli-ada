@@ -343,8 +343,8 @@ final class IslandView extends View {
         float dia = ringDia(Act.MODE);
         float sw = ringW(Act.MODE);
         float ccx = host != null ? camX() : r.centerX();
-        float ccy = r.height() >= dia ? r.top + dia / 2f : r.centerY();
-        float rad = Math.min(Math.min(r.width(), r.height()) / 2f - sw / 2f - 0.5f * d,
+        float ccy = host != null ? camY() : (r.height() >= dia ? r.top + dia / 2f : r.centerY());
+        float rad = host != null ? ringRadFixed(Act.MODE) : Math.min(Math.min(r.width(), r.height()) / 2f - sw / 2f - 0.5f * d,
                 Math.max(sw / 2f + 1f * d, camR + ringGap(Act.MODE) + sw / 2f));
         long el = t - m.since;
         long total = m.tempTotal > 0 ? m.tempTotal : 4000;
@@ -376,6 +376,17 @@ final class IslandView extends View {
     /** Kameranın ekrandaki yatay merkezi (görünüm koordinatında) */
     private float camX() {
         return getWidth() / 2f;
+    }
+
+    /** Kamera deliğinin merkezi (kalibrasyondaki konum ve yükseklikten): halkalar her zaman buraya oturur */
+    private float camY() {
+        return pad() + idleH / 2f;
+    }
+
+    /** Halkanın yarıçapı adanın o anki boyutundan bağımsız: kamera + uzaklık + kalınlık */
+    private float ringRadFixed(int type) {
+        float sw = ringW(type);
+        return Math.max(sw / 2f + 1f * d, camR + ringGap(type) + sw / 2f);
     }
 
     /** Şarj halkasının çapı: kendi kalınlığına göre kameraya oturur */
@@ -669,9 +680,9 @@ final class IslandView extends View {
         float dia = ringDia(ringT(m));
         // kamera merkezi: adanın sol tarafındaki halka dairesinin merkezi
         float ccx = host != null ? camX() : (m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX());
-        float ccy = r.centerY();
+        float ccy = host != null ? camY() : r.centerY();
         float sw = ringW(ringT(m));
-        float rad = ringRad(ringT(m), r.height());
+        float rad = host != null ? ringRadFixed(ringT(m)) : ringRad(ringT(m), r.height());
         float popA = 1f;
         if (m.type == Act.CALL && callPop) {
             // arama başlayınca halka kameradan dışa doğru hızla açılır, biraz taşıp yerine oturur
@@ -768,7 +779,7 @@ final class IslandView extends View {
     private void drawIncoming(Canvas c, Act m, RectF r, long t, boolean hits) {
         float p = 14 * d;
         float bz = inBtn();
-        float cy = r.top + now[5] + idleH / 2f; // kameranın merkezi
+        float cy = host != null ? camY() : r.top + now[5] + idleH / 2f; // kameranın merkezi
         float ccx = host != null ? camX() : r.centerX();
         // halka: kameradan büyüyüp nabız gibi atar
         float sw = ringW(Act.CALL) * 1.2f;
@@ -1070,6 +1081,10 @@ final class IslandView extends View {
             int sv = c.save();
             path.reset();
             path.addRoundRect(r, rad, rad, Path.Direction.CW);
+            if (host != null && (ringOnlyLook(cur) || (prev != null && ringOnlyLook(prev)))) {
+                // halka kameraya kilitli: ada geçiş sırasında küçükken de halka kesilmesin
+                path.addCircle(camX(), camY(), camR + 30 * d, Path.Direction.CW);
+            }
             c.clipPath(path);
             float ct = animating ? Math.min(1f, (t - animStart) / (float) animDur) : 1f;
             float oa, na;
@@ -1223,7 +1238,8 @@ final class IslandView extends View {
                     float dia = cRingDia();
                     float ccx = host != null ? camX() : r.left + r.height() / 2f;
                     float sw = cRingW;
-                    float rad = ringRad(Act.CHARGE, r.height());
+                    float rad = host != null ? ringRadFixed(Act.CHARGE) : ringRad(Act.CHARGE, r.height());
+                    if (host != null) cy = camY();
                     col = sfAuto && hub.superFast() ? sfColor : cRingColor;
                     float glowA = cRingGlow ? 0.7f + 0.3f * (float) Math.sin(t / 420.0) : 1f;
                     float sweep = 360 * Math.max(0.03f, Math.min(1f, m.progress));
@@ -1825,9 +1841,9 @@ final class IslandView extends View {
     /** İndirme: kameranın etrafında dolan halka, solda uygulama adı, sağda yüzde ve simge */
     private void drawCameraRing(Canvas c, Act m, RectF r, long t) {
         float h = r.height();
-        float cx = r.centerX(), cy = r.centerY();
+        float cx = host != null ? camX() : r.centerX(), cy = host != null ? camY() : r.centerY();
         float sw = ringW(Act.PROGRESS);
-        float rad = ringRad(Act.PROGRESS, h); // kameraya seçilen uzaklıkta oturur
+        float rad = host != null ? ringRadFixed(Act.PROGRESS) : ringRad(Act.PROGRESS, h); // kameraya seçilen uzaklıkta oturur
         stroke.setStrokeWidth(sw);
         stroke.setColor(0x33FFFFFF);
         c.drawCircle(cx, cy, rad, stroke);
