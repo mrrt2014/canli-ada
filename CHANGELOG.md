@@ -1,11 +1,11 @@
-# Canlı Ada: sürüm notları
+# Canlı Ada changelog
 
 ## 4.37
 
-• Her sürümde neyin değiştiği artık gösteriliyor: güncellemeden önce sorarken ve yeni sürümü ilk açınca.
-• Güncellemeler sayfasında bu sürümün yenilikleri var.
+• Each version now shows what changed: in the update prompt and the first time you open the new version.
+• The Updates page shows this version's changes.
 
 ## 4.36
 
-• İlk açılışta dil seçimi: Türkçe, English, Deutsch, Español, Français. Genel sayfasından değiştirilir.
-• Navigasyon: Google Haritalar, Waze gibi uygulamalar yol tarifi verirken adada sıradaki dönüş ve mesafe.
+• Language choice on first launch: Türkçe, English, Deutsch, Español, Français. Change it on the General page.
+• Navigation: while apps like Google Maps or Waze give directions, the island shows the next turn and distance.

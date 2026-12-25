@@ -2,7 +2,7 @@
   "versionCode": 72,
   "versionName": "4.37",
   "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.37.apk",
-  "notes": "• Her sürümde neyin değiştiği artık gösteriliyor: güncellemeden önce sorarken ve yeni sürümü ilk açınca.\n• Güncellemeler sayfasında bu sürümün yenilikleri var.",
+  "notes": "• Each version now shows what changed: in the update prompt and the first time you open the new version.\n• The Updates page shows this version's changes.",
   "changes": {
     "tr": "• Her sürümde neyin değiştiği artık gösteriliyor: güncellemeden önce sorarken ve yeni sürümü ilk açınca.\n• Güncellemeler sayfasında bu sürümün yenilikleri var.",
     "en": "• Each version now shows what changed: in the update prompt and the first time you open the new version.\n• The Updates page shows this version's changes.",

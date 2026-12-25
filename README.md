@@ -1,15 +1,15 @@
 # Canlı Ada
 
-Android için kameranın etrafında yaşayan hareketli ada: bildirimler, müzik, şarj, zamanlayıcı, arama, indirme, mikrofon ve daha fazlası.
+An animated island for Android that lives around the front camera: notifications, music, charging, timers, calls, downloads, navigation, microphone and camera indicators, and more. The app is available in Turkish, English, German, Spanish and French.
 
-## Kurulum
+## Install
 
-Son APK: [apk/CanliAda.apk](apk/CanliAda.apk). İndirip kur. Uygulama açılınca İzinler ekranındaki izinleri ver (erişilebilirlik, bildirim erişimi, pil kısıtlaması yok).
+Latest APK: [apk/CanliAda.apk](apk/CanliAda.apk). Download and install it. When the app opens, grant the permissions on the Permissions screen (accessibility, notification access, no battery restriction).
 
-Uygulama açılışta ve günde bir kez `update.json` dosyasına bakar; `versionCode` yüklü olandan büyükse APK'yı indirip kurulum ekranını açar. Her yeni sürümde `apk/CanliAda.apk` ve `update.json` birlikte güncellenir.
+The app checks `update.json` on launch and once a day. If its `versionCode` is higher than the installed one, it shows what changed and offers to download and install the new APK. Each new version updates `apk/CanliAda.apk`, `update.json` and [CHANGELOG.md](CHANGELOG.md) together.
 
-## Derleme
+## Build
 
-Ubuntu üzerinde: `apt install aapt dalvik-exchange zipalign apksigner android-sdk-platform-23`, sonra `bash build.sh`.
+On Ubuntu: `apt install aapt dalvik-exchange zipalign apksigner android-sdk-platform-23`, then `bash build.sh`.
 
-İmza anahtarı bu depoda değil. Güncellemelerin eski sürümün üstüne kurulabilmesi için her sürüm aynı anahtarla imzalanmalı.
+The signing key is not in this repository. Every version must be signed with the same key so updates install over the previous version.
