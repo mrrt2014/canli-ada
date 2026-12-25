@@ -13,7 +13,7 @@ final class Icons {
             PLAY = 7, PAUSE = 8, NEXT = 9, PREV = 10, TIMER = 11, PHONE = 12, DOWN = 13, VOLUME = 14,
             BLUETOOTH = 15, CLOCK = 16, BATTERY_LOW = 17, CHECK = 18,
             PILL = 19, SIZE = 20, PALETTE = 21, WAVE = 22, GEAR = 23, HAND = 24, SHIELD = 25, RESET = 26, MIC = 27,
-            MIC_OFF = 28, STOP = 29, CLOSE = 30, PHONE_DOWN = 31, SPEAKER = 32;
+            MIC_OFF = 28, STOP = 29, CLOSE = 30, PHONE_DOWN = 31, SPEAKER = 32, CAMERA = 33;
 
     private static final Path P = new Path();
     private static final RectF R = new RectF();
@@ -204,6 +204,19 @@ final class Icons {
             case SPEAKER:
                 draw(c, VOLUME, cx, cy, s, color, 0);
                 break;
+            case CAMERA: {
+                // video kamera: yuvarlak gövde ve sağda üçgen mercek
+                R.set(cx - h * 0.9f, cy - h * 0.5f, cx + h * 0.35f, cy + h * 0.5f);
+                c.drawRoundRect(R, h * 0.2f, h * 0.2f, f);
+                P.reset();
+                P.moveTo(cx + h * 0.42f, cy - h * 0.1f);
+                P.lineTo(cx + h * 0.92f, cy - h * 0.42f);
+                P.lineTo(cx + h * 0.92f, cy + h * 0.42f);
+                P.lineTo(cx + h * 0.42f, cy + h * 0.1f);
+                P.close();
+                c.drawPath(P, f);
+                break;
+            }
             case MIC:
                 R.set(cx - h * 0.3f, cy - h * 0.9f, cx + h * 0.3f, cy + h * 0.25f);
                 c.drawRoundRect(R, h * 0.3f, h * 0.3f, f);

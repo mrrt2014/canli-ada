@@ -273,6 +273,19 @@ public class MainActivity extends Activity {
                 mr.addView(label("Renk"));
                 mr.addView(swatches("rc14", RING_COLORS));
                 mr.addView(sw("Halka nabız gibi atsın", Prefs.MIC_PULSE));
+                LinearLayout cc = card("Kamera");
+                cc.addView(text("Bir uygulama kamerayı açınca kameranın etrafında mavi halka yanar. Video çekerken mikrofon halkası yerine bu görünür.", 13, TXT, false));
+                cc.addView(sw("Kamera kullanılınca göster", Prefs.F_CAM));
+                cc.addView(label("Renk"));
+                cc.addView(swatches(Prefs.CAM_COLOR, RING_COLORS));
+                Button camDemo = button("Kamera halkasını dene", 0xFF2C2D35);
+                camDemo.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        hub.demoCam();
+                    }
+                });
+                cc.addView(camDemo, fullW(dp(8)));
                 final TextView md = text("", 12, TXT, false);
                 md.setTypeface(android.graphics.Typeface.MONOSPACE);
                 md.setPadding(0, dp(8), 0, 0);
@@ -341,7 +354,7 @@ public class MainActivity extends Activity {
         row(g2, Icons.VIBRATE, 0xFFE5A01F, "Zil modu", "Zil, titreşim, sessiz", Prefs.F_RINGER, "f_ringer");
         row(g2, Icons.HEADPHONES, 0xFF1FA6A0, "Kulaklık", "Bağlanınca / ayrılınca", Prefs.F_AUDIO, "f_audio");
         row(g2, Icons.LOCK, 0xFF5A5E6E, "Kilit açma", "Açılma animasyonu", Prefs.F_UNLOCK, "f_unlock");
-        row(g2, Icons.MIC, 0xFFD9443A, "Mikrofon", "Kamerada kırmızı halka", Prefs.F_MIC, "f_mic");
+        row(g2, Icons.MIC, 0xFFD9443A, "Mikrofon ve kamera", "Kırmızı ve mavi halka", Prefs.F_MIC, "f_mic");
         row(g2, Icons.SHIELD, 0xFF7C6CFF, "Modlar ve rutinler", "Kamerada dönen halka ve modun simgesi", Prefs.F_MODE, "f_mode");
         row(g2, Icons.VOLUME, 0xFF2E5BFF, "Ses seviyesi", "Deneysel", Prefs.F_VOLUME, "f_volume");
         row(g2, Icons.CLOCK, 0xFF5A5E6E, "Boştayken dokunma", "Saat ve pil", Prefs.F_IDLE_TAP, "f_idletap");

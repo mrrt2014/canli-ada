@@ -69,7 +69,7 @@ final class IslandView extends View {
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
     private final float[] rGap = new float[16], rW = new float[16], eH = new float[16], eR = new float[16], eO = new float[16],
             cW = new float[16], cH = new float[16]; // cW/cH: özelliğin küçük hâli (%)
-    private int micColor, callMine, callOther;
+    private int micColor, camColor, callMine, callOther;
     private boolean micPulse, callPhoto;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
     private float camR;
@@ -249,6 +249,7 @@ final class IslandView extends View {
         }
         rW[Act.CHARGE] = cRingW;
         micColor = Prefs.i(c, "rc14");
+        camColor = Prefs.i(c, Prefs.CAM_COLOR);
         callMine = Prefs.i(c, "rc6");
         callOther = Prefs.i(c, "ro6");
         micPulse = Prefs.b(c, Prefs.MIC_PULSE);
@@ -656,7 +657,7 @@ final class IslandView extends View {
         if (m.type == Act.MIC) {
             float a = micPulse ? 0.65f + 0.35f * (float) Math.sin(t / 300.0) : 1f;
             stroke.setStrokeWidth(sw);
-            stroke.setColor(withAlpha(micColor, a));
+            stroke.setColor(withAlpha(m.cam ? camColor : micColor, a));
             c.drawCircle(ccx, ccy, rad, stroke);
             return;
         }
@@ -1099,9 +1100,9 @@ final class IslandView extends View {
             if (m.type == Act.MIC) {
                 // giriş: mikrofon simgesi ve yazı
                 float pm = 1f + 0.08f * (float) Math.sin(t / 220.0);
-                Icons.draw(c, Icons.MIC, lx, cy, iz * 0.7f * pm, col, 0);
+                Icons.draw(c, m.cam ? Icons.CAMERA : Icons.MIC, lx, cy, iz * 0.7f * pm, m.cam ? camColor : col, 0);
                 tCompact.setColor(Color.WHITE);
-                textRight(c, "Mikrofon", rx + h * 0.2f, cy, tCompact);
+                textRight(c, m.cam ? "Kamera" : "Mikrofon", rx + h * 0.2f, cy, tCompact);
                 return;
             }
         }
@@ -1630,9 +1631,9 @@ final class IslandView extends View {
                 codes = new int[]{-2};
                 break;
             case Act.MIC:
-                Icons.draw(c, Icons.MIC, ix, iy, iz * 0.5f, col, 0);
-                title = "Mikrofon kullanımda";
-                sub = "Bir uygulama şu an mikrofonu kullanıyor";
+                Icons.draw(c, m.cam ? Icons.CAMERA : Icons.MIC, ix, iy, iz * 0.5f, m.cam ? camColor : col, 0);
+                title = m.cam ? "Kamera kullanımda" : "Mikrofon kullanımda";
+                sub = m.cam ? "Bir uygulama şu an kamerayı kullanıyor" : "Bir uygulama şu an mikrofonu kullanıyor";
                 labels = new String[]{"Gizlilik ayarları", "Kapat"};
                 codes = new int[]{-80, -2};
                 break;

@@ -20,6 +20,7 @@ final class Act {
     Bitmap art;            // albüm kapağı
     String title = "", text = "", side = "";
     int color;             // vurgu rengi
+    boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
     float progress = -1f;  // 0..1, yoksa -1
     long base;             // kronometre tabanı (ms, System.currentTimeMillis)
     boolean countDown;

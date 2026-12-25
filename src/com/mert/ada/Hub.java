@@ -237,7 +237,8 @@ final class Hub {
         for (Act a : live.values()) {
             if (a.type == Act.CALL && !Prefs.b(app, Prefs.F_CALL)) continue;
             if (a.type == Act.CALL && a.voip && !micActive) continue; // sesli görüşme: mikrofon açıkken
-            if (a.type == Act.MIC && (!Prefs.b(app, Prefs.F_MIC) || hasVisibleCall())) continue;
+            if (a.type == Act.MIC && a.cam && (!Prefs.b(app, Prefs.F_CAM) || hasVisibleCall())) continue;
+            if (a.type == Act.MIC && !a.cam && (!Prefs.b(app, Prefs.F_MIC) || hasVisibleCall() || camShown())) continue;
             if (a.type == Act.TIMER && !Prefs.b(app, Prefs.F_TIMER)) continue;
             if (a.type == Act.PROGRESS && !Prefs.b(app, Prefs.F_PROGRESS)) continue;
             l.add(a);
@@ -402,11 +403,105 @@ final class Hub {
                 + (recording ? " (biri Canlı Ada'nın ses ölçümü)" : "")
                 + "\nGörüşme modu: " + (mode == AudioManager.MODE_IN_CALL ? "telefon araması" : mode == AudioManager.MODE_IN_COMMUNICATION ? "internet araması" : "yok")
                 + "\nAdada mikrofon: " + (micActive ? "açık" : "kapalı")
-                + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "");
+                + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "")
+                + "\n" + camDiag();
     }
 
     void startMicPoll() {
         h.post(micPoll);
+        startCamWatch();
+    }
+
+    // ---------------------------------------------------------------- kamera kullanımda
+
+    private final java.util.Set<String> camsBusy = new java.util.HashSet<>();
+    private boolean camWatching;
+
+    /** Kamera açıkken mikrofon halkası yerine kamera halkası gösterilir (video çekimi ikisini birden açar) */
+    private boolean camShown() {
+        if (!Prefs.b(app, Prefs.F_CAM)) return false;
+        for (Act a : live.values()) if (a.type == Act.MIC && a.cam) return true;
+        return false;
+    }
+
+    private void startCamWatch() {
+        if (camWatching) return;
+        try {
+            android.hardware.camera2.CameraManager cm =
+                    (android.hardware.camera2.CameraManager) app.getSystemService(Context.CAMERA_SERVICE);
+            if (cm == null) return;
+            cm.registerAvailabilityCallback(new android.hardware.camera2.CameraManager.AvailabilityCallback() {
+                @Override
+                public void onCameraUnavailable(String id) {
+                    camsBusy.add(id);
+                    camChanged();
+                }
+
+                @Override
+                public void onCameraAvailable(String id) {
+                    camsBusy.remove(id);
+                    camChanged();
+                }
+            }, h);
+            camWatching = true;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private final Runnable camOff = new Runnable() {
+        @Override
+        public void run() {
+            if (camsBusy.isEmpty() && live.remove("cam") != null) refresh();
+        }
+    };
+
+    private void camChanged() {
+        boolean on = !camsBusy.isEmpty();
+        h.removeCallbacks(camOff);
+        if (on) {
+            if (live.containsKey("cam")) return;
+            live.put("cam", camAct("cam", "Bir uygulama kamerayı kullanıyor"));
+            scheduleIntro();
+            refresh();
+        } else if (live.containsKey("cam")) {
+            h.postDelayed(camOff, 1500); // kamera değiştirirken (ön/arka) yanıp sönmesin
+        }
+    }
+
+    private Act camAct(String key, String text) {
+        Act a = new Act(Act.MIC);
+        a.cam = true;
+        a.key = key;
+        a.icon = Icons.CAMERA;
+        a.color = Prefs.i(app, Prefs.CAM_COLOR);
+        a.title = "Kamera kullanımda";
+        a.text = text;
+        a.since = SystemClock.uptimeMillis();
+        a.priority = 39;
+        return a;
+    }
+
+    /** Ayarlardan: kamera halkasını dene */
+    void demoCam() {
+        final String k = "demoCam";
+        if (live.remove(k) != null) {
+            refresh();
+            return;
+        }
+        live.put(k, camAct(k, "Deneme: bir uygulama kamerayı kullanıyor"));
+        scheduleIntro();
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (live.remove(k) != null) refresh();
+            }
+        }, 12000);
+        refresh();
+    }
+
+    String camDiag() {
+        return "Kullanılan kamera: " + (camsBusy.isEmpty() ? "yok" : String.valueOf(camsBusy.size()))
+                + (camWatching ? "" : " (izlenemiyor)");
     }
 
     boolean hasVisibleCall() {
