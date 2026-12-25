@@ -757,7 +757,7 @@ final class IslandView extends View {
         // konuşan taraf hafifçe kalınlaşıp incelir, susunca normale döner; ölçülemeyen taraf sabit durur
         float mineT = Math.max(0f, hub.myLevel()), otherT = Math.max(0f, hub.otherLevel());
         boolean meMuted = m.appMuted == 1;
-        if (m.voip) otherT = 0f; // internet aramasında karşı taraf ölçülemiyor: kim konuşursa yeşil uzar (mikrofon ikisini de duyar)
+        if (m.voip) otherT = 0f; // internet aramasında karşı taraf ayrı ölçülemiyor: mikrofon ikisini de duyar
         if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.08f + 0.08f * (float) Math.sin(t / 380.0); // ölçülemiyor ama mikrofon açık: hafif hareket
         if (meMuted) mineT = 0f;
         // tek seferde bir taraf konuşur: karşı tarafın sesi baskınsa mikrofona gelen yankı yeşili oynatmasın, tersi de
@@ -775,6 +775,18 @@ final class IslandView extends View {
         }
         // konuşan tarafın rengi kendi yanından öbür yana doğru uzar (sesi arttıkça daha çok), susunca yerine döner;
         // halka dışa doğru kalınlaşmaz
+        if (m.voip) {
+            // kim konuşursa iki renk birlikte hareket eder: sınırlar sesle birlikte kayar, susunca yerine döner
+            float rot = Math.min(85f, 90f * smMine * callSens);
+            int mc = meMuted ? darken(callMine, 0.45f) : callMine;
+            stroke.setStrokeWidth(sw);
+            stroke.setColor(withAlpha(mc, popA));
+            c.drawArc(tmp, -90 - rot, 180, false, stroke);   // yeşil
+            stroke.setColor(withAlpha(callOther, popA));
+            c.drawArc(tmp, 90 - rot, 180, false, stroke);    // kırmızı
+            drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
+            return;
+        }
         // iki taraf birbirinden bağımsız uzar (biri öbürünü götürmez); sesi yüksek olan üstte çizilir
         float extM = Math.min(85f, 90f * smMine * callSens), extO = Math.min(85f, 80f * smOther * callSens); // hassaslık ayarı
         int mineCol = meMuted ? darken(callMine, 0.45f) : callMine;

@@ -1,6 +1,6 @@
 {
-  "versionCode": 63,
-  "versionName": "4.28",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.28.apk",
-  "notes": "İnternet aramalarında kim konuşursa yeşil uzuyor; mikrofon ölçümü susturulunca daha sık yeniden deneniyor."
+  "versionCode": 64,
+  "versionName": "4.29",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.29.apk",
+  "notes": "İnternet aramalarında kim konuşursa iki renk birlikte hareket ediyor, susunca yerine dönüyor."
 }
