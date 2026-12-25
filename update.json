@@ -1,6 +1,6 @@
 {
-  "versionCode": 40,
-  "versionName": "4.5",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.5.apk",
-  "notes": "Halkalarda siyah arka plan yok, sadece halka. Küçük görünüm boyutu halkaların boyutunu değiştirmiyor."
+  "versionCode": 41,
+  "versionName": "4.6",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.6.apk",
+  "notes": "Mesaj ve bildirimlere dokununca uygulaması doğrudan açılıyor."
 }

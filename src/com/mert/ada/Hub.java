@@ -733,7 +733,14 @@ final class Hub {
             showLowBat(level > 0 ? level : Prefs.i(app, Prefs.LOWBAT_AT));
             return;
         }
-        boolean expanded = a.key != null && a.key.equals(expandedKey);
+        if (a.type == Act.NOTIF && !a.key.startsWith("demo") && canOpen(a)) { // mesaj / bildirim: dokununca uygulaması açılır
+            smallKey = null;
+            open(a);
+            if (temp == a) dismissTemp();
+            else collapse();
+            return;
+        }
+                boolean expanded = a.key != null && a.key.equals(expandedKey);
         if (!expanded) {
             // bütün küçük görünümlerde: ilk dokunuş kartı açar, ikinci dokunuş uygulamayı
             if (ringOnly(a)) a.since = SystemClock.uptimeMillis();
