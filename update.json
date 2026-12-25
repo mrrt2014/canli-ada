@@ -1,6 +1,6 @@
 {
-  "versionCode": 36,
-  "versionName": "4.1",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.1.apk",
-  "notes": "Kamera kullanımda göstergesi: bir uygulama kamerayı açınca kameranın etrafında mavi halka."
+  "versionCode": 37,
+  "versionName": "4.2",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.2.apk",
+  "notes": "Kamera kullanımda göstergesi (mavi halka). Gelen arama görünümünün yüksekliği de ayarlanabiliyor."
 }

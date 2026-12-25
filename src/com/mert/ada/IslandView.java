@@ -63,7 +63,7 @@ final class IslandView extends View {
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor, sfColor;
     private boolean ringRound = true, callSolo = false, callPop = true, inNew = true;
-    private float inW = 0.88f;
+    private float inW = 0.88f, inH = 1f;
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
@@ -237,6 +237,7 @@ final class IslandView extends View {
         callPop = Prefs.b(c, Prefs.CALL_POP);
         inNew = Prefs.b(c, Prefs.IN_NEW);
         inW = Prefs.i(c, Prefs.IN_W) / 100f;
+        inH = Prefs.i(c, Prefs.IN_H) / 100f;
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
@@ -508,7 +509,7 @@ final class IslandView extends View {
                     float yTop = Math.max(0f, Prefs.px(getContext(), Prefs.Y, Prefs.YPX));
                     float covIn = yTop;
                     float rowC = Math.max(covIn + h0 / 2f, bz / 2f + 10 * d);
-                    float hIn = rowC + bz / 2f + 10 * d + 36 * d + 14 * d;
+                    float hIn = rowC + bz / 2f + (10 * d + 36 * d + 14 * d) * inH;
                     float sw0 = screenW();
                     float wIn = Math.min(sw0 - 12 * d, Math.max(180 * d, sw0 * inW));
                     float xOff = Prefs.px(getContext(), Prefs.X, Prefs.XPX);
@@ -735,8 +736,10 @@ final class IslandView extends View {
         c.drawCircle(rxx, ly, az / 2f * ap, fill);
         Icons.draw(c, Icons.PHONE, rxx, ly, az * 0.5f, Color.WHITE, 0);
         // arayanın fotoğrafı ve adı
-        float py = ly + az / 2f + 10 * d + 18 * d;
-        float ph = 36 * d;
+        // fotoğraf ve ad, düğmelerin altında kalan boşluğun ortasında
+        float below = ly + az / 2f;
+        float py = Math.max(below + 18 * d, below + (r.bottom - below) / 2f);
+        float ph = 36 * d * Math.max(0.8f, Math.min(1.6f, inH));
         Drawable phd = m.bigIcon != null ? m.bigIcon : m.appIcon;
         String name = m.title == null || m.title.isEmpty() ? "Gelen arama" : m.title;
         TextPaint np = new TextPaint(tTitle);

@@ -633,7 +633,7 @@ public class MainActivity extends Activity {
             case Prefs.F_MEDIA:
                 return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP, Prefs.MEDIA_OPEN};
             case Prefs.F_CALL:
-                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP, Prefs.IN_NEW, Prefs.IN_W};
+                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP, Prefs.IN_NEW, Prefs.IN_W, Prefs.IN_H};
             case Prefs.F_UNLOCK:
                 return new String[]{Prefs.UNLOCK_W};
             case Prefs.F_NOTIF:
@@ -722,6 +722,7 @@ public class MainActivity extends Activity {
         o.addView(sw("Tek renk halka (seçilen renk)", Prefs.CALL_SOLO));
         o.addView(sw("Gelen aramada yeni görünüm (solda reddet, sağda cevapla)", Prefs.IN_NEW));
         o.addView(slider("Gelen arama genişliği", Prefs.IN_W, 50, 100, "%"));
+        o.addView(slider("Gelen arama yüksekliği", Prefs.IN_H, 60, 200, "%"));
         Button inDemo = button("Gelen aramayı dene", 0xFF2C2D35);
         inDemo.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1375,7 +1376,7 @@ public class MainActivity extends Activity {
                 // ayar değişince o özelliği adada hemen göster
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.SMALL_W.equals(key) || Prefs.SMALL_H.equals(key)) hub.demoShow(Act.MIC);
-                else if (Prefs.IN_W.equals(key)) hub.demoIncomingShow(); // gelen arama görünümünde göster
+                else if (Prefs.IN_W.equals(key) || Prefs.IN_H.equals(key)) hub.demoIncomingShow(); // gelen arama görünümünde göster
                 else changed();
             }
         });
