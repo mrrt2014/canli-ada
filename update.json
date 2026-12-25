@@ -1,6 +1,6 @@
 {
-  "versionCode": 54,
-  "versionName": "4.19",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.19.apk",
-  "notes": "Karşı tarafın sesi iki yoldan ölçülüyor (genel ses çıkışı ve görüşme uygulamasının kendi sesi). Mikrofon sayfasında ölçüm satırı."
+  "versionCode": 56,
+  "versionName": "4.21",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.21.apk",
+  "notes": "Aramada kırmızı sessizken uzun durmuyor; yeşil senin sesine, kırmızı karşı tarafın sesine bağımsız ve benzer ölçüde tepki veriyor."
 }

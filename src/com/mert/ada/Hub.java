@@ -577,7 +577,7 @@ final class Hub {
     private byte[] waveBuf;
     private long lastSessScan;
     volatile String visDiag = "";
-    private float otherPeak = 0.35f;
+    private float otherPeak = 0.2f, otherFloor = 1f;
 
     private float visLevel(android.media.audiofx.Visualizer v) {
         float lv = 0f;
@@ -591,9 +591,13 @@ final class Hub {
             int n = v.getCaptureSize();
             if (waveBuf == null || waveBuf.length != n) waveBuf = new byte[n];
             if (v.getWaveForm(waveBuf) == android.media.audiofx.Visualizer.SUCCESS) {
+                // ortalamaya göre ölç: bazı telefonlarda dalga 128'in biraz yanında durur, sessizken bile ses var sanılıyordu
+                double mean = 0;
+                for (byte b : waveBuf) mean += (b & 0xFF);
+                mean /= Math.max(1, waveBuf.length);
                 double sum = 0;
                 for (byte b : waveBuf) {
-                    int x = (b & 0xFF) - 128;
+                    double x = (b & 0xFF) - mean;
                     sum += x * x;
                 }
                 double rms = Math.sqrt(sum / Math.max(1, waveBuf.length)); // 0..128
@@ -656,9 +660,12 @@ final class Hub {
             float both = Math.max(lv, la);
             visDiag = "genel çıkış " + Math.round(lv * 100) + "%, uygulama oturumu "
                     + (appVis.isEmpty() ? "bulunamadı" : Math.round(la * 100) + "%");
-            // otomatik kazanç: karşı tarafın sesi ne kadar yüksek gelirse gelsin, en yüksekte bile ancak orta kadar uzasın
+            // sessizlikteki taban gürültüsü çıkarılır (kırmızı hep uzun duruyordu), sonra otomatik kazanç
+            if (both < otherFloor) otherFloor = both;
+            else otherFloor += (both - otherFloor) * 0.002f;
+            both = Math.max(0f, both - otherFloor - 0.03f);
             otherPeak = Math.max(both, otherPeak * 0.996f);
-            both = both / Math.max(0.35f, otherPeak) * 0.6f;
+            both = both / Math.max(0.2f, otherPeak) * 0.6f;
             if (both < 0.10f) both = 0f; // sessizlikte halka normale döner
             otherLevel = otherLevel < 0 ? both : otherLevel * 0.6f + both * 0.4f;
             bg().postDelayed(this, 60);
@@ -759,6 +766,8 @@ final class Hub {
                 && app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
         if (want && vis == null) {
             try {
+                otherFloor = 1f;
+                otherPeak = 0.2f;
                 vis = new android.media.audiofx.Visualizer(0);
                 try {
                     vis.setCaptureSize(android.media.audiofx.Visualizer.getCaptureSizeRange()[0]);
