@@ -1,6 +1,6 @@
 {
-  "versionCode": 32,
-  "versionName": "3.11",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.11.apk",
-  "notes": "Aramada iki renkli halka geri geldi, dışa açılarak çıkıyor."
+  "versionCode": 33,
+  "versionName": "3.12",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.12.apk",
+  "notes": "Yeni gelen arama görünümü, sessiz alma simgesi düzeldi."
 }

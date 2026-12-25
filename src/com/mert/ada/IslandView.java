@@ -62,7 +62,8 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor, sfColor;
-    private boolean ringRound = true, callSolo = false, callPop = true;
+    private boolean ringRound = true, callSolo = false, callPop = true, inNew = true;
+    private float inW = 0.88f;
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
@@ -164,6 +165,15 @@ final class IslandView extends View {
                         hub.tap(m);
                         return true;
                     }
+                } else if (m != null && cur.mode == M_EXPANDED && inNew && ringingCall(m) && Math.abs(vx) > 700) {
+                    // gelen arama: sağa kaydır cevapla, sola kaydır reddet
+                    buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+                    int ans = btnIndex(m, "cevap", "answer", "yanıtla", "aç");
+                    int dec = btnIndex(m, "reddet", "decline", "kapat", "hang", "bitir", "end");
+                    int code = vx > 0 ? (ans >= 0 ? ans : -93) : (dec >= 0 ? dec : -92);
+                    if (code < 0) hub.special(m, code);
+                    else hub.action(m, code);
+                    return true;
                 } else if (m != null && m.type == Act.NOTIF && vx < -700) {
                     buzz(HapticFeedbackConstants.VIRTUAL_KEY);
                     hub.swipeLeft(m); // sola kaydır: bildirimi sil
@@ -225,6 +235,8 @@ final class IslandView extends View {
         ringRound = Prefs.b(c, Prefs.RING_ROUND);
         callSolo = Prefs.b(c, Prefs.CALL_SOLO);
         callPop = Prefs.b(c, Prefs.CALL_POP);
+        inNew = Prefs.b(c, Prefs.IN_NEW);
+        inW = Prefs.i(c, Prefs.IN_W) / 100f;
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
@@ -488,6 +500,14 @@ final class IslandView extends View {
                 }
                 break;
             case M_EXPANDED:
+                if (inNew && ringingCall(m)) {
+                    // gelen arama: üst sıra kameranın hizasında (düğmeler + halka), altında fotoğraf ve ad
+                    float bz = inBtn() * 1.2f;
+                    float covIn = Math.max(0f, bz / 2f + 10 * d - h0 / 2f);
+                    float hIn = covIn + h0 / 2f + bz / 2f + 10 * d + 36 * d + 14 * d;
+                    float wIn = Math.max(200 * d, screenW() * inW);
+                    return new float[]{wIn, hIn, Math.min(hIn / 2f, 34 * d) * radiusPct / 100f, 1f, 0f, covIn, 0f};
+                }
                 w = expandW(m);
                 h = expandedHeight(m, w) * expandH * (m != null && m.type < 16 ? eH[m.type] : 1f);
                 break;
@@ -656,6 +676,90 @@ final class IslandView extends View {
         stroke.setColor(withAlpha(callOther, popA * (0.8f + 0.2f * smOther)));
         c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
         drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
+    }
+
+    /** Kartın düğmeleri içinde cevapla / reddet / kapat düğmesinin sırası (yoksa -1) */
+    private static int btnIndex(Act m, String... words) {
+        for (int i = 0; m.btns != null && i < m.btns.size(); i++) {
+            String l = m.btns.get(i).label.toLowerCase(new Locale("tr"));
+            for (String w : words) if (l.contains(w) && !m.btns.get(i).needsText()) return i;
+        }
+        return -1;
+    }
+
+    /** Gelen (henüz cevaplanmamış) arama */
+    private boolean ringingCall(Act m) {
+        return m != null && m.type == Act.CALL && m.base == 0 && btnIndex(m, "cevap", "answer", "yanıtla", "aç") >= 0;
+    }
+
+    private float inBtn() {
+        return 52 * d;
+    }
+
+    /** Gelen arama: kameranın etrafında büyüyen halka, solda kırmızı reddet, sağda büyük yeşil cevapla, altta arayanın fotoğrafı ve adı */
+    private void drawIncoming(Canvas c, Act m, RectF r, long t, boolean hits) {
+        float p = 14 * d;
+        float bz = inBtn();
+        float cy = r.top + now[5] + idleH / 2f; // kameranın merkezi
+        float ccx = host != null ? camX() : r.centerX();
+        // halka: kameradan büyüyüp nabız gibi atar
+        float sw = ringW(Act.CALL) * 1.2f;
+        float base = camR + ringGap(Act.CALL) + sw / 2f;
+        float pulse = 1f + 0.12f * (0.5f + 0.5f * (float) Math.sin(t / 260.0));
+        float grow = Math.min(1f, (t - contentStart) / 380f);
+        float rad = base * (0.7f + 0.3f * grow) * pulse;
+        stroke.setStrokeWidth(sw);
+        stroke.setColor(withAlpha(callMine, 0.9f));
+        c.drawArc(tmp2(ccx, cy, rad), -90, 180, false, stroke);
+        stroke.setColor(withAlpha(callOther, 0.9f));
+        c.drawArc(tmp2(ccx, cy, rad), 90, 180, false, stroke);
+        // düğmeler
+        int ans = btnIndex(m, "cevap", "answer", "yanıtla", "aç");
+        int dec = btnIndex(m, "reddet", "decline", "kapat", "hang", "bitir", "end");
+        float ly = cy;
+        float lx = r.left + p + bz / 2f, rxx = r.right - p - bz * 0.6f;
+        fill.setColor(0xFFE5483D);
+        c.drawCircle(lx, ly, bz / 2f, fill);
+        Icons.draw(c, Icons.PHONE_DOWN, lx, ly, bz * 0.5f, Color.WHITE, 0);
+        float az = bz * 1.2f;
+        float ap = 1f + 0.05f * (float) Math.sin(t / 200.0);
+        fill.setColor(0xFF2FB862);
+        c.drawCircle(rxx, ly, az / 2f * ap, fill);
+        Icons.draw(c, Icons.PHONE, rxx, ly, az * 0.5f, Color.WHITE, 0);
+        // arayanın fotoğrafı ve adı
+        float py = ly + az / 2f + 10 * d + 18 * d;
+        float ph = 36 * d;
+        Drawable phd = m.bigIcon != null ? m.bigIcon : m.appIcon;
+        String name = m.title == null || m.title.isEmpty() ? "Gelen arama" : m.title;
+        TextPaint np = new TextPaint(tTitle);
+        np.setColor(Color.WHITE);
+        float maxW = r.width() - 2 * p - ph - 10 * d;
+        String nm = ell(name, np, maxW);
+        float tw = np.measureText(nm);
+        float total = ph + 10 * d + tw;
+        float sx = r.centerX() - total / 2f;
+        drawAppIcon(c, phd, sx + ph / 2f, py, ph);
+        c.drawText(nm, sx + ph + 10 * d, baseline(py, np), np);
+        if (hits) {
+            hitBtns[0].set(lx - bz / 2f - 6 * d, ly - bz / 2f - 6 * d, lx + bz / 2f + 6 * d, ly + bz / 2f + 6 * d);
+            btnCodes[0] = dec >= 0 ? dec : -92;
+            hitBtns[1].set(rxx - az / 2f - 6 * d, ly - az / 2f - 6 * d, rxx + az / 2f + 6 * d, ly + az / 2f + 6 * d);
+            btnCodes[1] = ans >= 0 ? ans : -93;
+            btnCount = 2;
+            hitOpen.set(r.left, py - ph / 2f - 4 * d, r.right, r.bottom);
+            hitClose.setEmpty();
+            hitPrev.setEmpty();
+            hitPlay.setEmpty();
+            hitNext.setEmpty();
+            hitBar.setEmpty();
+        }
+    }
+
+    private final RectF tmp2r = new RectF();
+
+    private RectF tmp2(float cx, float cy, float rad) {
+        tmp2r.set(cx - rad, cy - rad, cx + rad, cy + rad);
+        return tmp2r;
     }
 
     /** Aramada sağda arayanın fotoğrafı */
@@ -958,6 +1062,7 @@ final class IslandView extends View {
             case M_EXPANDED:
                 if (m.type == Act.MEDIA) drawMediaExpanded(c, m, r, t, isCur);
                 else if (m.type == Act.NOTIF) drawNotifExpanded(c, m, r, isCur);
+                else if (inNew && ringingCall(m)) drawIncoming(c, m, r, t, isCur);
                 else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS)
                     drawLiveExpanded(c, m, r, t, isCur);
                 else drawMiscExpanded(c, m, r, t, isCur);
@@ -1356,9 +1461,9 @@ final class IslandView extends View {
             colors = new int[]{0xFFE5483D, 0xFF2FB862};
         } else {
             boolean muted = hub.micMuted(), spk = hub.speakerOn();
-            icons = new int[]{muted ? Icons.MIC_OFF : Icons.MIC, Icons.SPEAKER, Icons.PHONE_DOWN};
+            icons = new int[]{Icons.MIC, Icons.SPEAKER, Icons.PHONE_DOWN};
             codes = new int[]{mute >= 0 ? mute : -90, speaker >= 0 ? speaker : -91, hang >= 0 ? hang : (decline >= 0 ? decline : -92)};
-            colors = new int[]{muted ? 0xFFFFFFFF : 0xFF2C2D35, spk ? 0xFFFFFFFF : 0xFF2C2D35, 0xFFE5483D};
+            colors = new int[]{0xFF000000, spk ? 0xFFFFFFFF : 0xFF2C2D35, 0xFFE5483D};
         }
         int n = icons.length;
         float bd = 52 * d;
@@ -1371,7 +1476,22 @@ final class IslandView extends View {
             float bx = x0 + i * (bd + gap) + bd / 2f, by = y + bd / 2f;
             fill.setColor(colors[i]);
             c.drawCircle(bx, by, bd / 2f, fill);
-            Icons.draw(c, icons[i], bx, by, bd * 0.42f, colors[i] == 0xFFFFFFFF ? Color.BLACK : Color.WHITE, 0);
+            if (answer < 0 && i == 0) {
+                // mikrofon: açıkken siyah üstünde beyaz, kapalıyken siyah üstünde kırmızı mikrofon ve beyaz çizgi
+                boolean muted = hub.micMuted();
+                stroke.setStrokeWidth(1.2f * d);
+                stroke.setColor(0x55FFFFFF);
+                c.drawCircle(bx, by, bd / 2f - 0.6f * d, stroke);
+                Icons.draw(c, Icons.MIC, bx, by, bd * 0.42f, muted ? 0xFFFF453A : Color.WHITE, 0);
+                if (muted) {
+                    float k = bd * 0.24f;
+                    stroke.setStrokeWidth(2.4f * d);
+                    stroke.setColor(Color.WHITE);
+                    c.drawLine(bx - k, by - k, bx + k, by + k, stroke);
+                }
+            } else {
+                Icons.draw(c, icons[i], bx, by, bd * 0.42f, colors[i] == 0xFFFFFFFF ? Color.BLACK : Color.WHITE, 0);
+            }
             if (hits && i < hitBtns.length) {
                 hitBtns[i].set(bx - bd / 2f, by - bd / 2f, bx + bd / 2f, by + bd / 2f);
                 btnCodes[i] = codes[i];

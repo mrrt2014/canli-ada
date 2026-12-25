@@ -751,6 +751,13 @@ final class Hub {
     void action(Act a, int index) {
         if (a == null || a.btns == null || index < 0 || index >= a.btns.size()) return;
         Act.Btn b = a.btns.get(index);
+        if (a.type == Act.CALL && b.label != null) {
+            String l = b.label.toLowerCase(new java.util.Locale("tr"));
+            if (l.contains("sessiz") || l.contains("mute")) { // uygulamanın kendi sessiz düğmesi: simge de değişsin
+                mutedLocal = !l.contains("sesi aç") && !l.contains("unmute") ? !mutedLocal : false;
+                for (IslandView v : views) v.invalidate();
+            }
+        }
         if (b.needsText()) {
             // yanıt yazmak için küçük bir pencere aç
             replyAct = a;
@@ -1123,17 +1130,32 @@ final class Hub {
                 return;
             } else if (code == -50) {
                 startSettings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
-            } else if (a != null && a.key != null && a.key.startsWith("demo") && code <= -90 && code >= -92) {
+            } else if (a != null && a.key != null && a.key.startsWith("demo") && code <= -90 && code >= -93) {
                 // deneme araması: gerçek aramaya dokunma
+                if (code == -90) mutedLocal = !mutedLocal;
                 if (code == -92) {
                     live.remove(a.key);
+                    collapse();
+                } else if (code == -93) { // cevapla: süren aramaya geç
+                    a.base = System.currentTimeMillis();
+                    a.btns.clear();
+                    a.since = SystemClock.uptimeMillis();
                     collapse();
                 }
                 refresh();
                 return;
+            } else if (code == -93) { // cevapla (bildirimde cevapla düğmesi yoksa)
+                try {
+                    Object tm = app.getSystemService("telecom");
+                    tm.getClass().getMethod("acceptRingingCall").invoke(tm);
+                } catch (Throwable ignored) {
+                }
             } else if (code == -90) { // sessize al
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
-                am.setMicrophoneMute(!am.isMicrophoneMute());
+                boolean to = !micMuted();
+                am.setMicrophoneMute(to);
+                mutedLocal = to;
+                refresh();
             } else if (code == -91) { // hoparlör
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
                 am.setSpeakerphoneOn(!am.isSpeakerphoneOn());
@@ -1184,9 +1206,13 @@ final class Hub {
         }
     }
 
+    /** Sessiz alma: kendi düğmemizle ya da uygulamanın sessiz düğmesiyle değiştirilen durum da sayılır */
+    private boolean mutedLocal;
+
     boolean micMuted() {
+        if (!hasVisibleCall()) mutedLocal = false; // arama bitince sıfırla
         AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
-        return am != null && am.isMicrophoneMute();
+        return mutedLocal || (am != null && am.isMicrophoneMute());
     }
 
     boolean speakerOn() {
@@ -2335,6 +2361,37 @@ final class Hub {
                 break;
             }
         }
+    }
+
+    /** Gelen arama denemesi: cevapla / reddet düğmeleriyle */
+    void demoIncoming() {
+        final String k = "demoCall";
+        live.remove(k);
+        Act a = new Act(Act.CALL);
+        a.key = k;
+        a.pkg = app.getPackageName();
+        a.appIcon = appIcon(a.pkg);
+        a.icon = Icons.PHONE;
+        a.color = 0xFF5BE38C;
+        a.title = "Deneme Kişi";
+        a.text = "Gelen arama";
+        a.base = 0;
+        a.since = SystemClock.uptimeMillis();
+        a.priority = 40;
+        a.btns.add(new Act.Btn("Reddet", null, null, 0xFFE5483D));
+        a.btns.add(new Act.Btn("Cevapla", null, null, 0xFF2FB862));
+        live.put(k, a);
+        expandedKey = k;
+        refresh();
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (live.remove(k) != null) {
+                    if (k.equals(expandedKey)) expandedKey = null;
+                    refresh();
+                }
+            }
+        }, 25000);
     }
 
     /** Ayar değişince o özelliği adada göster: süren deneme varsa kapatmaz, yeniden çizer */

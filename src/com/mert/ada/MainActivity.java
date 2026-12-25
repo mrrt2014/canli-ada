@@ -607,7 +607,7 @@ public class MainActivity extends Activity {
             case Prefs.F_MEDIA:
                 return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP, Prefs.MEDIA_OPEN};
             case Prefs.F_CALL:
-                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP};
+                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP, Prefs.IN_NEW, Prefs.IN_W};
             case Prefs.F_UNLOCK:
                 return new String[]{Prefs.UNLOCK_W};
             case Prefs.F_NOTIF:
@@ -639,6 +639,16 @@ public class MainActivity extends Activity {
         o.addView(sw("Kamerada halka", Prefs.CALL_RING));
         o.addView(sw("Halka dışa doğru hızlıca açılsın (ada genişlemez)", Prefs.CALL_POP));
         o.addView(sw("Tek renk halka (seçilen renk)", Prefs.CALL_SOLO));
+        o.addView(sw("Gelen aramada yeni görünüm (solda reddet, sağda cevapla)", Prefs.IN_NEW));
+        o.addView(slider("Gelen arama genişliği", Prefs.IN_W, 50, 100, "%"));
+        Button inDemo = button("Gelen aramayı dene", 0xFF2C2D35);
+        inDemo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                hub.demoIncoming();
+            }
+        });
+        o.addView(inDemo, fullW(dp(8)));
         ringCard(o, Act.CALL, true);
         o.addView(label("Senin tarafın, sağ yarı (tek renkte bütün halka)"));
         o.addView(swatches("rc6", RING_COLORS));
