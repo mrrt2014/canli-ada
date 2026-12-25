@@ -438,8 +438,7 @@ final class Hub {
                 + "\nAdada mikrofon: " + (micActive ? "açık" : "kapalı")
                 + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "")
                 + "\n" + camDiag()
-                + "\nSenin sesin: " + (!recording ? "ölçülmüyor" : (useVoiceSrc ? "görüşme kaynağı, yankı giderici" : "düz mikrofon")) + (myLevel >= 0 ? " " + Math.round(myLevel * 100) + "%" : "")
-                + "\nKarşı taraf sesi: " + (vis == null ? (visFailed ? "ölçülemiyor" : "ölçülmüyor (aramada açılır)") : visDiag);
+;
     }
 
     void startMicPoll() {
@@ -875,6 +874,10 @@ final class Hub {
     }
 
     private void updateVisualizer() {
+        // aramada ses ölçme tamamen kaldırıldı (mert istedi: görüşme sesini bozuyordu): mikrofon ve ses çıkışı dinlenmez
+        updateMyVoice(false);
+        if (vis != null) releaseVis();
+        if (true) return;
         boolean want = hasVisibleCall() && Prefs.b(app, Prefs.CALL_VIS) && !visFailed
                 && app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
         updateMyVoice(hasVisibleCall() && Prefs.b(app, Prefs.CALL_VIS)

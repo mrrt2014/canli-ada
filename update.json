@@ -1,6 +1,6 @@
 {
-  "versionCode": 66,
-  "versionName": "4.31",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.31.apk",
-  "notes": "Arama halkasında ses ölçümü 4.23'teki gibi; Android ölçümü susturduğunda halka yavaşça salınıyor."
+  "versionCode": 67,
+  "versionName": "4.32",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.32.apk",
+  "notes": "Aramada ses ölçme tamamen kaldırıldı, mikrofon izni de istenmiyor. Arama halkası sabit iki renk."
 }

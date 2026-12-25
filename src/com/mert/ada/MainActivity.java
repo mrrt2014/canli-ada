@@ -763,21 +763,6 @@ public class MainActivity extends Activity {
         o.addView(swatches("ro6", RING_COLORS));
         o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
         o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));
-        Switch vis = (Switch) sw("Konuşana göre halka hareket etsin (deneysel)", Prefs.CALL_VIS);
-        vis.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
-                Prefs.put(MainActivity.this, Prefs.CALL_VIS, on);
-                if (on && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 2);
-                }
-            }
-        });
-        o.addView(vis);
-        o.addView(slider("Hareket hassaslığı", Prefs.CALL_SENS, 25, 300, "%"));
-        TextView n = text("Açıkken konuşan tarafın rengi sesine göre öbür yana uzar, susunca yerine döner. Hassaslık ne kadar uzayacağını belirler. Kendi sesin için Canlı Ada mikrofonu dinler; görüşme uygulaması mikrofonu tutarken Android buna bazen izin vermez, o zaman yeşil sabit kalır. Karşı tarafın sesi bazı telefonlarda ölçülebiliyor, ölçülemezse kırmızı sabit kalır. Ses kaydı izni ister.", 12, SUB, false);
-        n.setPadding(0, dp(6), 0, 0);
-        o.addView(n);
         Button perm = button("Aramayı kapatma izni ver", 0xFF2C2D35);
         perm.setOnClickListener(new View.OnClickListener() {
             @Override

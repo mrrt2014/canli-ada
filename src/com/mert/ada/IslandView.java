@@ -758,7 +758,7 @@ final class IslandView extends View {
         float mineT = Math.max(0f, hub.myLevel()), otherT = Math.max(0f, hub.otherLevel());
         boolean meMuted = m.appMuted == 1;
         if (m.voip) otherT = 0f; // internet aramasında karşı taraf ayrı ölçülemiyor: mikrofon ikisini de duyar
-        if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.12f + 0.10f * (float) Math.sin(t / 520.0); // ölçülemiyor ama mikrofon açık: yavaş, hafif salınım
+        // ses ölçme kaldırıldı: halka sabit
         if (meMuted) mineT = 0f;
         // tek seferde bir taraf konuşur: karşı tarafın sesi baskınsa mikrofona gelen yankı yeşili oynatmasın, tersi de
         if (!m.voip && otherT > 0.08f && otherT >= mineT * 0.7f) mineT = 0f;
