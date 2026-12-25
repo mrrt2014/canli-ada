@@ -326,10 +326,29 @@ final class Hub {
     private android.media.audiofx.Visualizer vis;
     private boolean visFailed;
 
+    // mikrofon yoklaması: Android'e sorma işi arka planda (ana iş parçacığı takılmasın), sonuç adada uygulanır
+    private android.os.Handler bgH;
+
+    android.os.Handler bg() {
+        if (bgH == null) {
+            android.os.HandlerThread t = new android.os.HandlerThread("AdaArka");
+            t.start();
+            bgH = new android.os.Handler(t.getLooper());
+        }
+        return bgH;
+    }
+
     private final Runnable micPoll = new Runnable() {
         @Override
         public void run() {
             h.removeCallbacks(this);
+            bg().post(micProbe);
+        }
+    };
+
+    private final Runnable micProbe = new Runnable() {
+        @Override
+        public void run() {
             boolean on = false;
             try {
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
@@ -358,6 +377,17 @@ final class Hub {
                 if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) on = true;
             } catch (Throwable ignored) {
             }
+            final boolean raw = on;
+            h.post(new Runnable() {
+                @Override
+                public void run() {
+                    applyMic(raw);
+                }
+            });
+        }
+    };
+
+    private void applyMic(boolean on) {
             // kapanış gecikmesi: mikrofon bir anlığına kaybolunca ada yanıp sönmesin (4 sn üst üste kapalıysa kapat)
             if (micNoteActive()) on = true; // uygulama "mikrofon açık" diyorsa (liste boş görünse de)
             if (on) micOffPolls = 0;
@@ -385,9 +415,9 @@ final class Hub {
                 refresh();
             }
             updateVisualizer();
-            if (screenOn) h.postDelayed(this, 1000);
-        }
-    };
+            h.removeCallbacks(micPoll);
+            if (screenOn) h.postDelayed(micPoll, 1000);
+    }
 
     /** Mikrofon sayfası için: Android'in bildirdiği kayıtlar ve adanın kararı */
     String micDiag() {
@@ -556,7 +586,7 @@ final class Hub {
                 releaseVis();
                 return;
             }
-            h.postDelayed(this, 80);
+            bg().postDelayed(this, 80);
         }
     };
 
@@ -657,7 +687,7 @@ final class Hub {
                 vis = new android.media.audiofx.Visualizer(0);
                 vis.setMeasurementMode(android.media.audiofx.Visualizer.MEASUREMENT_MODE_PEAK_RMS);
                 vis.setEnabled(true);
-                h.post(visPoll);
+                bg().post(visPoll);
             } catch (Throwable t) {
                 visFailed = true;
                 releaseVis();
@@ -668,7 +698,7 @@ final class Hub {
     }
 
     private void releaseVis() {
-        h.removeCallbacks(visPoll);
+        if (bgH != null) bgH.removeCallbacks(visPoll);
         try {
             if (vis != null) {
                 vis.setEnabled(false);
@@ -2748,9 +2778,17 @@ final class Hub {
         return s == null ? "" : s.toString().trim();
     }
 
+    private final java.util.HashMap<String, Drawable> iconMemo = new java.util.HashMap<>();
+
+    /** Uygulama simgesi: her seferinde yeni simge yüklemek (ve adada yeniden resme çevirmek) takılmaya yol açıyordu */
     Drawable appIcon(String pkg) {
+        if (pkg == null) return null;
+        Drawable dr = iconMemo.get(pkg);
+        if (dr != null) return dr;
         try {
-            return app.getPackageManager().getApplicationIcon(pkg);
+            dr = app.getPackageManager().getApplicationIcon(pkg);
+            iconMemo.put(pkg, dr);
+            return dr;
         } catch (PackageManager.NameNotFoundException e) {
             return null;
         }

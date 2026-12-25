@@ -786,7 +786,7 @@ final class IslandView extends View {
         float ph = 36 * d * Math.max(0.8f, Math.min(1.6f, inH));
         Drawable phd = m.bigIcon != null ? m.bigIcon : m.appIcon;
         String name = m.title == null || m.title.isEmpty() ? "Gelen arama" : m.title;
-        TextPaint np = new TextPaint(tTitle);
+        TextPaint np = tp(tTitle);
         np.setColor(Color.WHITE);
         float maxW = r.width() - 2 * p - ph - 10 * d;
         String nm = ell(name, np, maxW);
@@ -980,7 +980,7 @@ final class IslandView extends View {
         float cx = getWidth() / 2f + now[6];
         float top = pad() - now[5]; // üst kenar sabit: basınca kamera açığa çıkmaz
         // dönen kapak açısı
-        long dtA = lastAngleT == 0 ? 0 : Math.min(100, t - lastAngleT);
+        long dtA = lastAngleT == 0 ? 0 : Math.min(40, t - lastAngleT);
         lastAngleT = t;
         if (isMediaPlaying(cur.main) || isMediaPlaying(cur.second)) artAngle = (artAngle + dtA * 0.06f) % 360f;
         r.set(cx - w / 2f, top, cx + w / 2f, top + h);
@@ -1077,7 +1077,7 @@ final class IslandView extends View {
 
         if (active && getVisibility() == VISIBLE) {
             if (animating || Math.abs(press - pressTo) > 0.001f || pulseStart > 0) postInvalidateOnAnimation();
-            else if (needsAmbient(t)) postInvalidateDelayed(33);
+            else if (needsAmbient(t)) postInvalidateOnAnimation(); // ekran yenilemesiyle eş: takılmadan akar
             else if (needsTick()) postInvalidateDelayed(500);
         }
     }
@@ -1223,7 +1223,7 @@ final class IslandView extends View {
                     ringArc(c, tmp, -90, sweep, sw, rad);
                     stroke.setStrokeCap(Paint.Cap.ROUND);
                     if (cRingPct) {
-                        TextPaint sp = new TextPaint(tCompact);
+                        TextPaint sp = tp(tCompact);
                         sp.setTextSize(Math.min(12f * d, r.height() * 0.42f));
                         sp.setColor(col);
                         String pc = m.side;
@@ -1300,7 +1300,7 @@ final class IslandView extends View {
                 Icons.draw(c, m.icon, lx, cy, iz * 0.75f, col, 0);
                 float sw = tCompact.measureText(m.side);
                 c.drawText(m.side, rx + h * 0.2f - sw, baseline(cy, tCompact), tCompact);
-                TextPaint tp = new TextPaint(tCompact);
+                TextPaint tp = tp(tCompact);
                 tp.setColor(Color.WHITE);
                 float avail = (rx + h * 0.2f - sw - 8 * d) - (lx + h * 0.5f);
                 c.drawText(ell(m.title, tp, avail), lx + h * 0.5f, baseline(cy, tp), tp);
@@ -1386,7 +1386,7 @@ final class IslandView extends View {
         if (chargeStyle == 2) fillWave(c, r, lv, col, t);
         chargeIcon(c, bx, cy, bw, lv, col, t);
         float tx = bx + bw / 2f + 14 * d;
-        TextPaint big = new TextPaint(tBig);
+        TextPaint big = tp(tBig);
         big.setTextSize(22 * d);
         big.setColor(chargeStyle == 2 ? Color.WHITE : col);
         String pct = chargePct ? "%" + Math.round(lv * 100) : "";
@@ -1408,7 +1408,7 @@ final class IslandView extends View {
         float tx = ax + az + 14 * d;
         float eqW = 26 * d;
         float avail = r.right - p - eqW - 8 * d - tx;
-        TextPaint tt = new TextPaint(tTitle);
+        TextPaint tt = tp(tTitle);
         tt.setTextSize(16 * d);
         float ty = ay + az / 2f;
         c.drawText(ell(m.title, tt, avail), tx, ty - 4 * d, tt);
@@ -1478,7 +1478,7 @@ final class IslandView extends View {
             if (m.type == Act.PROGRESS) big = m.progress < 0 ? "…" : "%" + Math.round(m.progress * 100);
             else big = chrono(m);
         }
-        TextPaint bp = new TextPaint(tBig);
+        TextPaint bp = tp(tBig);
         bp.setColor(col);
         float bw = bp.measureText(big);
         c.drawText(big, r.right - p - bw, baseline(iy, bp), bp);
@@ -1611,7 +1611,7 @@ final class IslandView extends View {
         float bh = 36 * d;
         float gap = 8 * d;
         int k = 0;
-        TextPaint bt = new TextPaint(tCompact);
+        TextPaint bt = tp(tCompact);
         bt.setTextSize(13.5f * d);
         if (m.btns != null && !m.btns.isEmpty()) {
             int n = Math.min(4, m.btns.size());
@@ -1741,7 +1741,7 @@ final class IslandView extends View {
                 codes = new int[]{-74, -75, -40};
             }
         }
-        TextPaint bp = new TextPaint(tBig);
+        TextPaint bp = tp(tBig);
         bp.setColor(m.type == Act.INFO ? Color.WHITE : col);
         float bw = big.isEmpty() ? 0 : bp.measureText(big);
         if (bw > 0) c.drawText(big, r.right - p - bw, baseline(iy, bp), bp);
@@ -1766,7 +1766,7 @@ final class IslandView extends View {
             tmp.set(r.left + 18 * d, y, r.right - 18 * d, y + 36 * d);
             fill.setColor(withAlpha(col, 0.16f));
             c.drawRoundRect(tmp, 18 * d, 18 * d, fill);
-            TextPaint hp = new TextPaint(tCompact);
+            TextPaint hp = tp(tCompact);
             hp.setTextSize(14 * d);
             hp.setColor(col);
             String hint = ell("Düşük güç modunu açmak için karta dokunun", hp, tmp.width() - 16 * d);
@@ -1780,7 +1780,7 @@ final class IslandView extends View {
         float gap = 8 * d;
         int n = labels.length;
         float w = (r.width() - 2 * p - gap * (n - 1)) / n;
-        TextPaint bt = new TextPaint(tCompact);
+        TextPaint bt = tp(tCompact);
         bt.setTextSize(14 * d);
         for (int i = 0; i < n; i++) {
             float x = r.left + p + i * (w + gap);
@@ -1832,14 +1832,14 @@ final class IslandView extends View {
         // sağ: simge, onun solunda yüzde
         float icx = r.right - pad - iz / 2f;
         drawAppIcon(c, m.appIcon, icx, cy, iz);
-        TextPaint tp = new TextPaint(tCompact);
+        TextPaint tp = tp(tCompact);
         tp.setColor(progColor);
         String pct = m.progress < 0 ? "…" : "%" + Math.round(m.progress * 100);
         float pw = tp.measureText(pct);
         float pctRight = icx - iz / 2f - 6 * d;
         if (pctRight - pw > cx + rad + 4 * d) c.drawText(pct, pctRight - pw, baseline(cy, tp), tp);
         // sol: kısaltılmış uygulama adı
-        TextPaint np = new TextPaint(tCompact);
+        TextPaint np = tp(tCompact);
         np.setColor(Color.WHITE);
         float nl = r.left + pad;
         float avail = cx - rad - 6 * d - nl;
@@ -1848,15 +1848,22 @@ final class IslandView extends View {
         c.restoreToCount(sv);
     }
 
+    private final RectF bpRect = new RectF();
+    private final Path bpPath = new Path(), bpSeg = new Path(), wavePath = new Path();
+    private final android.graphics.PathMeasure bpMeasure = new android.graphics.PathMeasure();
+
     /** Adanın kenarı boyunca, tepeden başlayıp saat yönünde dolan ilerleme çizgisi */
     private void drawBorderProgress(Canvas c, RectF r, float prog, int col, long t) {
         float sw = 2.6f * d;
-        RectF b = new RectF(r);
+        RectF b = bpRect;
+        b.set(r);
         b.inset(sw / 2f + 0.5f * d, sw / 2f + 0.5f * d);
         float rr = Math.min(b.height() / 2f, now[2] - sw / 2f);
-        Path bp = new Path();
+        Path bp = bpPath;
+        bp.reset();
         bp.addRoundRect(b, rr, rr, Path.Direction.CW);
-        android.graphics.PathMeasure pm = new android.graphics.PathMeasure(bp, true);
+        android.graphics.PathMeasure pm = bpMeasure;
+        pm.setPath(bp, true);
         float len = pm.getLength();
         if (len <= 0) return;
         stroke.setStrokeWidth(sw);
@@ -1870,7 +1877,8 @@ final class IslandView extends View {
         } else {
             segLen = len * Math.max(0.01f, Math.min(1f, prog));
         }
-        Path seg = new Path();
+        Path seg = bpSeg;
+        seg.reset();
         float s0 = start % len, e0 = s0 + segLen;
         if (e0 <= len) {
             pm.getSegment(s0, e0, seg, true);
@@ -1900,7 +1908,8 @@ final class IslandView extends View {
         float edge = r.left + r.width() * Math.max(0.03f, Math.min(1f, lv));
         float amp = 3.5f * d;
         float ph = fx ? t / 260f : 0;
-        Path wp = new Path();
+        Path wp = wavePath;
+        wp.reset();
         wp.moveTo(r.left, r.top);
         wp.lineTo(edge, r.top);
         int steps = 12;
@@ -1935,6 +1944,19 @@ final class IslandView extends View {
         c.drawCircle(cx, cy, size / 2f - 0.5f, stroke);
     }
 
+    private final java.util.WeakHashMap<Bitmap, android.graphics.BitmapShader> shaderCache = new java.util.WeakHashMap<>();
+    // her karede yeni yazı boyası yaratmamak için dönüşümlü kullanılan boyalar
+    private final TextPaint[] tpPool = new TextPaint[8];
+    private int tpIdx;
+
+    private TextPaint tp(TextPaint src) {
+        tpIdx = (tpIdx + 1) % tpPool.length;
+        TextPaint p = tpPool[tpIdx];
+        if (p == null) p = tpPool[tpIdx] = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        p.set(src);
+        return p;
+    }
+
     private final Paint shaderPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final android.graphics.Matrix shaderM = new android.graphics.Matrix();
     private final java.util.WeakHashMap<Drawable, Bitmap> iconCache = new java.util.WeakHashMap<>();
@@ -1942,8 +1964,11 @@ final class IslandView extends View {
     /** Resmi köşeleri kesilmiş gerçek bir daire olarak çizer (kırpma değil, gölgelendirici ile: kenarlar pürüzsüz) */
     private void circleBitmap(Canvas c, Bitmap bm, float cx, float cy, float size, float angle) {
         if (bm == null || bm.isRecycled() || size <= 0) return;
-        android.graphics.BitmapShader sh = new android.graphics.BitmapShader(bm,
-                android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+        android.graphics.BitmapShader sh = shaderCache.get(bm); // her karede yeni gölgelendirici yaratmak takılmaya yol açıyordu
+        if (sh == null) {
+            sh = new android.graphics.BitmapShader(bm, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+            shaderCache.put(bm, sh);
+        }
         float sc = size / Math.min(bm.getWidth(), bm.getHeight()); // ortadan kırp
         shaderM.reset();
         shaderM.setTranslate(-bm.getWidth() / 2f, -bm.getHeight() / 2f);
@@ -1983,7 +2008,7 @@ final class IslandView extends View {
         tmp.set(r.left + p, y, r.left + p + w, y + bh);
         fill.setColor(withAlpha(col, 0.9f));
         c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
-        TextPaint bt = new TextPaint(tCompact);
+        TextPaint bt = tp(tCompact);
         bt.setTextSize(14 * d);
         bt.setColor(Hub.bright(col) && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
         String o = "Aç";
@@ -2031,7 +2056,7 @@ final class IslandView extends View {
             sub = String.format(Locale.getDefault(), "%d:%02d", s / 60, s % 60);
         }
         float tx = ix + iz / 2f + 10 * d, tw = r.right - p - tx;
-        TextPaint tp = new TextPaint(tTitle);
+        TextPaint tp = tp(tTitle);
         tp.setColor(Color.WHITE);
         if (sub.isEmpty()) {
             c.drawText(ell(title, tp, tw), tx, baseline(cy, tp), tp);

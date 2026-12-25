@@ -1,6 +1,6 @@
 {
-  "versionCode": 42,
-  "versionName": "4.7",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.7.apk",
-  "notes": "Siyah arka plan geri geldi; halkanın yanında bir şey varsa siyah halkanın ortasından başlıyor. Claude'un mikrofon bildirimi halkaya bağlandı, Mute ve Kapat kartta."
+  "versionCode": 43,
+  "versionName": "4.8",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.8.apk",
+  "notes": "Takılmalar azaltıldı: animasyonlar ekran yenilemesiyle eş, kapak daha yumuşak dönüyor, arka plan işleri ana akıştan çıkarıldı."
 }
