@@ -241,7 +241,12 @@ final class Hub {
             if (a.type == Act.PROGRESS && !Prefs.b(app, Prefs.F_PROGRESS)) continue;
             l.add(a);
         }
-        if (mediaAct != null && Prefs.b(app, Prefs.F_MEDIA)) l.add(mediaAct);
+        // görüşme uygulamasının kendi medya oturumu ayrı bir baloncuk olarak çıkmasın
+        boolean callFromMediaApp = false;
+        if (mediaAct != null) {
+            for (Act c : l) if (c.type == Act.CALL && c.pkg != null && c.pkg.equals(mediaAct.pkg)) callFromMediaApp = true;
+        }
+        if (mediaAct != null && Prefs.b(app, Prefs.F_MEDIA) && !callFromMediaApp) l.add(mediaAct);
         if (charge != null) l.add(charge);
         java.util.Collections.sort(l, new java.util.Comparator<Act>() {
             @Override
@@ -342,6 +347,13 @@ final class Hub {
                     if (recording && mySession <= 0) others = Math.max(0, others - 1);
                     on = others > 0;
                 }
+            } catch (Throwable ignored) {
+            }
+            // telefon görüşme modundaysa (internet aramaları dahil) mikrofon listede görünmese de arama sürüyor say
+            try {
+                AudioManager am2 = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                int mode = am2.getMode();
+                if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) on = true;
             } catch (Throwable ignored) {
             }
             // kapanış gecikmesi: mikrofon bir anlığına kaybolunca ada yanıp sönmesin (4 sn üst üste kapalıysa kapat)

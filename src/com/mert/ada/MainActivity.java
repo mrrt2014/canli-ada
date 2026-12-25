@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
                 break;
             case "f_call":
                 featurePage("Aramalar", Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
-                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) önce arama simgesi çıkar, sonra ada kameraya küçülür: kameranın sağ yarısı yeşil (sen), sol yarısı kırmızı (karşı taraf), sağda arayanın fotoğrafı. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
+                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır ve tamamı seçtiğin renkte yanar (varsayılan yeşil), sağda arayanın fotoğrafı durur. Kim konuşursa halka hafifçe kalınlaşır. İstersen aşağıdan iki renkli halkaya (sağ yarı sen, sol yarı karşı taraf) dönebilirsin. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
                 callOptions();
                 break;
             case "f_progress":

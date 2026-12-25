@@ -373,8 +373,17 @@ final class IslandView extends View {
         return a == null ? "-" : a.type + ":" + a.key;
     }
 
+    private long popStart;
+    private boolean popPending;
+
     void setScene(Hub.Scene s, boolean instant) {
         s.look = liveLook(s);
+        if (s.main != null && s.main.type == Act.CALL && s.look == 1
+                && !(cur != null && cur.look == 1 && keyOf(cur.main).equals(keyOf(s.main)))) {
+            // halka görünür olduğunda açılsın: önceki içerik sönerken kaçmasın (süre geçiş başlayınca hesaplanır)
+            popStart = SystemClock.uptimeMillis();
+            popPending = !(instant || cur == null);
+        }
         if (cur != null && !instant && cur.mode == s.mode && keyOf(cur.main).equals(keyOf(s.main))
                 && keyOf(cur.second).equals(keyOf(s.second))) {
             float[] t = target(s);
@@ -426,6 +435,11 @@ final class IslandView extends View {
         animDur = Math.max(70, Math.round(phased && shrinking ? base * 1.35f : base));
         animating = true;
         finalApplied = false;
+        if (popPending) {
+            // yeni içerik görünmeye başladığında halka açılsın
+            popStart = animStart + (phased ? Math.round(animDur * (shrinking ? 0.66f : 0.35f)) : 0);
+            popPending = false;
+        }
         applySize(from, to);
         invalidate();
     }
@@ -600,9 +614,12 @@ final class IslandView extends View {
         float popA = 1f;
         if (m.type == Act.CALL && callPop) {
             // arama başlayınca halka kameradan dışa doğru hızla açılır, biraz taşıp yerine oturur
-            long age = t - m.since;
-            if (age < 420) {
-                float k = age / 420f;
+            long age = t - (popStart > 0 ? popStart : m.since);
+            if (age < 0) {
+                rad = Math.max(sw / 2f, rad * 0.55f);
+                popA = 0f;
+            } else if (age < 520) {
+                float k = age / 520f;
                 float sc = k < 0.55f ? 0.55f + (k / 0.55f) * 0.65f : 1.2f - ((k - 0.55f) / 0.45f) * 0.2f;
                 rad = Math.max(sw / 2f, rad * sc);
                 popA = Math.min(1f, k * 3f);
