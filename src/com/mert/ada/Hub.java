@@ -685,8 +685,8 @@ final class Hub {
     private volatile float myLevel = -1f;
     private volatile boolean recFailed;
     private volatile long recFailedAt;
-    // görüşme kaynağı (yankı giderici) sahada Claude'un sesini bozdu ("gürültülü odada hoparlörden" gibi): kullanılmıyor
-    private volatile boolean useVoiceSrc = false;
+    // görüşme kaynağı (yankı giderici): mert istedi, açık (Claude'un sesini biraz değiştirebilir)
+    private volatile boolean useVoiceSrc = true;
     private Thread recThread;
 
     float myLevel() {
@@ -868,6 +868,7 @@ final class Hub {
         }
         if (!want) {
             recFailed = false; // her görüşmede yeniden dene
+            useVoiceSrc = true;
         }
         else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 3000) recFailed = false; // susturulduysa 3 sn sonra tekrar dene
         if (recThread != null && !recording) recThread = null;

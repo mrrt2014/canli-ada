@@ -1,6 +1,6 @@
 {
-  "versionCode": 64,
-  "versionName": "4.29",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.29.apk",
-  "notes": "İnternet aramalarında kim konuşursa iki renk birlikte hareket ediyor, susunca yerine dönüyor."
+  "versionCode": 65,
+  "versionName": "4.30",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.30.apk",
+  "notes": "Aramada yankı gidericili dinleme geri açıldı; sen konuşunca iki renk birlikte hareket ediyor."
 }
