@@ -774,7 +774,8 @@ public class MainActivity extends Activity {
             }
         });
         o.addView(vis);
-        TextView n = text("Açıkken konuşan tarafın yarısı hafifçe kalınlaşıp incelir, susunca normale döner. Kendi sesin için Canlı Ada da mikrofonu dinlemeyi dener (telefonun üstünde mikrofon işareti çıkabilir); çoğu telefon buna izin vermez, o zaman yeşil yarı sabit kalır. Karşı tarafın sesi bazı telefonlarda ölçülebiliyor, ölçülemezse kırmızı yarı da sabit kalır. Ses kaydı izni ister.", 12, SUB, false);
+        o.addView(slider("Hareket hassaslığı", Prefs.CALL_SENS, 25, 300, "%"));
+        TextView n = text("Açıkken konuşan tarafın rengi sesine göre öbür yana uzar, susunca yerine döner. Hassaslık ne kadar uzayacağını belirler. Kendi sesin için Canlı Ada mikrofonu dinler; görüşme uygulaması mikrofonu tutarken Android buna bazen izin vermez, o zaman yeşil sabit kalır. Karşı tarafın sesi bazı telefonlarda ölçülebiliyor, ölçülemezse kırmızı sabit kalır. Ses kaydı izni ister.", 12, SUB, false);
         n.setPadding(0, dp(6), 0, 0);
         o.addView(n);
         Button perm = button("Aramayı kapatma izni ver", 0xFF2C2D35);

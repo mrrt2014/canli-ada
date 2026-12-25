@@ -1,6 +1,6 @@
 {
-  "versionCode": 61,
-  "versionName": "4.26",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.26.apk",
-  "notes": "Görüşme sesini bozabilen yankı gidericili dinleme kapatıldı; aramada ses düz mikrofondan ölçülüyor."
+  "versionCode": 62,
+  "versionName": "4.27",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.27.apk",
+  "notes": "Aramada halka hareket hassaslığı ayarı. Görüşme sesini bozabilen dinleme kapatıldı."
 }

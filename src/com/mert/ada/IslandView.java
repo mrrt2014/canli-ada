@@ -72,6 +72,7 @@ final class IslandView extends View {
     private int micColor, camColor, callMine, callOther;
     private boolean micPulse, camPulse, callPhoto;
     private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
+    private float callSens = 1f;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
     private float camR;
     private boolean callRing;
@@ -246,6 +247,7 @@ final class IslandView extends View {
         camPulse = Prefs.b(c, "rp16");
         camSpin = Prefs.i(c, Prefs.CAM_SPIN);
         edgeSide = Prefs.i(c, Prefs.EDGE_SIDE);
+        callSens = Prefs.i(c, Prefs.CALL_SENS) / 100f;
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = Math.max(1, Prefs.i(c, Prefs.CAM_SEG));
         for (int k = 1; k < 16; k++) {
@@ -773,7 +775,7 @@ final class IslandView extends View {
         // konuşan tarafın rengi kendi yanından öbür yana doğru uzar (sesi arttıkça daha çok), susunca yerine döner;
         // halka dışa doğru kalınlaşmaz
         // iki taraf birbirinden bağımsız uzar (biri öbürünü götürmez); sesi yüksek olan üstte çizilir
-        float extM = Math.min(70f, 90f * smMine), extO = Math.min(55f, 80f * smOther); // karşı taraf daha ölçülü
+        float extM = Math.min(85f, 90f * smMine * callSens), extO = Math.min(85f, 80f * smOther * callSens); // hassaslık ayarı
         int mineCol = meMuted ? darken(callMine, 0.45f) : callMine;
         stroke.setStrokeWidth(sw);
         boolean mineTop = smMine >= smOther;
