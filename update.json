@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "4.23",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.23.apk",
-  "notes": "Aramada yeşil yine senin sesine tepki veriyor: seviye kendini sesine göre ayarlıyor, yankı giderici açık kalıyor."
+  "versionCode": 59,
+  "versionName": "4.24",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.24.apk",
+  "notes": "Aramada kırmızı karşı tarafın hoparlörden gelen sesine göre hareket etmeyi deniyor."
 }

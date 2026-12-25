@@ -363,9 +363,11 @@ final class Hub {
                         } catch (Throwable ignored) {
                         }
                         if (recording && mySession > 0 && sid == mySession) continue;
+                        if (rawRun && rawSession > 0 && sid == rawSession) continue;
                         others++;
                     }
                     if (recording && mySession <= 0) others = Math.max(0, others - 1);
+                    if (rawRun && rawSession <= 0) others = Math.max(0, others - 1);
                     on = others > 0;
                 }
             } catch (Throwable ignored) {
@@ -659,14 +661,17 @@ final class Hub {
             float lv = visLevel(vis), la = 0f;
             for (android.media.audiofx.Visualizer v : appVis.values()) la = Math.max(la, visLevel(v));
             float both = Math.max(lv, la);
+            float el = echoLevel(); // hoparlörden gelen karşı taraf (yankı farkı)
             visDiag = "genel çıkış " + Math.round(lv * 100) + "%, uygulama oturumu "
-                    + (appVis.isEmpty() ? "bulunamadı" : Math.round(la * 100) + "%");
+                    + (appVis.isEmpty() ? "bulunamadı" : Math.round(la * 100) + "%")
+                    + ", hoparlör yankısı " + (el < 0 ? "ölçülmüyor" : Math.round(el * 100) + "%");
             // sessizlikteki taban gürültüsü çıkarılır (kırmızı hep uzun duruyordu), sonra otomatik kazanç
             if (both < otherFloor) otherFloor = both;
             else otherFloor += (both - otherFloor) * 0.002f;
             both = Math.max(0f, both - otherFloor - 0.03f);
             otherPeak = Math.max(both, otherPeak * 0.996f);
             both = both / Math.max(0.2f, otherPeak) * 0.6f;
+            if (el > 0) both = Math.max(both, Math.min(0.6f, el)); // ses çıkışı ölçülemiyorsa hoparlör yankısından
             if (both < 0.10f) both = 0f; // sessizlikte halka normale döner
             otherLevel = otherLevel < 0 ? both : otherLevel * 0.6f + both * 0.4f;
             bg().postDelayed(this, 60);
@@ -691,7 +696,88 @@ final class Hub {
         return recording && !recFailed && myLevel >= 0;
     }
 
+    // ---- karşı tarafın sesi, hoparlörden: yankı gidericisiz düz mikrofon hem seni hem hoparlörden gelen karşı tarafı duyar,
+    // yankı gidericili ölçüm sadece seni. Aradaki fark karşı tarafın sesidir.
+    private volatile boolean rawRun;
+    private volatile int rawSession = -1;
+    private volatile float rawLevel = -1f;
+    private Thread rawThread;
+
+    private boolean rawGaveUp() {
+        return false;
+    }
+
+    float echoLevel() {
+        if (!rawRun || rawLevel < 0 || myLevel < 0 || !useVoiceSrc) return -1f; // yankı gidericisiz ölçümde fark anlamsız
+        return Math.max(0f, rawLevel - myLevel * 1.15f - 0.05f);
+    }
+
+    private void updateRawMic(boolean want) {
+        if (want && rawThread == null) {
+            rawRun = true;
+            rawThread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    android.media.AudioRecord ar = null;
+                    try {
+                        int rate = 16000;
+                        int min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO,
+                                android.media.AudioFormat.ENCODING_PCM_16BIT);
+                        ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, rate,
+                                android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096));
+                        ar.startRecording();
+                        rawSession = ar.getAudioSessionId();
+                        short[] buf = new short[800];
+                        double floorDb = 200, peakDb = 0;
+                        long silentSince = SystemClock.uptimeMillis();
+                        while (rawRun) {
+                            int n = ar.read(buf, 0, buf.length);
+                            if (n <= 0) break;
+                            double sum = 0;
+                            int peak = 0;
+                            for (int i = 0; i < n; i++) {
+                                sum += buf[i] * (double) buf[i];
+                                peak = Math.max(peak, Math.abs(buf[i]));
+                            }
+                            if (peak == 0) {
+                                if (SystemClock.uptimeMillis() - silentSince > 2500) break; // Android susturdu
+                                continue;
+                            }
+                            silentSince = SystemClock.uptimeMillis();
+                            double db = 20 * Math.log10(Math.max(1, Math.sqrt(sum / n)));
+                            if (db < floorDb) floorDb = db;
+                            else floorDb += (db - floorDb) * 0.003;
+                            peakDb = Math.max(db, peakDb - 0.02);
+                            double span = Math.max(12, peakDb - floorDb - 4);
+                            float lv = (float) Math.max(0, Math.min(1, (db - floorDb - 4) / span));
+                            rawLevel = rawLevel < 0 ? lv : rawLevel * 0.6f + lv * 0.4f;
+                        }
+                    } catch (Throwable ignored) {
+                    } finally {
+                        try {
+                            if (ar != null) {
+                                ar.stop();
+                                ar.release();
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                        rawRun = false;
+                        rawSession = -1;
+                        rawLevel = -1f;
+                    }
+                }
+            }, "AdaSesDuz");
+            rawThread.start();
+        } else if (!want && rawThread != null) {
+            rawRun = false;
+            rawThread = null;
+            rawLevel = -1f;
+        }
+        if (rawThread != null && !rawRun) rawThread = null;
+    }
+
     private void updateMyVoice(boolean want) {
+        updateRawMic(want && !rawGaveUp());
         if (want && recThread == null && !recFailed) {
             recording = true;
             recThread = new Thread(new Runnable() {
