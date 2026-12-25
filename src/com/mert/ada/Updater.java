@@ -139,8 +139,8 @@ final class Updater {
                     if (url != null && vc > currentCode(app)) newer = vn;
                 } catch (Throwable t) {
                     String m = t.getMessage();
-                    err = "404".equals(m) ? "Güncelleme dosyasına ulaşılamadı (GitHub deposu herkese açık olmalı)."
-                            : m != null && m.startsWith("HTTP") ? "GitHub yanıt vermedi (" + m + ")." : "İnternete bağlanılamadı.";
+                    err = "404".equals(m) ? L.t("Güncelleme dosyasına ulaşılamadı (GitHub deposu herkese açık olmalı).")
+                            : m != null && m.startsWith("HTTP") ? L.t("GitHub yanıt vermedi (") + m + ")." : L.t("İnternete bağlanılamadı.");
                 }
                 final String fn = newer, fu = url, fe = err;
                 h.post(new Runnable() {
@@ -157,16 +157,16 @@ final class Updater {
     /** Ayarlar ekranından: sor, indir, kur */
     static void offer(final Activity a, final String version, final String url) {
         new AlertDialog.Builder(a)
-                .setTitle("Yeni sürüm var: " + version)
-                .setMessage("Canlı Ada " + version + " indirilip kurulsun mu? Şu anki sürüm: " + currentVersion(a)
-                        + ". Android kurulumu bir kez daha onaylamanı isteyecek.")
-                .setPositiveButton("Güncelle", new DialogInterface.OnClickListener() {
+                .setTitle(L.t("Yeni sürüm var: ") + version)
+                .setMessage(L.t("Canlı Ada ") + version + L.t(" indirilip kurulsun mu? Şu anki sürüm: ") + currentVersion(a)
+                        + L.t(". Android kurulumu bir kez daha onaylamanı isteyecek."))
+                .setPositiveButton(L.t("Güncelle"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         download(a, version, url);
                     }
                 })
-                .setNegativeButton("Sonra", null)
+                .setNegativeButton(L.t("Sonra"), null)
                 .show();
     }
 
@@ -189,18 +189,18 @@ final class Updater {
 
     static void download(final Activity a, String version, String url) {
         if (!canInstall(a)) {
-            Toast.makeText(a, "Önce Canlı Ada'ya \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar Güncelle'ye bas.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, L.t("Önce Canlı Ada'ya \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar Güncelle'ye bas."), Toast.LENGTH_LONG).show();
             openInstallPermission(a);
             return;
         }
         final DownloadManager dm = (DownloadManager) a.getSystemService(Context.DOWNLOAD_SERVICE);
         DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-        r.setTitle("Canlı Ada " + version);
+        r.setTitle(L.t("Canlı Ada ") + version);
         r.setMimeType("application/vnd.android.package-archive");
         r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
         r.setDestinationInExternalFilesDir(a, Environment.DIRECTORY_DOWNLOADS, "CanliAda-" + version + ".apk");
         final long id = dm.enqueue(r);
-        Toast.makeText(a, "İndiriliyor…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, L.t("İndiriliyor…"), Toast.LENGTH_SHORT).show();
         final Handler h = new Handler(Looper.getMainLooper());
         h.postDelayed(new Runnable() {
             @Override
@@ -219,10 +219,10 @@ final class Updater {
                     try {
                         a.startActivity(i);
                     } catch (Throwable t) {
-                        Toast.makeText(a, "Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(a, L.t("Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç."), Toast.LENGTH_LONG).show();
                     }
                 } else if (st == DownloadManager.STATUS_FAILED) {
-                    Toast.makeText(a, "İndirme başarısız oldu.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(a, L.t("İndirme başarısız oldu."), Toast.LENGTH_LONG).show();
                 } else {
                     h.postDelayed(this, 1000);
                 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 70,
-  "versionName": "4.35",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.35.apk",
-  "notes": "Yedek modda (erişilebilirlik kapalıyken) adanın animasyonda sola kayması azaltıldı: pencere animasyon bitene kadar küçülmüyor."
+  "versionCode": 71,
+  "versionName": "4.36",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.36.apk",
+  "notes": "Dil seçimi (Türkçe, English, Deutsch, Español, Français) ve navigasyon desteği: yol tarifinde sıradaki dönüş ve mesafe adada."
 }

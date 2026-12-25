@@ -67,8 +67,8 @@ final class IslandView extends View {
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
-    private final float[] rGap = new float[18], rW = new float[18], eH = new float[16], eR = new float[16], eO = new float[16],
-            cW = new float[16], cH = new float[16]; // cW/cH: özelliğin küçük hâli (%)
+    private final float[] rGap = new float[18], rW = new float[18], eH = new float[17], eR = new float[17], eO = new float[17],
+            cW = new float[17], cH = new float[17]; // cW/cH: özelliğin küçük hâli (%)
     private int micColor, camColor, callMine, callOther;
     private boolean micPulse, camPulse, callPhoto;
     private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
@@ -260,7 +260,7 @@ final class IslandView extends View {
         callSpin = Prefs.i(c, Prefs.CALL_SPIN);
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = div100(Prefs.i(c, Prefs.CAM_SEG));
-        for (int k = 1; k < 16; k++) {
+        for (int k = 1; k < 17; k++) {
             eH[k] = Prefs.i(c, "eh" + k) / 100f;
             eR[k] = Prefs.i(c, "er" + k) / 100f;
             eO[k] = Prefs.i(c, "eo" + k);
@@ -296,11 +296,11 @@ final class IslandView extends View {
      * Halka hep kamerada kalır: dikeyde ortası sabit, sola dayalı düzende sol kenar kameraya göre ölçeklenir.
      */
     private float kw(int type) {
-        return smallW * (type > 0 && type < 16 ? cW[type] : 1f);
+        return smallW * (type > 0 && type < 17 ? cW[type] : 1f);
     }
 
     private float kh(int type) {
-        return smallH * (type > 0 && type < 16 ? cH[type] : 1f);
+        return smallH * (type > 0 && type < 17 ? cH[type] : 1f);
     }
 
     private float[] small(float[] a, boolean leftAnchored, float dia, int type) {
@@ -556,6 +556,7 @@ final class IslandView extends View {
                     if (m.type == Act.UNLOCK) w = (idleMode == 0 ? idleW : h0) + unlockW * d;
                     else if (m.type == Act.AUDIO) w = activeW * d * 1.15f;
                     else if (m.type == Act.INFO) w = activeW * d * 1.05f;
+                    else if (m.type == Act.NAV) w = activeW * d * 1.15f;
                 }
                 if (m == null || m.type != Act.UNLOCK) w = Math.max(w, idleMode == 0 ? idleW : h0);
                 b = s.second != null ? 1f : 0f;
@@ -587,10 +588,10 @@ final class IslandView extends View {
                 }
                 w = expandW(m);
                 if (hub.smallCard(m)) { // dokununca açılan küçük kart: simge, başlık, bir satır
-                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 16 ? eH[m.type] : 1f);
+                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 17 ? eH[m.type] : 1f);
                     break;
                 }
-                h = expandedHeight(m, w) * expandH * (m != null && m.type < 16 ? eH[m.type] : 1f);
+                h = expandedHeight(m, w) * expandH * (m != null && m.type < 17 ? eH[m.type] : 1f);
                 break;
             default:
                 if (idleMode == 0) {
@@ -609,13 +610,13 @@ final class IslandView extends View {
         if (s.mode == M_COMPACT) { // küçük ada genişlik / yükseklik: genel ayar x özelliğin kendi ayarı
             w *= kw(ty);
             h *= kh(ty);
-        } else if (s.mode == M_BANNER && ty > 0 && ty < 16) { // bildirim / şarj afişi: özelliğin kendi ayarı
+        } else if (s.mode == M_BANNER && ty > 0 && ty < 17) { // bildirim / şarj afişi: özelliğin kendi ayarı
             w = Math.min(screenW() * 0.98f, w * cW[ty]);
             h *= cH[ty];
         }
         float base = h <= activeH * kh(ty) + 1 ? h / 2f * radiusPct / 100f
                 : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
-        if (s.mode == M_EXPANDED && m != null && m.type < 16) base *= eR[m.type]; // karta özel köşe
+        if (s.mode == M_EXPANDED && m != null && m.type < 17) base *= eR[m.type]; // karta özel köşe
         float rad = Math.min(h / 2f, base);
         if (ringMode(s) && look(s) == 2) {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
@@ -821,7 +822,7 @@ final class IslandView extends View {
     /** Kartın düğmeleri içinde cevapla / reddet / kapat düğmesinin sırası (yoksa -1) */
     private static int btnIndex(Act m, String... words) {
         for (int i = 0; m.btns != null && i < m.btns.size(); i++) {
-            String l = m.btns.get(i).label.toLowerCase(new Locale("tr"));
+            String l = L.orig(m.btns.get(i).label).toLowerCase(new Locale("tr"));
             for (String w : words) if (l.contains(w) && !m.btns.get(i).needsText()) return i;
         }
         return -1;
@@ -872,7 +873,7 @@ final class IslandView extends View {
         float py = Math.max(below + 18 * d, below + (r.bottom - below) / 2f);
         float ph = 36 * d * Math.max(0.8f, Math.min(1.6f, inH));
         Drawable phd = m.bigIcon != null ? m.bigIcon : m.appIcon;
-        String name = m.title == null || m.title.isEmpty() ? "Gelen arama" : m.title;
+        String name = m.title == null || m.title.isEmpty() ? L.t("Gelen arama") : m.title;
         TextPaint np = tp(tTitle);
         np.setColor(Color.WHITE);
         float maxW = r.width() - 2 * p - ph - 10 * d;
@@ -1101,7 +1102,7 @@ final class IslandView extends View {
         else bgK += (bgTarget - bgK) * 0.22f;
 
         if (alpha > 0.005f && w > 1 && h > 1) {
-            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 16 ? Math.round(eO[cur.main.type]) : opacity;
+            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 17 ? Math.round(eO[cur.main.type]) : opacity;
             int bgc = withAlpha(bg, op / 100f * alpha * bgK);
             Act m = cur.main;
             int ac = m != null ? colorOf(m) : accent;
@@ -1272,7 +1273,7 @@ final class IslandView extends View {
                 else if (m.type == Act.MEDIA) drawMediaExpanded(c, m, r, t, isCur);
                 else if (m.type == Act.NOTIF) drawNotifExpanded(c, m, r, isCur);
                 else if (inNew && ringingCall(m)) drawIncoming(c, m, r, t, isCur);
-                else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS)
+                else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS || m.type == Act.NAV)
                     drawLiveExpanded(c, m, r, t, isCur);
                 else drawMiscExpanded(c, m, r, t, isCur);
                 break;
@@ -1307,7 +1308,7 @@ final class IslandView extends View {
                 float pm = 1f + 0.08f * (float) Math.sin(t / 220.0);
                 Icons.draw(c, m.cam ? Icons.CAMERA : Icons.MIC, lx, cy, iz * 0.7f * pm, m.cam ? camColor : col, 0);
                 tCompact.setColor(Color.WHITE);
-                textRight(c, m.cam ? "Kamera" : "Mikrofon", rx + h * 0.2f, cy, tCompact);
+                textRight(c, m.cam ? L.t("Kamera") : L.t("Mikrofon"), rx + h * 0.2f, cy, tCompact);
                 return;
             }
         }
@@ -1386,6 +1387,11 @@ final class IslandView extends View {
                 break;
             case Act.MODE:
                 drawMode(c, m, r, t);
+                break;
+            case Act.NAV:
+                drawNavArrow(c, m, lx, cy, iz * 0.9f, col);
+                tCompact.setColor(Color.WHITE);
+                textRight(c, m.side, rx + h * 0.2f, cy, tCompact);
                 break;
             case Act.PROGRESS:
                 if (progStyle == 0) {
@@ -1602,6 +1608,9 @@ final class IslandView extends View {
             if (chargeStyle == 2) fillWave(c, r, Math.max(0, m.progress), col, t);
             chargeIcon(c, ix, iy, iz, Math.max(0, m.progress), col, t);
             big = chargePct ? m.side : "";
+        } else if (m.type == Act.NAV) {
+            drawNavArrow(c, m, ix, iy, iz, col);
+            big = m.side;
         } else {
             drawAppIcon(c, m.appIcon, ix, iy, iz);
             if (m.type == Act.PROGRESS) big = m.progress < 0 ? "…" : "%" + Math.round(m.progress * 100);
@@ -1618,7 +1627,7 @@ final class IslandView extends View {
         float y = r.top + p + iz + 16 * d;
         if (m.type == Act.CHARGE) {
             drawBar(c, r.left + p, r.right - p, y + 4 * d, 8 * d, Math.max(0, m.progress), col);
-            customRow(c, r, y + 24 * d, col, new String[]{"Pil kullanımı", "Kapat"}, new int[]{-31, -2}, -1, hits);
+            customRow(c, r, y + 24 * d, col, new String[]{L.t("Pil kullanımı"), L.t("Kapat")}, new int[]{-31, -2}, -1, hits);
             return;
         }
         if (m.type == Act.PROGRESS) {
@@ -1626,12 +1635,12 @@ final class IslandView extends View {
             y += 20 * d;
         }
         if ("ownTimer".equals(m.key)) {
-            customRow(c, r, y, col, new String[]{"+10 sn", "+1 dk", m.paused ? "Devam" : "Duraklat", "İptal"},
+            customRow(c, r, y, col, new String[]{L.t("+10 sn"), L.t("+1 dk"), m.paused ? L.t("Devam") : L.t("Duraklat"), L.t("İptal")},
                     new int[]{-60, -61, -62, -63}, -1, hits);
             return;
         }
         if ("ownWatch".equals(m.key)) {
-            customRow(c, r, y, col, new String[]{m.paused ? "Başlat" : "Duraklat", "Sıfırla", "Kapat"},
+            customRow(c, r, y, col, new String[]{m.paused ? L.t("Başlat") : L.t("Duraklat"), L.t("Sıfırla"), L.t("Kapat")},
                     new int[]{-64, -65, -66}, -1, hits);
             return;
         }
@@ -1645,7 +1654,7 @@ final class IslandView extends View {
     /** Bilinen düğmeler için yazı yerine simge */
     private static int iconFor(Act.Btn b) {
         if (b.needsText()) return 0;
-        String l = b.label.toLowerCase(new Locale("tr"));
+        String l = L.orig(b.label).toLowerCase(new Locale("tr"));
         if (l.contains("duraklat") || l.contains("pause")) return Icons.PAUSE;
         if (l.contains("devam") || l.contains("resume") || l.contains("başlat") || l.contains("start")) return Icons.PLAY;
         if (l.contains("durdur") || l.contains("stop") || l.contains("sıfırla") || l.contains("reset")) return Icons.STOP;
@@ -1661,7 +1670,7 @@ final class IslandView extends View {
     private void callRow(Canvas c, Act m, RectF r, float y, boolean hits) {
         int answer = -1, decline = -1, hang = -1, mute = -1, speaker = -1;
         for (int i = 0; m.btns != null && i < m.btns.size(); i++) {
-            String l = m.btns.get(i).label.toLowerCase(new Locale("tr"));
+            String l = L.orig(m.btns.get(i).label).toLowerCase(new Locale("tr"));
             if (l.contains("cevap") || l.contains("answer") || l.contains("yanıtla") && !m.btns.get(i).needsText()) answer = i;
             else if (l.contains("reddet") || l.contains("decline")) decline = i;
             else if (l.contains("kapat") || l.contains("bitir") || l.contains("hang") || l.contains("end")) hang = i;
@@ -1756,7 +1765,7 @@ final class IslandView extends View {
                     Icons.draw(c, ic, tmp.centerX(), tmp.centerY(), bh * 0.46f, Color.WHITE, 0);
                 } else {
                     bt.setColor(Color.WHITE);
-                    String l = ell((b.needsText() ? "✎ " : "") + b.label, bt, w - 12 * d);
+                    String l = ell((b.needsText() ? "✎ " : "") + L.t(b.label), bt, w - 12 * d);
                     c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
                 }
                 if (hits && k < hitBtns.length) {
@@ -1774,7 +1783,7 @@ final class IslandView extends View {
             fill.setColor(i == 0 ? withAlpha(col, 0.9f) : 0xFF2C2D35);
             c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
             bt.setColor(i == 0 && Hub.bright(col) && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
-            String l = i == 0 ? "Aç" : "Kapat";
+            String l = i == 0 ? L.t("Aç") : L.t("Kapat");
             c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
             if (hits && k < hitBtns.length) {
                 hitBtns[k].set(tmp);
@@ -1809,17 +1818,17 @@ final class IslandView extends View {
         switch (m.type) {
             case Act.RINGER:
                 Icons.draw(c, m.icon, ix, iy, iz * 0.5f, col, at);
-                title = "Zil modu";
+                title = L.t("Zil modu");
                 sub = m.side;
-                labels = new String[]{"Zil", "Titreşim", "Sessiz"};
+                labels = new String[]{L.t("Zil"), L.t("Titreşim"), L.t("Sessiz")};
                 codes = new int[]{-10, -11, -12};
                 sel = m.mode == android.media.AudioManager.RINGER_MODE_SILENT ? 2
                         : m.mode == android.media.AudioManager.RINGER_MODE_VIBRATE ? 1 : 0;
                 break;
             case Act.VOLUME:
                 Icons.draw(c, Icons.VOLUME, ix, iy, iz * 0.5f, col, 0);
-                title = "Medya sesi";
-                sub = "Müzik ve videolar";
+                title = L.t("Medya sesi");
+                sub = L.t("Müzik ve videolar");
                 big = "%" + Math.round(Math.max(0, m.progress) * 100);
                 labels = new String[]{"−", "+"};
                 codes = new int[]{-20, -21};
@@ -1827,35 +1836,35 @@ final class IslandView extends View {
             case Act.AUDIO:
                 Icons.draw(c, m.icon, ix, iy, iz * 0.5f, col, 0);
                 title = m.title;
-                sub = m.side + (m.icon == Icons.BLUETOOTH ? " · Bluetooth" : " · Kablolu");
-                labels = new String[]{"Bluetooth ayarları", "Kapat"};
+                sub = m.side + (m.icon == Icons.BLUETOOTH ? L.t(" · Bluetooth") : L.t(" · Kablolu"));
+                labels = new String[]{L.t("Bluetooth ayarları"), L.t("Kapat")};
                 codes = new int[]{-50, -2};
                 break;
             case Act.UNLOCK:
                 Icons.draw(c, Icons.LOCK, ix, iy, iz * 0.5f, col, 1f);
-                title = "Kilit açıldı";
+                title = L.t("Kilit açıldı");
                 sub = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-                labels = new String[]{"Kapat"};
+                labels = new String[]{L.t("Kapat")};
                 codes = new int[]{-2};
                 break;
             case Act.MIC:
                 Icons.draw(c, m.cam ? Icons.CAMERA : Icons.MIC, ix, iy, iz * 0.5f, m.cam ? camColor : col, 0);
-                title = m.cam ? "Kamera kullanımda" : "Mikrofon kullanımda";
-                sub = m.cam ? "Bir uygulama şu an kamerayı kullanıyor" : "Bir uygulama şu an mikrofonu kullanıyor";
-                labels = new String[]{"Gizlilik ayarları", "Kapat"};
+                title = m.cam ? L.t("Kamera kullanımda") : L.t("Mikrofon kullanımda");
+                sub = m.cam ? L.t("Bir uygulama şu an kamerayı kullanıyor") : L.t("Bir uygulama şu an mikrofonu kullanıyor");
+                labels = new String[]{L.t("Gizlilik ayarları"), L.t("Kapat")};
                 codes = new int[]{-80, -2};
                 break;
             case Act.SETUP:
                 Icons.draw(c, Icons.TIMER, ix, iy, iz * 0.5f, col, at);
-                title = "Zamanlayıcı";
-                sub = "Süre seç, adada geri sayar";
-                labels = new String[]{"1 dk", "5 dk", "10 dk", "25 dk"};
+                title = L.t("Zamanlayıcı");
+                sub = L.t("Süre seç, adada geri sayar");
+                labels = new String[]{L.t("1 dk"), L.t("5 dk"), L.t("10 dk"), L.t("25 dk")};
                 codes = new int[]{-70, -71, -72, -73};
                 break;
             case Act.LOWBAT:
                 Icons.battery(c, ix, iy, iz * 0.6f, Math.max(0, m.progress), col, col);
-                title = "Pil azaldı";
-                sub = "Şarj seviyesi düşük";
+                title = L.t("Pil azaldı");
+                sub = L.t("Şarj seviyesi düşük");
                 big = m.side;
                 labels = new String[0]; // düğme yok: kartın tamamına dokununca düşük güç modu
                 codes = new int[0];
@@ -1866,7 +1875,7 @@ final class IslandView extends View {
                 big = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(now);
                 title = new SimpleDateFormat("d MMMM", new Locale("tr")).format(now);
                 sub = new SimpleDateFormat("EEEE", new Locale("tr")).format(now);
-                labels = new String[]{"Zamanlayıcı", "Kronometre", "Ayarlar"};
+                labels = new String[]{L.t("Zamanlayıcı"), L.t("Kronometre"), L.t("Ayarlar")};
                 codes = new int[]{-74, -75, -40};
             }
         }
@@ -1898,7 +1907,7 @@ final class IslandView extends View {
             TextPaint hp = tp(tCompact);
             hp.setTextSize(14 * d);
             hp.setColor(col);
-            String hint = ell("Düşük güç modunu açmak için karta dokunun", hp, tmp.width() - 16 * d);
+            String hint = ell(L.t("Düşük güç modunu açmak için karta dokunun"), hp, tmp.width() - 16 * d);
             c.drawText(hint, tmp.centerX() - hp.measureText(hint) / 2f, baseline(tmp.centerY(), hp), hp);
         }
     }
@@ -2140,7 +2149,7 @@ final class IslandView extends View {
         TextPaint bt = tp(tCompact);
         bt.setTextSize(14 * d);
         bt.setColor(Hub.bright(col) && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
-        String o = "Aç";
+        String o = L.t("Aç");
         c.drawText(o, tmp.centerX() - bt.measureText(o) / 2f, baseline(tmp.centerY(), bt), bt);
         if (hits) hitOpen.set(tmp);
         if (two) {
@@ -2148,7 +2157,7 @@ final class IslandView extends View {
             fill.setColor(0xFF2C2D35);
             c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
             bt.setColor(Color.WHITE);
-            String k = "Kapat";
+            String k = L.t("Kapat");
             c.drawText(k, tmp.centerX() - bt.measureText(k) / 2f, baseline(tmp.centerY(), bt), bt);
             if (hits) hitClose.set(tmp);
         } else if (hits) {
@@ -2200,18 +2209,30 @@ final class IslandView extends View {
 
     private static String smallTitle(Act m) {
         switch (m.type) {
-            case Act.CHARGE: return "Şarj";
-            case Act.TIMER: return "Zamanlayıcı";
-            case Act.CALL: return "Arama";
-            case Act.PROGRESS: return "İndiriliyor";
-            case Act.RINGER: return "Zil modu";
-            case Act.AUDIO: return "Kulaklık";
-            case Act.UNLOCK: return "Kilit açıldı";
-            case Act.VOLUME: return "Ses";
-            case Act.LOWBAT: return "Pil azaldı";
-            case Act.MIC: return m.cam ? "Kamera kullanımda" : "Mikrofon kullanımda";
-            case Act.MODE: return "Mod";
+            case Act.CHARGE: return L.t("Şarj");
+            case Act.TIMER: return L.t("Zamanlayıcı");
+            case Act.CALL: return L.t("Arama");
+            case Act.PROGRESS: return L.t("İndiriliyor");
+            case Act.RINGER: return L.t("Zil modu");
+            case Act.AUDIO: return L.t("Kulaklık");
+            case Act.UNLOCK: return L.t("Kilit açıldı");
+            case Act.VOLUME: return L.t("Ses");
+            case Act.LOWBAT: return L.t("Pil azaldı");
+            case Act.MIC: return m.cam ? L.t("Kamera kullanımda") : L.t("Mikrofon kullanımda");
+            case Act.MODE: return L.t("Mod");
+            case Act.NAV: return L.t("Navigasyon");
             default: return "Canlı Ada";
+        }
+    }
+
+    /** Navigasyonun dönüş oku: uygulamanın verdiği resim, yoksa kendi okumuz */
+    private void drawNavArrow(Canvas c, Act m, float cx, float cy, float size, int col) {
+        if (m.bigIcon != null) {
+            int hs = Math.round(size / 2f);
+            m.bigIcon.setBounds(Math.round(cx) - hs, Math.round(cy) - hs, Math.round(cx) + hs, Math.round(cy) + hs);
+            m.bigIcon.draw(c);
+        } else {
+            Icons.draw(c, Icons.NAV, cx, cy, size * 0.8f, col, 0);
         }
     }
 
@@ -2310,7 +2331,7 @@ final class IslandView extends View {
 
     private String chrono(Act m) {
         if (m.paused) return fmt(m.countDown ? m.remain + 999 : m.remain);
-        if (m.base <= 0) return m.type == Act.CALL ? "Arama" : "";
+        if (m.base <= 0) return m.type == Act.CALL ? L.t("Arama") : "";
         long nowMs = System.currentTimeMillis();
         long v = m.countDown ? m.base - nowMs : nowMs - m.base;
         if (m.countDown) v += 999;

@@ -146,7 +146,7 @@ public class CallService extends InCallService {
         }
         String[] r = lookup(ctx, n);
         if (r != null && r[0] != null) return r[0];
-        return n.isEmpty() ? "Bilinmeyen numara" : n;
+        return n.isEmpty() ? L.t("Bilinmeyen numara") : n;
     }
 
     static Drawable photo(Context ctx, Call c) {
@@ -280,10 +280,10 @@ public class CallService extends InCallService {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             Class<?> cls = Class.forName("android.app.NotificationChannel");
             java.lang.reflect.Constructor<?> k = cls.getConstructor(String.class, CharSequence.class, int.class);
-            Object in = k.newInstance(CH_IN, "Gelen aramalar", 4); // IMPORTANCE_HIGH
+            Object in = k.newInstance(CH_IN, L.t("Gelen aramalar"), 4); // IMPORTANCE_HIGH
             cls.getMethod("setSound", Uri.class, android.media.AudioAttributes.class).invoke(in, null, null); // zil sesini Android çalar
             nm.getClass().getMethod("createNotificationChannel", cls).invoke(nm, in);
-            Object on = k.newInstance(CH_ON, "Süren aramalar", 2); // IMPORTANCE_LOW
+            Object on = k.newInstance(CH_ON, L.t("Süren aramalar"), 2); // IMPORTANCE_LOW
             nm.getClass().getMethod("createNotificationChannel", cls).invoke(nm, on);
         } catch (Throwable ignored) {
         }
@@ -310,8 +310,8 @@ public class CallService extends InCallService {
         }
         b.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(name(this, c))
-                .setContentText(ringing ? "Gelen arama" : c.getState() == Call.STATE_HOLDING ? "Beklemede"
-                        : c.getState() == Call.STATE_ACTIVE ? "Arama sürüyor" : "Aranıyor…")
+                .setContentText(ringing ? L.t("Gelen arama") : c.getState() == Call.STATE_HOLDING ? L.t("Beklemede")
+                        : c.getState() == Call.STATE_ACTIVE ? L.t("Arama sürüyor") : L.t("Aranıyor…"))
                 .setCategory(Notification.CATEGORY_CALL)
                 .setOngoing(true)
                 .setContentIntent(screenIntent(this));

@@ -1,0 +1,399 @@
+# tr	en	de	es	fr
+Kalibrasyon	Calibration	Kalibrierung	Calibración	Calibrage
+Ada üstte canlı. Oklarla kaydır, basılı tutunca hızlı gider. Mavi çizgi adanın kenarı, kesikli çerçeve bulunan kamera.	The island is live at the top. Move it with the arrows, hold for faster steps. The blue line is the island's edge, the dashed frame is the detected camera.	Die Insel ist oben live. Mit den Pfeilen verschieben, gedrückt halten geht schneller. Die blaue Linie ist der Inselrand, der gestrichelte Rahmen die erkannte Kamera.	La isla está en vivo arriba. Muévela con las flechas, mantén pulsado para ir más rápido. La línea azul es el borde de la isla, el marco discontinuo es la cámara detectada.	L'île est en direct en haut. Déplace-la avec les flèches, maintiens pour aller plus vite. La ligne bleue est le bord de l'île, le cadre pointillé est la caméra détectée.
+Ada şu an çalışmıyor. Önce ayarlardaki izinleri ver, sonra buraya dön.	The island isn't running right now. Grant the permissions in settings first, then come back here.	Die Insel läuft gerade nicht. Erteile zuerst die Berechtigungen in den Einstellungen und komm dann zurück.	La isla no está funcionando ahora. Primero concede los permisos en los ajustes y luego vuelve aquí.	L'île ne fonctionne pas pour l'instant. Accorde d'abord les autorisations dans les réglages, puis reviens ici.
+1 piksel	1 pixel	1 Pixel	1 píxel	1 pixel
+Genişlik	Width	Breite	Ancho	Largeur
+Yükseklik	Height	Höhe	Alto	Hauteur
+Köşe	Corner	Ecke	Esquina	Coin
+Otomatik hizala	Auto align	Automatisch ausrichten	Alinear automáticamente	Aligner automatiquement
+Vazgeç	Cancel	Abbrechen	Cancelar	Annuler
+Kaydet	Save	Speichern	Guardar	Enregistrer
+X %d dp %+d px   Y %d dp %+d px%nG %d dp %+d px   Y %d dp %+d px   köşe %%%d%s	X %d dp %+d px   Y %d dp %+d px%nW %d dp %+d px   H %d dp %+d px   corner %%%d%s	X %d dp %+d px   Y %d dp %+d px%nB %d dp %+d px   H %d dp %+d px   Ecke %%%d%s	X %d dp %+d px   Y %d dp %+d px%nAn %d dp %+d px   Al %d dp %+d px   esquina %%%d%s	X %d dp %+d px   Y %d dp %+d px%nL %d dp %+d px   H %d dp %+d px   coin %%%d%s
+\n(konum otomatik)	\n(position automatic)	\n(Position automatisch)	\n(posición automática)	\n(position automatique)
+Kamera çerçevesi: açık	Camera frame: on	Kamerarahmen: an	Marco de cámara: activado	Cadre caméra : activé
+Kamera çerçevesi: kapalı	Camera frame: off	Kamerarahmen: aus	Marco de cámara: desactivado	Cadre caméra : désactivé
+Sessiz	Mute	Stumm	Silencio	Muet
+Tuş takımı	Keypad	Tastenfeld	Teclado	Clavier
+Hoparlör	Speaker	Lautsprecher	Altavoz	Haut-parleur
+Beklet	Hold	Halten	Retener	Attente
+Arama ekle	Add call	Anruf hinzufügen	Añadir llamada	Ajouter un appel
+Birleştir	Merge	Zusammenführen	Combinar	Fusionner
+Mesajla reddet	Decline with message	Mit Nachricht ablehnen	Rechazar con mensaje	Refuser avec un message
+Arama bitti	Call ended	Anruf beendet	Llamada finalizada	Appel terminé
+Gelen arama	Incoming call	Eingehender Anruf	Llamada entrante	Appel entrant
+Beklemede	On hold	Gehalten	En espera	En attente
+Aranıyor…	Calling…	Wird angerufen…	Llamando…	Appel en cours…
+Ses çıkışı	Audio output	Audioausgabe	Salida de audio	Sortie audio
+Devam et	Resume	Fortsetzen	Reanudar	Reprendre
+Telefon	Phone	Telefon	Teléfono	Téléphone
+Kablolu kulaklık	Wired headphones	Kabelgebundene Kopfhörer	Auriculares con cable	Écouteurs filaires
+Şu an konuşamıyorum, sonra ararım.	Can't talk right now, I'll call you later.	Kann gerade nicht sprechen, ich rufe später an.	No puedo hablar ahora, te llamo luego.	Je ne peux pas parler, je te rappelle.
+Toplantıdayım, mesaj atar mısın?	I'm in a meeting, can you text me?	Bin in einem Meeting, kannst du mir schreiben?	Estoy en una reunión, ¿me escribes?	Je suis en réunion, tu peux m'écrire ?
+Yoldayım, birazdan ararım.	I'm on my way, I'll call you shortly.	Bin unterwegs, ich rufe gleich an.	Voy de camino, te llamo enseguida.	Je suis en route, je te rappelle vite.
+Gizle	Hide	Ausblenden	Ocultar	Masquer
+Bilinmeyen numara	Unknown number	Unbekannte Nummer	Número desconocido	Numéro inconnu
+Gelen aramalar	Incoming calls	Eingehende Anrufe	Llamadas entrantes	Appels entrants
+Süren aramalar	Ongoing calls	Laufende Anrufe	Llamadas en curso	Appels en cours
+Arama sürüyor	Call in progress	Anruf läuft	Llamada en curso	Appel en cours
+Sil	Delete	Löschen	Borrar	Effacer
+Canlı Ada 	Canlı Ada 	Canlı Ada 	Canlı Ada 	Canlı Ada 
+ hazır	 is ready	 ist bereit	 está lista	 est prête
+Güncellemek için dokun	Tap to update	Zum Aktualisieren tippen	Toca para actualizar	Touche pour mettre à jour
+Mikrofon kullanımda	Microphone in use	Mikrofon wird verwendet	Micrófono en uso	Micro utilisé
+Bir uygulama mikrofonu kullanıyor	An app is using the microphone	Eine App verwendet das Mikrofon	Una app está usando el micrófono	Une appli utilise le micro
+Ölçüm\nKayıt yapan: 	Diagnostics\nRecording: 	Diagnose\nAufnahme: 	Diagnóstico\nGrabando: 	Diagnostic\nEnregistrement : 
+okunamadı	unreadable	nicht lesbar	no legible	illisible
+ (biri Canlı Ada'nın ses ölçümü)	 (one is Canlı Ada's sound meter)	 (eins ist die Tonmessung von Canlı Ada)	 (uno es la medición de sonido de Canlı Ada)	 (l'un est la mesure du son de Canlı Ada)
+\nGörüşme modu: 	\nCall mode: 	\nAnrufmodus: 	\nModo de llamada: 	\nMode d'appel : 
+telefon araması	phone call	Telefonanruf	llamada telefónica	appel téléphonique
+internet araması	internet call	Internetanruf	llamada por internet	appel internet
+\nAdada mikrofon: 	\nMicrophone on island: 	\nMikrofon auf der Insel: 	\nMicrófono en la isla: 	\nMicro sur l'île : 
+açık	on	an	activado	activé
+kapalı	off	aus	desactivado	désactivé
+ (arama halkası gösteriliyor)	 (call ring shown)	 (Anrufring wird angezeigt)	 (se muestra el anillo de llamada)	 (anneau d'appel affiché)
+Bir uygulama kamerayı kullanıyor	An app is using the camera	Eine App verwendet die Kamera	Una app está usando la cámara	Une appli utilise la caméra
+Kamera kullanımda	Camera in use	Kamera wird verwendet	Cámara en uso	Caméra utilisée
+Deneme: bir uygulama kamerayı kullanıyor	Demo: an app is using the camera	Test: eine App verwendet die Kamera	Prueba: una app está usando la cámara	Test : une appli utilise la caméra
+Kullanılan kamera: 	Camera in use: 	Verwendete Kamera: 	Cámara en uso: 	Caméra utilisée : 
+ (izlenemiyor)	 (can't be tracked)	 (nicht verfolgbar)	 (no se puede seguir)	 (impossible à suivre)
+genel çıkış 	main output 	Hauptausgabe 	salida general 	sortie générale 
+%, uygulama oturumu 	%, app session 	%, App-Sitzung 	%, sesión de app 	%, session d'appli 
+bulunamadı	not found	nicht gefunden	no encontrada	introuvable
+, hoparlör yankısı 	, speaker echo 	, Lautsprecherecho 	, eco del altavoz 	, écho du haut-parleur 
+ölçülmüyor	not measured	nicht gemessen	no medido	non mesuré
+Süre doldu	Time's up	Zeit abgelaufen	Se acabó el tiempo	Temps écoulé
+Zamanlayıcı	Timer	Timer	Temporizador	Minuteur
+Kronometre	Stopwatch	Stoppuhr	Cronómetro	Chronomètre
+ dk	 min	 Min	 min	 min
+ sn	 s	 s	 s	 s
+Düşük güç açık	Power saving on	Energiesparen an	Ahorro de energía activado	Économie d'énergie activée
+Rahatsız Etmeyin	Do Not Disturb	Nicht stören	No molestar	Ne pas déranger
+Zil modu	Sound mode	Tonmodus	Modo de sonido	Mode sonnerie
+Titreşim	Vibrate	Vibration	Vibración	Vibreur
+Zil açık	Sound on	Ton an	Sonido activado	Sonnerie activée
+Kulaklık	Headphones	Kopfhörer	Auriculares	Écouteurs
+Bağlandı	Connected	Verbunden	Conectado	Connecté
+Ayrıldı	Disconnected	Getrennt	Desconectado	Déconnecté
+Şarj doldu	Fully charged	Voll geladen	Carga completa	Chargé
+Şarj oluyor	Charging	Wird geladen	Cargando	En charge
+Adaptör	Adapter	Netzteil	Adaptador	Adaptateur
+Kablosuz	Wireless	Kabellos	Inalámbrica	Sans fil
+Kablo	Cable	Kabel	Cable	Câble
+Süper hızlı şarj	Super fast charging	Superschnellladen	Carga superrápida	Charge ultra rapide
+%s içinde dolar	full in %s	voll in %s	llena en %s	pleine dans %s
+ sa 	 h 	 Std. 	 h 	 h 
+Şarjda değil.	Not charging.	Wird nicht geladen.	No está cargando.	Pas en charge.
+Şu an: %.1f W (%.2f V x %.2f A), en yüksek: %.1f W	Now: %.1f W (%.2f V x %.2f A), peak: %.1f W	Jetzt: %.1f W (%.2f V x %.2f A), Spitze: %.1f W	Ahora: %.1f W (%.2f V x %.2f A), máximo: %.1f W	Actuel : %.1f W (%.2f V x %.2f A), pic : %.1f W
+\nŞarj cihazı en fazla: %.1f W	\nCharger max: %.1f W	\nLadegerät max.: %.1f W	\nCargador máx.: %.1f W	\nChargeur max : %.1f W
+\nSüper hızlı: 	\nSuper fast: 	\nSuperschnell: 	\nSuperrápida: 	\nUltra rapide : 
+hayır	no	nein	no	non
+ (sınır 	 (threshold 	 (Grenze 	 (límite 	 (seuil 
+\nEk bilgiler: 	\nExtras: 	\nZusatzinfos: 	\nDatos extra: 	\nInfos en plus : 
+Mod	Mode	Modus	Modo	Mode
+Yeni bildirim	New notification	Neue Benachrichtigung	Nueva notificación	Nouvelle notification
+Adada gösterilen bildirimler	Notifications shown on the island	Auf der Insel angezeigte Benachrichtigungen	Notificaciones mostradas en la isla	Notifications affichées sur l'île
+Bildirim erişimi kapalı. Müziği görmek için gerekli: İzinler'den aç.	Notification access is off. It's needed to see music: turn it on in Permissions.	Benachrichtigungszugriff ist aus. Er wird für Musik gebraucht: unter Berechtigungen einschalten.	El acceso a notificaciones está desactivado. Hace falta para ver la música: actívalo en Permisos.	L'accès aux notifications est désactivé. Il faut l'activer dans Autorisations pour voir la musique.
+Şu an: 	Now: 	Jetzt: 	Ahora: 	Actuel : 
+Müzik uygulaması bulundu (	Music app found (	Musik-App gefunden (	App de música encontrada (	Appli de musique trouvée (
+), çalınca adada görünür.	), it shows on the island when it plays.	), sie erscheint auf der Insel, wenn sie spielt.	), aparece en la isla cuando suena.	), elle s'affiche sur l'île pendant la lecture.
+Şu an çalan müzik yok. Bir şarkı aç, adada görünür.	No music playing right now. Play a song and it shows on the island.	Gerade läuft keine Musik. Spiel ein Lied ab, dann erscheint es auf der Insel.	No suena música ahora. Pon una canción y aparecerá en la isla.	Aucune musique en cours. Lance un morceau, il s'affichera sur l'île.
+Bu bir deneme bildirimi. Dokun: aç, basılı tut: büyük kart, yukarı kaydır: gizle, sola kaydır: sil.	This is a test notification. Tap: open, hold: big card, swipe up: hide, swipe left: delete.	Dies ist eine Testbenachrichtigung. Tippen: öffnen, halten: große Karte, nach oben wischen: ausblenden, nach links wischen: löschen.	Esta es una notificación de prueba. Toca: abrir, mantén: tarjeta grande, desliza arriba: ocultar, desliza a la izquierda: borrar.	Ceci est une notification de test. Touche : ouvrir, maintiens : grande carte, glisse vers le haut : masquer, glisse à gauche : supprimer.
+Deneme zamanlayıcı	Test timer	Test-Timer	Temporizador de prueba	Minuteur de test
+1 dakika	1 minute	1 Minute	1 minuto	1 minute
+Deneme Sanatçısı	Test Artist	Test-Künstler	Artista de prueba	Artiste test
+Deneme indirmesi	Test download	Test-Download	Descarga de prueba	Téléchargement test
+300 m sonra sağa dön	Turn right in 300 m	In 300 m rechts abbiegen	Gira a la derecha en 300 m	Tourne à droite dans 300 m
+Deneme Caddesi	Test Street	Teststraße	Calle de Prueba	Rue de Test
+12 dk · 4,5 km	12 min · 4.5 km	12 Min · 4,5 km	12 min · 4,5 km	12 min · 4,5 km
+Uyku	Sleep	Schlafen	Dormir	Sommeil
+Deneme: bir uygulama mikrofonu kullanıyor	Demo: an app is using the microphone	Test: eine App verwendet das Mikrofon	Prueba: una app está usando el micrófono	Test : une appli utilise le micro
+Deneme Kişi	Test Contact	Testkontakt	Contacto de prueba	Contact test
+Kamera	Camera	Kamera	Cámara	Caméra
+Mikrofon	Microphone	Mikrofon	Micrófono	Micro
+Pil kullanımı	Battery usage	Akkunutzung	Uso de batería	Utilisation batterie
+Kapat	Close	Schließen	Cerrar	Fermer
++10 sn	+10 s	+10 s	+10 s	+10 s
++1 dk	+1 min	+1 Min	+1 min	+1 min
+Devam	Resume	Weiter	Seguir	Reprendre
+Duraklat	Pause	Pause	Pausa	Pause
+İptal	Cancel	Abbrechen	Cancelar	Annuler
+Başlat	Start	Start	Iniciar	Démarrer
+Sıfırla	Reset	Zurücksetzen	Reiniciar	Réinitialiser
+Aç	Open	Öffnen	Abrir	Ouvrir
+Zil	Ring	Klingeln	Sonido	Sonnerie
+Medya sesi	Media volume	Medienlautstärke	Volumen multimedia	Volume multimédia
+Müzik ve videolar	Music and videos	Musik und Videos	Música y vídeos	Musique et vidéos
+ · Bluetooth	 · Bluetooth	 · Bluetooth	 · Bluetooth	 · Bluetooth
+ · Kablolu	 · Wired	 · Kabel	 · Con cable	 · Filaire
+Bluetooth ayarları	Bluetooth settings	Bluetooth-Einstellungen	Ajustes de Bluetooth	Réglages Bluetooth
+Kilit açıldı	Unlocked	Entsperrt	Desbloqueado	Déverrouillé
+Bir uygulama şu an kamerayı kullanıyor	An app is using the camera right now	Eine App verwendet gerade die Kamera	Una app está usando la cámara ahora	Une appli utilise la caméra en ce moment
+Bir uygulama şu an mikrofonu kullanıyor	An app is using the microphone right now	Eine App verwendet gerade das Mikrofon	Una app está usando el micrófono ahora	Une appli utilise le micro en ce moment
+Gizlilik ayarları	Privacy settings	Datenschutzeinstellungen	Ajustes de privacidad	Réglages de confidentialité
+Süre seç, adada geri sayar	Pick a time, it counts down on the island	Zeit wählen, sie läuft auf der Insel ab	Elige un tiempo, la cuenta atrás va en la isla	Choisis une durée, le compte à rebours s'affiche sur l'île
+1 dk	1 min	1 Min	1 min	1 min
+5 dk	5 min	5 Min	5 min	5 min
+10 dk	10 min	10 Min	10 min	10 min
+25 dk	25 min	25 Min	25 min	25 min
+Pil azaldı	Battery low	Akku schwach	Batería baja	Batterie faible
+Şarj seviyesi düşük	Charge level is low	Ladestand niedrig	Nivel de carga bajo	Niveau de charge bas
+Ayarlar	Settings	Einstellungen	Ajustes	Réglages
+Düşük güç modunu açmak için karta dokunun	Tap the card to turn on power saving	Tippe auf die Karte, um Energiesparen einzuschalten	Toca la tarjeta para activar el ahorro de energía	Touche la carte pour activer l'économie d'énergie
+Şarj	Charging	Laden	Carga	Charge
+Arama	Call	Anruf	Llamada	Appel
+İndiriliyor	Downloading	Wird geladen	Descargando	Téléchargement
+Ses	Volume	Lautstärke	Volumen	Volume
+Navigasyon	Navigation	Navigation	Navegación	Navigation
+Müzik ve medya	Music and media	Musik und Medien	Música y multimedia	Musique et médias
+Müzik çalarken ada kamera boyutunda kalır: kameranın hemen solunda oynat / durdur, sağında dönen yuvarlak logo (durdurunca dönmeyi bırakır). Dokununca çalan uygulama açılır, basılı tutunca büyük kart açılır: dönen kapak, şarkı adı, ilerleme çubuğu, önceki / oynat / sonraki. Çubuğa dokunarak şarkıda ileri geri gidersin, kapağa ya da şarkı adına dokununca çalan uygulama açılır. Adada sola kaydır: sonraki, sağa kaydır: önceki.	While music plays, the island stays camera-sized: play / pause just left of the camera, a spinning round cover on the right (it stops when paused). Tap opens the playing app, hold opens the big card: spinning cover, song title, progress bar, previous / play / next. Tap the bar to seek; tap the cover or title to open the app. On the island swipe left: next, swipe right: previous.	Während Musik läuft, bleibt die Insel kameragroß: Wiedergabe / Pause links von der Kamera, rechts ein drehendes rundes Cover (stoppt bei Pause). Tippen öffnet die App, Halten öffnet die große Karte: drehendes Cover, Titel, Fortschrittsbalken, zurück / Wiedergabe / weiter. Auf den Balken tippen zum Springen; Cover oder Titel antippen öffnet die App. Auf der Insel nach links wischen: weiter, nach rechts: zurück.	Mientras suena música, la isla queda del tamaño de la cámara: reproducir / pausar a la izquierda de la cámara y una carátula redonda que gira a la derecha (se detiene en pausa). Tocar abre la app, mantener abre la tarjeta grande: carátula giratoria, título, barra de progreso, anterior / reproducir / siguiente. Toca la barra para avanzar o retroceder; toca la carátula o el título para abrir la app. En la isla desliza a la izquierda: siguiente, a la derecha: anterior.	Pendant la musique, l'île garde la taille de la caméra : lecture / pause à gauche de la caméra, une pochette ronde qui tourne à droite (elle s'arrête en pause). Toucher ouvre l'appli, maintenir ouvre la grande carte : pochette qui tourne, titre, barre de progression, précédent / lecture / suivant. Touche la barre pour avancer ; touche la pochette ou le titre pour ouvrir l'appli. Sur l'île, glisse à gauche : suivant, à droite : précédent.
+Görünüm	Look	Aussehen	Aspecto	Apparence
+Kameraya sığan küçük görünüm	Small camera-sized view	Kleine kameragroße Ansicht	Vista pequeña del tamaño de la cámara	Petite vue à la taille de la caméra
+Kapakta plak deliği	Record hole in the cover	Plattenloch im Cover	Agujero de vinilo en la carátula	Trou de vinyle sur la pochette
+Kapak rengini vurgu olarak kullan	Use cover color as accent	Coverfarbe als Akzent	Usar el color de la carátula como acento	Utiliser la couleur de la pochette comme accent
+Müzik kartı yüksekliği	Music card height	Höhe der Musikkarte	Altura de la tarjeta de música	Hauteur de la carte musique
+Küçükken yükseklik	Height when small	Höhe im kleinen Zustand	Altura en pequeño	Hauteur en petit
+Kapak boyutu (küçük görünüm)	Cover size (small view)	Covergröße (kleine Ansicht)	Tamaño de carátula (vista pequeña)	Taille de la pochette (petite vue)
+Oynat düğmesi boyutu	Play button size	Größe der Wiedergabetaste	Tamaño del botón reproducir	Taille du bouton lecture
+Kamerayla aradaki boşluk	Gap to the camera	Abstand zur Kamera	Espacio con la cámara	Écart avec la caméra
+Şarja takınca pil dolma animasyonu, yüzde, kaynak (adaptör, USB, kablosuz), sıcaklık ve dolma süresi görünür. Pil dolunca da haber verir. Basılı tutunca büyük kart açılır.	When you plug in, a filling battery animation, percentage, source (adapter, USB, wireless), temperature and time to full appear. It also tells you when the battery is full. Hold to open the big card.	Beim Einstecken erscheinen eine Ladeanimation, Prozent, Quelle (Netzteil, USB, kabellos), Temperatur und Zeit bis voll. Es meldet sich auch, wenn der Akku voll ist. Halten öffnet die große Karte.	Al enchufar aparecen una animación de carga, el porcentaje, la fuente (adaptador, USB, inalámbrica), la temperatura y el tiempo hasta llenarse. También avisa cuando la batería está llena. Mantén pulsado para abrir la tarjeta grande.	En branchant, une animation de charge, le pourcentage, la source (adaptateur, USB, sans fil), la température et le temps restant s'affichent. L'île prévient aussi quand la batterie est pleine. Maintiens pour ouvrir la grande carte.
+Düşük pil	Low battery	Niedriger Akku	Batería baja	Batterie faible
+Pil seçtiğin yüzdeye (sonra %10 ve %5'e) düşünce ada doğrudan büyük kart olarak açılır: pil simgesi, yüzde ve "Düşük güç modunu açmak için dokun". Karta dokununca düşük güç modu açılır.	When the battery drops to the level you choose (then to 10% and 5%), the island opens straight as a big card: battery icon, percentage and "Tap to turn on power saving". Tapping the card turns power saving on.	Fällt der Akku auf den gewählten Wert (danach auf 10% und 5%), öffnet sich die Insel direkt als große Karte: Akkusymbol, Prozent und "Tippen für Energiesparen". Tippen auf die Karte schaltet Energiesparen ein.	Cuando la batería baja al nivel elegido (luego al 10% y al 5%), la isla se abre directamente como tarjeta grande: icono de batería, porcentaje y "Toca para activar el ahorro de energía". Al tocar la tarjeta se activa el ahorro.	Quand la batterie descend au niveau choisi (puis à 10% et 5%), l'île s'ouvre directement en grande carte : icône batterie, pourcentage et "Touche pour activer l'économie d'énergie". Toucher la carte active l'économie.
+Seçenekler	Options	Optionen	Opciones	Options
+Uyarı yüzdesi	Warning level	Warnstufe	Nivel de aviso	Seuil d'alerte
+İzin verilmiş: karta dokununca düşük güç modu doğrudan açılır.	Permission granted: tapping the card turns power saving on directly.	Berechtigung erteilt: Tippen auf die Karte schaltet Energiesparen direkt ein.	Permiso concedido: al tocar la tarjeta se activa el ahorro directamente.	Autorisation accordée : toucher la carte active directement l'économie.
+Android, uygulamaların düşük güç modunu kendisi açmasına izin vermiyor. Bu yüzden karta dokununca pil tasarrufu ayarı açılır, oradan tek dokunuşla açarsın. Bilgisayardan adb ile izin verirsen doğrudan açar:	Android doesn't let apps turn on power saving by themselves, so tapping the card opens the battery saver setting where you turn it on with one tap. If you grant permission from a computer with adb, it turns on directly:	Android erlaubt Apps nicht, Energiesparen selbst einzuschalten. Darum öffnet die Karte die Energiespar-Einstellung, dort schaltest du es mit einem Tipp ein. Mit einer adb-Berechtigung vom Computer geht es direkt:	Android no deja que las apps activen el ahorro de energía por sí mismas, así que la tarjeta abre el ajuste de ahorro, donde lo activas con un toque. Si das permiso desde un ordenador con adb, se activa directamente:	Android ne laisse pas les applis activer l'économie d'énergie elles-mêmes, donc la carte ouvre le réglage, où tu l'actives d'une touche. Si tu donnes l'autorisation depuis un ordinateur avec adb, elle s'active directement :
+Zamanlayıcı ve kronometre	Timer and stopwatch	Timer und Stoppuhr	Temporizador y cronómetro	Minuteur et chronomètre
+Saat uygulamasında zamanlayıcı ya da kronometre çalışırken kalan süre adada saniye saniye görünür.	While a timer or stopwatch runs in the clock app, the time shows on the island second by second.	Läuft in der Uhr-App ein Timer oder eine Stoppuhr, erscheint die Zeit sekundengenau auf der Insel.	Mientras un temporizador o cronómetro funciona en la app de reloj, el tiempo aparece en la isla segundo a segundo.	Quand un minuteur ou chronomètre tourne dans l'appli horloge, le temps s'affiche sur l'île à la seconde.
+Google Haritalar, Waze, Yandex gibi bir uygulama yol tarifi verirken ada sıradaki dönüşün okunu ve mesafeyi gösterir. Dokununca navigasyon uygulaması açılır, basılı tutunca büyük kart açılır: dönüş, sokak adı ve varış bilgisi. Bilgiyi uygulamanın bildiriminden okur, bu yüzden bildirim erişimi açık olmalı.	While an app like Google Maps, Waze or Yandex gives directions, the island shows the next turn arrow and the distance. Tap to open the navigation app, hold to open the big card: the turn, street name and arrival info. It reads this from the app's notification, so notification access must be on.	Während eine App wie Google Maps, Waze oder Yandex navigiert, zeigt die Insel den Pfeil der nächsten Abbiegung und die Entfernung. Tippen öffnet die Navi-App, Halten öffnet die große Karte: Abbiegung, Straßenname und Ankunft. Die Infos kommen aus der Benachrichtigung der App, daher muss der Benachrichtigungszugriff an sein.	Mientras una app como Google Maps, Waze o Yandex da indicaciones, la isla muestra la flecha del próximo giro y la distancia. Toca para abrir la app de navegación, mantén para la tarjeta grande: el giro, la calle y la llegada. Lo lee de la notificación de la app, así que el acceso a notificaciones debe estar activado.	Pendant qu'une appli comme Google Maps, Waze ou Yandex guide, l'île affiche la flèche du prochain virage et la distance. Touche pour ouvrir l'appli de navigation, maintiens pour la grande carte : le virage, la rue et l'arrivée. L'info vient de la notification de l'appli, donc l'accès aux notifications doit être activé.
+Aramalar	Calls	Anrufe	Llamadas	Appels
+Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı). Sağda arayanın fotoğrafı, solda sessize al düğmesi durur. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).	During phone and internet calls (like WhatsApp or Claude Duet voice), the ring around the camera pops open: the right half is your color (green by default), the left half is the other side's color (red by default). The caller's photo sits on the right and a mute button on the left. Pick both colors below, or switch to a single-color ring. During a call, tap the island to open the call screen, hold to open the card: mute, speaker, hang up. For incoming calls the island grows: decline on the left, answer on the right, caller name and photo below. Try: a 20-second test call (doesn't touch real calls).	Bei Telefon- und Internetanrufen (z. B. WhatsApp oder Claude Duet Sprache) öffnet sich der Ring um die Kamera: die rechte Hälfte ist deine Farbe (standardmäßig grün), die linke die der Gegenseite (standardmäßig rot). Rechts steht das Foto des Anrufers, links eine Stummtaste. Beide Farben wählst du unten, oder du nimmst einen einfarbigen Ring. Während eines Anrufs öffnet Tippen den Anrufbildschirm, Halten die Karte: stumm, Lautsprecher, auflegen. Bei eingehenden Anrufen wächst die Insel: links ablehnen, rechts annehmen, darunter Name und Foto. Testen: 20 Sekunden Testanruf (berührt keine echten Anrufe).	En llamadas telefónicas y por internet (como WhatsApp o la voz de Claude Duet), el anillo alrededor de la cámara se abre: la mitad derecha es tu color (verde por defecto), la izquierda el de la otra persona (rojo por defecto). A la derecha va la foto de quien llama y a la izquierda un botón de silencio. Elige ambos colores abajo, o usa un anillo de un solo color. Durante la llamada, toca la isla para abrir la pantalla de llamada, mantén para la tarjeta: silencio, altavoz, colgar. En llamadas entrantes la isla crece: rechazar a la izquierda, contestar a la derecha, nombre y foto debajo. Probar: llamada de prueba de 20 segundos (no toca llamadas reales).	Pendant les appels téléphoniques et internet (comme WhatsApp ou la voix de Claude Duet), l'anneau autour de la caméra s'ouvre : la moitié droite est ta couleur (vert par défaut), la gauche celle de l'autre personne (rouge par défaut). La photo de l'appelant est à droite et un bouton muet à gauche. Choisis les deux couleurs ci-dessous, ou passe à un anneau d'une seule couleur. Pendant l'appel, touche l'île pour ouvrir l'écran d'appel, maintiens pour la carte : muet, haut-parleur, raccrocher. Pour un appel entrant, l'île s'agrandit : refuser à gauche, répondre à droite, nom et photo dessous. Essayer : appel test de 20 secondes (ne touche pas aux vrais appels).
+İndirme ve ilerleme	Downloads and progress	Downloads und Fortschritt	Descargas y progreso	Téléchargements et progression
+İndirme, yükleme ya da kurulum sürerken ada kameranın etrafında biraz büyür. Kameranın çevresinde yüzdeyle dolan mavi bir halka çıkar, solda uygulamanın adı, sağda yüzde ve uygulamanın simgesi durur. Birkaç saniye sonra yanlar gizlenir, sadece kameraya oturan halka kalır; dokununca yanlar kısa süre geri gelir. Dokununca ya da basılı tutunca yüzde, uygulama ve Duraklat / İptal gibi düğmeler açılır.	While a download, upload or install runs, the island grows a little around the camera. A blue ring fills with the percentage around the camera, with the app name on the left and the percentage and app icon on the right. After a few seconds the sides hide and only the ring on the camera stays; tap to bring the sides back briefly. Tap or hold to see the percentage, the app and buttons like Pause / Cancel.	Während eines Downloads, Uploads oder einer Installation wächst die Insel etwas um die Kamera. Ein blauer Ring füllt sich mit dem Prozentwert, links steht der App-Name, rechts Prozent und App-Symbol. Nach ein paar Sekunden verschwinden die Seiten und nur der Ring bleibt; Tippen holt die Seiten kurz zurück. Tippen oder Halten zeigt Prozent, App und Tasten wie Pause / Abbrechen.	Mientras hay una descarga, subida o instalación, la isla crece un poco alrededor de la cámara. Un anillo azul se llena con el porcentaje, con el nombre de la app a la izquierda y el porcentaje e icono a la derecha. Tras unos segundos los lados se ocultan y solo queda el anillo; toca para que vuelvan un momento. Toca o mantén para ver el porcentaje, la app y botones como Pausa / Cancelar.	Pendant un téléchargement, un envoi ou une installation, l'île grandit un peu autour de la caméra. Un anneau bleu se remplit avec le pourcentage, le nom de l'appli à gauche, le pourcentage et l'icône à droite. Après quelques secondes les côtés se masquent et seul l'anneau reste ; touche pour les faire revenir un instant. Touche ou maintiens pour voir le pourcentage, l'appli et des boutons comme Pause / Annuler.
+Kamera halkası	Camera ring	Kameraring	Anillo de cámara	Anneau caméra
+Geniş ada	Wide island	Breite Insel	Isla ancha	Île large
+Kameranın etrafındaki pay	Margin around the camera	Abstand um die Kamera	Margen alrededor de la cámara	Marge autour de la caméra
+Kaç saniye sonra sadece halka kalsın (0 = hiç)	Seconds until only the ring stays (0 = never)	Sekunden bis nur der Ring bleibt (0 = nie)	Segundos hasta que solo quede el anillo (0 = nunca)	Secondes avant que seul l'anneau reste (0 = jamais)
+Halka rengi	Ring color	Ringfarbe	Color del anillo	Couleur de l'anneau
+Zil, titreşim ya da sessiz moda geçince adada sallanan zil simgesi ve modun adı çıkar. İstersen doğrudan büyük kart açılır: Zil, Titreşim ve Sessiz düğmeleriyle oradan hemen değiştirirsin.	When you switch to sound, vibrate or mute, the island shows a swinging bell and the mode name. If you like, it opens straight as a big card with Ring, Vibrate and Mute buttons to switch right there.	Beim Wechsel zu Ton, Vibration oder Stumm zeigt die Insel eine schwingende Glocke und den Modus. Auf Wunsch öffnet sich direkt die große Karte mit den Tasten Klingeln, Vibration und Stumm zum sofortigen Wechseln.	Al cambiar a sonido, vibración o silencio, la isla muestra una campana que se balancea y el nombre del modo. Si quieres, se abre directamente la tarjeta grande con los botones Sonido, Vibración y Silencio para cambiar ahí mismo.	En passant en sonnerie, vibreur ou silencieux, l'île montre une cloche qui se balance et le nom du mode. Si tu veux, la grande carte s'ouvre directement avec les boutons Sonnerie, Vibreur et Muet pour changer tout de suite.
+Değişince büyük kart olarak aç	Open as big card on change	Bei Änderung als große Karte öffnen	Abrir como tarjeta grande al cambiar	Ouvrir en grande carte au changement
+Bluetooth ya da kablolu kulaklık bağlanınca ya da ayrılınca adının yanında haber verir.	Tells you with its name when Bluetooth or wired headphones connect or disconnect.	Meldet mit Namen, wenn Bluetooth- oder Kabelkopfhörer verbunden oder getrennt werden.	Avisa con su nombre cuando se conectan o desconectan auriculares Bluetooth o con cable.	Prévient avec leur nom quand des écouteurs Bluetooth ou filaires se connectent ou se déconnectent.
+Kilit açma	Unlock	Entsperren	Desbloqueo	Déverrouillage
+Kilidi açınca ada yanlara genişlemeden kameranın altına doğru biraz uzar, altta kilit açılır, sonra ada geri kameraya döner.	When you unlock, the island stretches a little down below the camera without widening, a padlock opens at the bottom, then the island goes back to the camera.	Beim Entsperren dehnt sich die Insel etwas nach unten, ohne breiter zu werden, unten öffnet sich ein Schloss, dann kehrt sie zur Kamera zurück.	Al desbloquear, la isla se alarga un poco hacia abajo sin ensancharse, un candado se abre abajo y luego vuelve a la cámara.	Au déverrouillage, l'île s'allonge un peu vers le bas sans s'élargir, un cadenas s'ouvre en bas, puis l'île revient à la caméra.
+Aşağı uzama	Downward stretch	Dehnung nach unten	Alargamiento hacia abajo	Allongement vers le bas
+Ses seviyesi	Volume	Lautstärke	Volumen	Volume
+Ses tuşlarına basınca adada ses çubuğu görünür. Deneysel: bazı telefonlarda sistemin kendi ses çubuğu da çıkar.	Pressing the volume keys shows a volume bar on the island. Experimental: on some phones the system's own volume bar also appears.	Beim Drücken der Lautstärketasten erscheint ein Balken auf der Insel. Experimentell: auf manchen Handys erscheint auch der System-Balken.	Al pulsar los botones de volumen aparece una barra en la isla. Experimental: en algunos teléfonos también sale la barra del sistema.	Appuyer sur les touches de volume affiche une barre sur l'île. Expérimental : sur certains téléphones la barre du système apparaît aussi.
+Modlar ve rutinler	Modes and routines	Modi und Routinen	Modos y rutinas	Modes et routines
+Bir mod açılınca, mod değişince ya da bir rutin çalışınca kameranın etrafında tepeden başlayan bir halka saat yönünde döner. Sonra ada aşağı uzar ve modun simgesi görünür, sonra ada küçülür ve halka tepeye doğru sağdan sola geri sarılır. Halkanın rengi modun simgesinden alınır. Samsung'un Modlar ve Rutinler uygulamasının bildirimlerinden ve Rahatsız Etmeyin modundan anlar.	When a mode turns on or changes, or a routine runs, a ring starting at the top spins clockwise around the camera. Then the island stretches down and shows the mode's icon, then shrinks and the ring winds back to the top. The ring color comes from the mode's icon. It works from Samsung's Modes and Routines notifications and Do Not Disturb.	Wenn ein Modus startet oder wechselt oder eine Routine läuft, dreht sich ein Ring von oben im Uhrzeigersinn um die Kamera. Dann dehnt sich die Insel nach unten und zeigt das Modussymbol, danach schrumpft sie und der Ring läuft zurück nach oben. Die Ringfarbe kommt vom Modussymbol. Erkannt wird es über Samsungs Modi und Routinen sowie Nicht stören.	Cuando se activa o cambia un modo, o se ejecuta una rutina, un anillo que empieza arriba gira en sentido horario alrededor de la cámara. Luego la isla se alarga hacia abajo y muestra el icono del modo, después se encoge y el anillo vuelve hacia arriba. El color del anillo sale del icono del modo. Funciona con las notificaciones de Modos y rutinas de Samsung y con No molestar.	Quand un mode s'active ou change, ou qu'une routine s'exécute, un anneau partant du haut tourne dans le sens horaire autour de la caméra. Puis l'île s'allonge vers le bas et affiche l'icône du mode, ensuite elle rétrécit et l'anneau revient vers le haut. La couleur vient de l'icône du mode. Cela fonctionne avec les notifications Modes et routines de Samsung et Ne pas déranger.
+Halka	Ring	Ring	Anillo	Anneau
+Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor.	When an app starts using the microphone, a mic icon shows first, then the island shrinks to the camera and a red ring lights up around it. During a call the call ring is shown. Android doesn't say which app is using it.	Wenn eine App das Mikrofon nutzt, erscheint zuerst ein Mikrofonsymbol, dann schrumpft die Insel auf die Kamera und ein roter Ring leuchtet. Während eines Anrufs wird der Anrufring gezeigt. Android verrät nicht, welche App es nutzt.	Cuando una app empieza a usar el micrófono, primero sale un icono de micrófono, luego la isla se encoge a la cámara y se enciende un anillo rojo. Durante una llamada se muestra el anillo de llamada. Android no dice qué app lo usa.	Quand une appli utilise le micro, une icône micro s'affiche d'abord, puis l'île se réduit à la caméra et un anneau rouge s'allume. Pendant un appel, l'anneau d'appel est affiché. Android ne dit pas quelle appli l'utilise.
+Renk	Color	Farbe	Color	Couleur
+Halka nabız gibi atsın	Ring pulses	Ring pulsiert	El anillo late	L'anneau pulse
+Bir uygulama kamerayı açınca kameranın etrafında mavi halka yanar. Video çekerken mikrofon halkası yerine bu görünür.	When an app opens the camera, a blue ring lights up around it. While filming video this shows instead of the microphone ring.	Wenn eine App die Kamera öffnet, leuchtet ein blauer Ring. Beim Filmen erscheint er statt des Mikrofonrings.	Cuando una app abre la cámara, se enciende un anillo azul alrededor. Al grabar vídeo aparece en lugar del anillo del micrófono.	Quand une appli ouvre la caméra, un anneau bleu s'allume autour. En filmant, il remplace l'anneau du micro.
+Kamera kullanılınca göster	Show when the camera is used	Bei Kameranutzung anzeigen	Mostrar al usar la cámara	Afficher quand la caméra est utilisée
+Kamera ve mikrofon birlikteyken dönme hızı	Spin speed when camera and mic are both on	Drehgeschwindigkeit bei Kamera und Mikrofon zusammen	Velocidad de giro con cámara y micrófono a la vez	Vitesse de rotation avec caméra et micro ensemble
+Her parçanın payı	Share of each segment	Anteil jedes Segments	Parte de cada segmento	Part de chaque segment
+İkisi birden kullanılınca halka kırmızı (mikrofon) ve mavi (kamera) parçalardan oluşur ve döner. Hız 0'da durur.	When both are in use, the ring is made of red (microphone) and blue (camera) segments and spins. At speed 0 it stops.	Werden beide genutzt, besteht der Ring aus roten (Mikrofon) und blauen (Kamera) Segmenten und dreht sich. Bei 0 steht er still.	Si se usan los dos, el anillo tiene segmentos rojos (micrófono) y azules (cámara) y gira. A velocidad 0 se detiene.	Quand les deux sont utilisés, l'anneau a des segments rouges (micro) et bleus (caméra) et tourne. À 0 il s'arrête.
+Halkanın uçları yuvarlak (bütün halkalarda)	Rounded ring ends (all rings)	Abgerundete Ringenden (alle Ringe)	Extremos redondeados (todos los anillos)	Extrémités arrondies (tous les anneaux)
+Kamera halkasını dene	Try the camera ring	Kameraring testen	Probar el anillo de cámara	Essayer l'anneau caméra
+Kamera ve mikrofon birlikte dene	Try camera and mic together	Kamera und Mikrofon zusammen testen	Probar cámara y micrófono juntos	Essayer caméra et micro ensemble
+Boştayken dokunma	Tap when idle	Tippen im Ruhezustand	Toque en reposo	Toucher au repos
+Ada boştayken dokununca saat ve pil yüzdesi kısa süre görünür.	Tapping the idle island briefly shows the time and battery percentage.	Tippen auf die ruhende Insel zeigt kurz Uhrzeit und Akkustand.	Al tocar la isla en reposo se ven un momento la hora y la batería.	Toucher l'île au repos affiche brièvement l'heure et la batterie.
+Tuş takımı (numara çevir)	Keypad (dial a number)	Tastenfeld (Nummer wählen)	Teclado (marcar un número)	Clavier (composer un numéro)
+● Ada çalışıyor	● Island is running	● Insel läuft	● La isla está activa	● L'île fonctionne
+● Yedek modda çalışıyor	● Running in backup mode	● Läuft im Ersatzmodus	● Funcionando en modo de respaldo	● Fonctionne en mode secours
+● Ada kapalı: İzinler'e bak	● Island is off: check Permissions	● Insel aus: Berechtigungen prüfen	● Isla apagada: revisa Permisos	● Île désactivée : vois Autorisations
+İzinler	Permissions	Berechtigungen	Permisos	Autorisations
+Genel	General	Allgemein	General	Général
+Açık / kapalı, kilit ekranı, panel, titreşim	On / off, lock screen, panel, vibration	An / aus, Sperrbildschirm, Leiste, Vibration	Activar / desactivar, pantalla de bloqueo, panel, vibración	Activer / désactiver, écran verrouillé, volet, vibration
+Boyut ve konum	Size and position	Größe und Position	Tamaño y posición	Taille et position
+Konum, kamera ve ekran boyutu kalibrasyonu	Position, camera and screen size calibration	Position, Kamera und Bildschirmkalibrierung	Posición, cámara y calibración de pantalla	Position, caméra et calibrage de l'écran
+Boştayken	When idle	Im Ruhezustand	En reposo	Au repos
+Normal	Normal	Normal	Normal	Normal
+Küçük	Small	Klein	Pequeña	Petite
+Gizli	Hidden	Versteckt	Oculta	Masquée
+Renkler	Colors	Farben	Colores	Couleurs
+Ada rengi, vurgu, saydamlık, kenar ışığı	Island color, accent, opacity, edge glow	Inselfarbe, Akzent, Deckkraft, Randleuchten	Color de la isla, acento, opacidad, brillo del borde	Couleur de l'île, accent, opacité, lueur du bord
+Animasyon	Animation	Animation	Animación	Animation
+Hız %	Speed %	Tempo %	Velocidad %	Vitesse %
+, yaylanma %	, bounce %	, Federung %	, rebote %	, rebond %
+Özellikler	Features	Funktionen	Funciones	Fonctions
+Bildirimler	Notifications	Benachrichtigungen	Notificaciones	Notifications
+Afiş, genişleyen kart, gizleme	Banner, expanding card, hiding	Banner, aufklappende Karte, Ausblenden	Banner, tarjeta expandible, ocultar	Bannière, carte extensible, masquage
+Kapak, ekolayzır, kontroller	Cover, equalizer, controls	Cover, Equalizer, Steuerung	Carátula, ecualizador, controles	Pochette, égaliseur, commandes
+Dolma animasyonu, yüzde, sıcaklık	Charging animation, percentage, temperature	Ladeanimation, Prozent, Temperatur	Animación de carga, porcentaje, temperatura	Animation de charge, pourcentage, température
+%20, %10 ve %5 uyarısı	20%, 10% and 5% warning	Warnung bei 20%, 10% und 5%	Aviso al 20%, 10% y 5%	Alerte à 20%, 10% et 5%
+Kalan süre, kronometre	Time left, stopwatch	Restzeit, Stoppuhr	Tiempo restante, cronómetro	Temps restant, chronomètre
+Sıradaki dönüş ve mesafe	Next turn and distance	Nächste Abbiegung und Entfernung	Próximo giro y distancia	Prochain virage et distance
+Görüşme süresi	Call duration	Anrufdauer	Duración de la llamada	Durée d'appel
+İndirmeler	Downloads	Downloads	Descargas	Téléchargements
+İlerleme halkası	Progress ring	Fortschrittsring	Anillo de progreso	Anneau de progression
+Zil, titreşim, sessiz	Ring, vibrate, mute	Klingeln, Vibration, stumm	Sonido, vibración, silencio	Sonnerie, vibreur, muet
+Bağlanınca / ayrılınca	On connect / disconnect	Beim Verbinden / Trennen	Al conectar / desconectar	À la connexion / déconnexion
+Açılma animasyonu	Unlock animation	Entsperranimation	Animación de desbloqueo	Animation de déverrouillage
+Mikrofon ve kamera	Microphone and camera	Mikrofon und Kamera	Micrófono y cámara	Micro et caméra
+Kırmızı ve mavi halka	Red and blue ring	Roter und blauer Ring	Anillo rojo y azul	Anneau rouge et bleu
+Kamerada dönen halka ve modun simgesi	Spinning camera ring and mode icon	Drehender Kameraring und Modussymbol	Anillo giratorio y icono del modo	Anneau tournant et icône du mode
+Deneysel	Experimental	Experimentell	Experimental	Expérimental
+Saat ve pil	Time and battery	Uhrzeit und Akku	Hora y batería	Heure et batterie
+Diğer	Other	Sonstiges	Otros	Autres
+Güncellemeler	Updates	Updates	Actualizaciones	Mises à jour
+Sürüm 	Version 	Version 	Versión 	Version 
+Hareketler	Gestures	Gesten	Gestos	Gestes
+Dokun, basılı tut, kaydır	Tap, hold, swipe	Tippen, halten, wischen	Tocar, mantener, deslizar	Toucher, maintenir, glisser
+Varsayılanlara dön	Restore defaults	Standard wiederherstellen	Restaurar valores	Rétablir les valeurs
+Tüm ayarları sıfırla	Reset all settings	Alle Einstellungen zurücksetzen	Restablecer todos los ajustes	Réinitialiser tous les réglages
+Tüm ayarlar varsayılana dönsün mü?	Reset all settings to default?	Alle Einstellungen zurücksetzen?	¿Restablecer todos los ajustes?	Réinitialiser tous les réglages ?
+Evet	Yes	Ja	Sí	Oui
+Hepsi tamam	All set	Alles erledigt	Todo listo	Tout est prêt
+ izin eksik	 permission(s) missing	 Berechtigung(en) fehlen	 permiso(s) pendiente(s)	 autorisation(s) manquante(s)
+Bildirim	Notification	Benachrichtigung	Notificación	Notification
+Müzik	Music	Musik	Música	Musique
+Sessiz mod	Silent mode	Lautlos	Modo silencio	Mode silencieux
+Açık	On	An	Activado	Activé
+Dene	Try	Testen	Probar	Essayer
+Küçük görünüm (afiş)	Small view (banner)	Kleine Ansicht (Banner)	Vista pequeña (banner)	Petite vue (bannière)
+Küçük görünüm	Small view	Kleine Ansicht	Vista pequeña	Petite vue
+Sadece bu özelliğin küçük hâli. Boyut ve konum sayfasındaki genel küçük ada ayarıyla çarpılır. Kaydırıcıyı bırakınca adada denenir.	Only this feature's small state. It's multiplied by the general small island setting on the Size and position page. Release the slider to try it on the island.	Nur der kleine Zustand dieser Funktion. Wird mit der allgemeinen Einstellung auf der Seite Größe und Position multipliziert. Regler loslassen, um es auf der Insel zu testen.	Solo el estado pequeño de esta función. Se multiplica por el ajuste general de isla pequeña en Tamaño y posición. Suelta el control para probarlo en la isla.	Seulement l'état réduit de cette fonction. Il est multiplié par le réglage général de la page Taille et position. Relâche le curseur pour l'essayer sur l'île.
+Süre	Duration	Dauer	Duración	Durée
+Görünme süresi	Display time	Anzeigedauer	Tiempo visible	Durée d'affichage
+Açılan kart kaç saniye açık kalsın	How long the opened card stays (seconds)	Wie lange die geöffnete Karte bleibt (Sekunden)	Cuánto tiempo sigue abierta la tarjeta (segundos)	Durée d'ouverture de la carte (secondes)
+Küçük hâlin görünme süresi aşağıdaki seçeneklerde.	The small state's display time is in the options below.	Die Anzeigedauer des kleinen Zustands steht in den Optionen unten.	El tiempo del estado pequeño está en las opciones de abajo.	La durée de l'état réduit est dans les options ci-dessous.
+Açılan kart	Opened card	Geöffnete Karte	Tarjeta abierta	Carte ouverte
+Köşe yuvarlaklığı	Corner rounding	Eckenrundung	Redondeo de esquinas	Arrondi des coins
+Saydamlık	Opacity	Deckkraft	Opacidad	Opacité
+Bu özelliği varsayılana döndür	Reset this feature to default	Diese Funktion zurücksetzen	Restablecer esta función	Réinitialiser cette fonction
+Kameraya uzaklık (bütün halkalar)	Distance to camera (all rings)	Abstand zur Kamera (alle Ringe)	Distancia a la cámara (todos los anillos)	Distance à la caméra (tous les anneaux)
+Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.	The phone may report the camera hole a bit larger than it is. If there's a gap at 0, go negative and the ring moves closer to the hole.	Das Handy meldet das Kameraloch manchmal etwas größer. Bleibt bei 0 eine Lücke, ins Minus ziehen, dann rückt der Ring näher.	El teléfono puede indicar el hueco de la cámara algo más grande. Si queda espacio en 0, baja a negativo y el anillo se acerca.	Le téléphone peut indiquer un trou de caméra un peu plus grand. S'il reste un écart à 0, passe en négatif et l'anneau se rapproche.
+Halka kalınlığı (bütün halkalar)	Ring thickness (all rings)	Ringdicke (alle Ringe)	Grosor del anillo (todos)	Épaisseur de l'anneau (tous)
+Varsayılan arama uygulaması	Default phone app	Standard-Telefon-App	App de teléfono predeterminada	Appli téléphone par défaut
+Canlı Ada'yı varsayılan arama uygulaması yap	Make Canlı Ada the default phone app	Canlı Ada als Standard-Telefon-App festlegen	Hacer de Canlı Ada la app de teléfono predeterminada	Faire de Canlı Ada l'appli téléphone par défaut
+Seçince aramalar Canlı Ada'dan geçer: gelen aramayı ada gösterir, adaya dokununca tam ekran arama ekranı açılır (sessiz, tuş takımı, hoparlör / ses çıkışı, beklet, arama ekle, birleştir, kapat). Numara çevirmek için ana sayfadaki "Tuş takımı" düğmesine bas. Geri almak için Ayarlar > Uygulamalar > Varsayılan uygulamalar > Telefon uygulamasından Samsung'un uygulamasını seç. Arama kaydını Android başka uygulamalara açmıyor.	Once chosen, calls go through Canlı Ada: the island shows incoming calls, and tapping it opens a full-screen call screen (mute, keypad, speaker / audio output, hold, add call, merge, hang up). To dial, press the "Keypad" button on the main page. To undo, pick Samsung's app under Settings > Apps > Default apps > Phone app. Android doesn't share call history with other apps.	Danach laufen Anrufe über Canlı Ada: die Insel zeigt eingehende Anrufe, Tippen öffnet einen Vollbild-Anrufbildschirm (stumm, Tastenfeld, Lautsprecher / Audioausgabe, halten, Anruf hinzufügen, zusammenführen, auflegen). Zum Wählen die Taste "Tastenfeld" auf der Startseite drücken. Zum Rückgängigmachen unter Einstellungen > Apps > Standard-Apps > Telefon-App die Samsung-App wählen. Android gibt die Anrufliste nicht an andere Apps weiter.	Al elegirla, las llamadas pasan por Canlı Ada: la isla muestra las llamadas entrantes y al tocarla se abre una pantalla de llamada completa (silencio, teclado, altavoz / salida de audio, retener, añadir llamada, combinar, colgar). Para marcar, pulsa el botón "Teclado" de la página principal. Para deshacerlo, elige la app de Samsung en Ajustes > Aplicaciones > Aplicaciones predeterminadas > Teléfono. Android no comparte el historial de llamadas con otras apps.	Une fois choisie, les appels passent par Canlı Ada : l'île affiche les appels entrants, et la toucher ouvre un écran d'appel plein écran (muet, clavier, haut-parleur / sortie audio, attente, ajouter un appel, fusionner, raccrocher). Pour composer, appuie sur le bouton "Clavier" de la page principale. Pour annuler, choisis l'appli Samsung dans Paramètres > Applications > Applications par défaut > Téléphone. Android ne partage pas l'historique d'appels avec d'autres applis.
+Şu an varsayılan arama uygulaması Canlı Ada.	Canlı Ada is the default phone app right now.	Canlı Ada ist gerade die Standard-Telefon-App.	Canlı Ada es ahora la app de teléfono predeterminada.	Canlı Ada est actuellement l'appli téléphone par défaut.
+Şu an varsayılan arama uygulaması başka bir uygulama.	Another app is the default phone app right now.	Gerade ist eine andere App die Standard-Telefon-App.	Ahora otra app es la de teléfono predeterminada.	Une autre appli est actuellement l'appli téléphone par défaut.
+Tuş takımını aç	Open keypad	Tastenfeld öffnen	Abrir teclado	Ouvrir le clavier
+Kamerada halka	Ring on the camera	Ring an der Kamera	Anillo en la cámara	Anneau sur la caméra
+Halka dışa doğru hızlıca açılsın (ada genişlemez)	Ring pops outward quickly (island doesn't widen)	Ring öffnet sich schnell nach außen (Insel wird nicht breiter)	El anillo se abre rápido hacia fuera (la isla no se ensancha)	L'anneau s'ouvre vite vers l'extérieur (l'île ne s'élargit pas)
+Tek renk halka (seçilen renk)	Single-color ring (chosen color)	Einfarbiger Ring (gewählte Farbe)	Anillo de un color (el elegido)	Anneau d'une couleur (celle choisie)
+Gelen aramada yeni görünüm (solda reddet, sağda cevapla)	New incoming call look (decline left, answer right)	Neue Ansicht für Anrufe (links ablehnen, rechts annehmen)	Nuevo aspecto de llamada entrante (rechazar a la izquierda, contestar a la derecha)	Nouvel aspect d'appel entrant (refuser à gauche, répondre à droite)
+Gelen arama genişliği	Incoming call width	Breite bei eingehendem Anruf	Ancho de llamada entrante	Largeur de l'appel entrant
+Gelen arama yüksekliği	Incoming call height	Höhe bei eingehendem Anruf	Altura de llamada entrante	Hauteur de l'appel entrant
+Gelen aramayı dene	Try an incoming call	Eingehenden Anruf testen	Probar llamada entrante	Essayer un appel entrant
+Senin tarafın, sağ yarı (tek renkte bütün halka)	Your side, right half (whole ring when single-color)	Deine Seite, rechte Hälfte (ganzer Ring bei einfarbig)	Tu lado, mitad derecha (todo el anillo si es de un color)	Ton côté, moitié droite (anneau entier si une couleur)
+Karşı taraf, sol yarı	Other side, left half	Gegenseite, linke Hälfte	La otra persona, mitad izquierda	L'autre personne, moitié gauche
+Sağda arayanın fotoğrafı	Caller photo on the right	Anruferfoto rechts	Foto de quien llama a la derecha	Photo de l'appelant à droite
+Fotoğraf boyutu	Photo size	Fotogröße	Tamaño de foto	Taille de la photo
+Aramada ada kameranın soluna doğru genişler, orada sessize al düğmesi durur. Dokununca mikrofon kapanır ya da açılır.	During a call the island extends to the left of the camera, where a mute button sits. Tap it to turn the microphone off or on.	Während eines Anrufs wird die Insel links von der Kamera breiter, dort sitzt eine Stummtaste. Tippen schaltet das Mikrofon aus oder ein.	Durante una llamada la isla se amplía a la izquierda de la cámara, donde hay un botón de silencio. Tócalo para apagar o encender el micrófono.	Pendant un appel, l'île s'étend à gauche de la caméra, où se trouve un bouton muet. Touche-le pour couper ou rétablir le micro.
+Aramayı kapatma izni ver	Allow ending calls	Auflegen erlauben	Permitir colgar llamadas	Autoriser à raccrocher
+Telefon aramasının bildiriminde kapatma düğmesi yoksa, karttaki kırmızı düğme bu izinle aramayı kapatır.	If the phone call's notification has no hang-up button, the red button on the card ends the call with this permission.	Hat die Anrufbenachrichtigung keine Auflegen-Taste, beendet die rote Taste auf der Karte mit dieser Berechtigung den Anruf.	Si la notificación de la llamada no tiene botón de colgar, el botón rojo de la tarjeta cuelga con este permiso.	Si la notification d'appel n'a pas de bouton raccrocher, le bouton rouge de la carte raccroche grâce à cette autorisation.
+Şarjdayken kameranın etrafında halka	Ring around the camera while charging	Ring um die Kamera beim Laden	Anillo alrededor de la cámara al cargar	Anneau autour de la caméra en charge
+Açıkken ada kamera boyutunda kalır, kameranın etrafında pil seviyesiyle dolan bir halka yanar. Kapalıyken aşağıdaki stil kullanılır.	When on, the island stays camera-sized and a ring fills with the battery level around the camera. When off, the style below is used.	Wenn an, bleibt die Insel kameragroß und ein Ring füllt sich mit dem Akkustand. Wenn aus, gilt der Stil unten.	Si está activado, la isla queda del tamaño de la cámara y un anillo se llena con la batería. Si no, se usa el estilo de abajo.	Activé, l'île garde la taille de la caméra et un anneau se remplit selon la batterie. Désactivé, le style ci-dessous est utilisé.
+Halkanın sağında yüzde	Percentage right of the ring	Prozent rechts vom Ring	Porcentaje a la derecha del anillo	Pourcentage à droite de l'anneau
+Halka parıldasın	Ring shimmers	Ring schimmert	El anillo brilla	L'anneau scintille
+Diğer stil (halka kapalıyken ve takınca açılan afişte)	Other style (when the ring is off and in the plug-in banner)	Anderer Stil (bei Ring aus und im Einsteck-Banner)	Otro estilo (con el anillo desactivado y en el banner al enchufar)	Autre style (anneau désactivé et bannière au branchement)
+Pil	Battery	Akku	Batería	Batterie
+Dalga	Wave	Welle	Ola	Vague
+Dalga: adanın içi pil seviyesine kadar dalgalı bir sıvıyla dolar.	Wave: the island fills with a wavy liquid up to the battery level.	Welle: die Insel füllt sich bis zum Akkustand mit einer welligen Flüssigkeit.	Ola: la isla se llena de un líquido ondulado hasta el nivel de batería.	Vague : l'île se remplit d'un liquide ondulé jusqu'au niveau de batterie.
+Süper hızlı şarjda rengi kendiliğinden değiştir	Change color automatically on super fast charging	Farbe beim Superschnellladen automatisch ändern	Cambiar el color con carga superrápida	Changer la couleur en charge ultra rapide
+Süper hızlı şarj rengi	Super fast charging color	Farbe für Superschnellladen	Color de carga superrápida	Couleur de charge ultra rapide
+Şarj cihazı yaklaşık 20 W ve üstünü verince halka, yüzde ve pil bu renge döner, kartta "Süper hızlı şarj" yazar. Takınca birkaç saniye sonra anlaşılır.	When the charger gives about 20 W or more, the ring, percentage and battery turn this color and the card says "Super fast charging". It's detected a few seconds after plugging in.	Liefert das Ladegerät etwa 20 W oder mehr, werden Ring, Prozent und Akku in dieser Farbe gezeigt und die Karte zeigt "Superschnellladen". Erkannt wird es einige Sekunden nach dem Einstecken.	Cuando el cargador da unos 20 W o más, el anillo, el porcentaje y la batería cambian a este color y la tarjeta dice "Carga superrápida". Se detecta unos segundos después de enchufar.	Quand le chargeur fournit environ 20 W ou plus, l'anneau, le pourcentage et la batterie passent à cette couleur et la carte affiche "Charge ultra rapide". C'est détecté quelques secondes après le branchement.
+Süper hızlı sayılma sınırı	Super fast threshold	Schwelle für Superschnell	Umbral de superrápida	Seuil ultra rapide
+Ölçüm\n	Diagnostics\n	Diagnose\n	Diagnóstico\n	Diagnostic\n
+Süper hızlı şarjı dene	Try super fast charging	Superschnellladen testen	Probar carga superrápida	Essayer la charge ultra rapide
+Yüzdeyi göster	Show percentage	Prozent anzeigen	Mostrar porcentaje	Afficher le pourcentage
+Dolma süresini göster	Show time to full	Zeit bis voll anzeigen	Mostrar tiempo hasta llenarse	Afficher le temps restant
+Şarjdayken adada kalsın	Stay on the island while charging	Beim Laden auf der Insel bleiben	Quedarse en la isla al cargar	Rester sur l'île en charge
+Takınca görünme süresi	Display time when plugged in	Anzeigedauer beim Einstecken	Tiempo visible al enchufar	Durée d'affichage au branchement
+Takınca titreşim	Vibrate when plugged in	Vibration beim Einstecken	Vibrar al enchufar	Vibrer au branchement
+Takınca ses	Sound when plugged in	Ton beim Einstecken	Sonido al enchufar	Son au branchement
+Durum	Status	Status	Estado	État
+Bildirim erişimini aç	Turn on notification access	Benachrichtigungszugriff einschalten	Activar acceso a notificaciones	Activer l'accès aux notifications
+Bildirim erişimini kapatıp tekrar aç	Turn notification access off and on again	Benachrichtigungszugriff aus- und wieder einschalten	Desactivar y volver a activar el acceso	Désactiver puis réactiver l'accès
+Yeni bildirim gelince ada genişleyip uygulama simgesi, başlık ve yazıyla afiş olur. Dokununca bildirim doğrudan açılır, basılı tutunca büyük kart açılır (yanıt ve düğmeler), yukarı kaydırınca gizlenir, sola kaydırınca silinir.	When a new notification arrives, the island expands into a banner with the app icon, title and text. Tap opens the notification directly, hold opens the big card (reply and buttons), swipe up hides it, swipe left deletes it.	Bei einer neuen Benachrichtigung wird die Insel zum Banner mit App-Symbol, Titel und Text. Tippen öffnet sie direkt, Halten öffnet die große Karte (Antwort und Tasten), nach oben wischen blendet aus, nach links wischen löscht.	Al llegar una notificación, la isla se convierte en un banner con el icono, título y texto. Tocar la abre directamente, mantener abre la tarjeta grande (respuesta y botones), deslizar arriba la oculta y a la izquierda la borra.	Quand une notification arrive, l'île devient une bannière avec l'icône, le titre et le texte. Toucher l'ouvre directement, maintenir ouvre la grande carte (réponse et boutons), glisser vers le haut la masque, à gauche la supprime.
+Sistemin açılır bildirim balonunu gizle	Hide the system's pop-up notification	Systembanner für Benachrichtigungen ausblenden	Ocultar la notificación emergente del sistema	Masquer la notification flottante du système
+Bildirim sadece adada açılır. Bildirim panelinde Canlı Ada'nın sessiz bir kopyası kalır, dokununca ve yanıt düğmeleriyle aynı yere gider.	The notification pops up only on the island. A silent copy from Canlı Ada stays in the notification panel; tapping it and its reply buttons go to the same place.	Die Benachrichtigung erscheint nur auf der Insel. In der Leiste bleibt eine stille Kopie von Canlı Ada; Tippen und Antworttasten führen an dieselbe Stelle.	La notificación solo aparece en la isla. En el panel queda una copia silenciosa de Canlı Ada; tocarla y sus botones de respuesta llevan al mismo sitio.	La notification ne s'affiche que sur l'île. Une copie silencieuse de Canlı Ada reste dans le volet ; la toucher et ses boutons de réponse mènent au même endroit.
+Kilitliyken içeriği gizle	Hide content when locked	Inhalt im gesperrten Zustand ausblenden	Ocultar contenido con bloqueo	Masquer le contenu si verrouillé
+Kalıcı bildirimleri de göster	Also show ongoing notifications	Auch dauerhafte Benachrichtigungen zeigen	Mostrar también notificaciones fijas	Afficher aussi les notifications permanentes
+Sola kaydırınca bildirimi sil (yukarı kaydırmak sadece gizler)	Swipe left deletes the notification (swipe up only hides)	Nach links wischen löscht (nach oben blendet nur aus)	Deslizar a la izquierda borra (arriba solo oculta)	Glisser à gauche supprime (vers le haut masque seulement)
+Yok sayılan uygulamalar	Ignored apps	Ignorierte Apps	Apps ignoradas	Applis ignorées
+Adayı göster	Show the island	Insel anzeigen	Mostrar la isla	Afficher l'île
+Kilit ekranında göster	Show on lock screen	Auf dem Sperrbildschirm zeigen	Mostrar en la pantalla de bloqueo	Afficher sur l'écran verrouillé
+Yatay ekranda göster	Show in landscape	Im Querformat zeigen	Mostrar en horizontal	Afficher en paysage
+Bildirim paneli açılınca adayı gizle	Hide the island when the notification panel opens	Insel ausblenden, wenn die Leiste geöffnet ist	Ocultar la isla al abrir el panel	Masquer l'île quand le volet est ouvert
+Dokunmatik titreşim	Haptic feedback	Haptisches Feedback	Respuesta háptica	Retour haptique
+Ekran boyutu kalibrasyonu (taşmasın)	Screen size calibration (stay on screen)	Bildschirmkalibrierung (nicht überlaufen)	Calibración de pantalla (sin salirse)	Calibrage de l'écran (sans déborder)
+Yanlardan en az boşluk	Minimum side gap	Mindestabstand seitlich	Espacio mínimo lateral	Écart minimal sur les côtés
+Tepeden en az boşluk	Minimum top gap	Mindestabstand oben	Espacio mínimo superior	Écart minimal en haut
+Kartlar, afişler ve ada ekranın yanlarından ve tepesinden bu kadar içeride kalır, taşmaz. Halkalar her zaman kamerada durur. Kaydırıcıyı bırakınca adada denenir.	Cards, banners and the island stay this far inside the screen's sides and top, without overflowing. Rings always stay on the camera. Release the slider to try it on the island.	Karten, Banner und Insel bleiben so weit innerhalb der Ränder und laufen nicht über. Ringe bleiben immer an der Kamera. Regler loslassen, um es zu testen.	Las tarjetas, banners y la isla quedan así de dentro de los bordes y la parte superior, sin salirse. Los anillos siempre quedan en la cámara. Suelta el control para probarlo.	Les cartes, bannières et l'île restent à cette distance des bords et du haut, sans déborder. Les anneaux restent toujours sur la caméra. Relâche le curseur pour l'essayer.
+Kalibrasyon ekranını aç	Open calibration screen	Kalibrierung öffnen	Abrir pantalla de calibración	Ouvrir l'écran de calibrage
+Kameraya otomatik hizala	Auto align to camera	Automatisch an Kamera ausrichten	Alinear automáticamente con la cámara	Aligner automatiquement sur la caméra
+Kalibrasyon ekranında ada üstte canlı durur, oklarla piksel piksel kaydırırsın.	On the calibration screen the island stays live at the top and you move it pixel by pixel with arrows.	Auf dem Kalibrierbildschirm bleibt die Insel oben live, du verschiebst sie pixelgenau mit Pfeilen.	En la pantalla de calibración la isla queda en vivo arriba y la mueves píxel a píxel con flechas.	Sur l'écran de calibrage, l'île reste en direct en haut et tu la déplaces pixel par pixel avec les flèches.
+Ölçüler	Dimensions	Maße	Medidas	Dimensions
+Dikey konum	Vertical position	Vertikale Position	Posición vertical	Position verticale
+Yatay konum	Horizontal position	Horizontale Position	Posición horizontal	Position horizontale
+Büyürken kamerayı örtme payı	Camera overlap when growing	Kameraüberdeckung beim Wachsen	Solape con la cámara al crecer	Recouvrement de la caméra en grandissant
+Etkinlikteki genişlik	Width with activity	Breite bei Aktivität	Ancho con actividad	Largeur en activité
+Etkinlikteki yükseklik	Height with activity	Höhe bei Aktivität	Altura con actividad	Hauteur en activité
+Açılınca kart genişliği (genel)	Opened card width (general)	Breite der geöffneten Karte (allgemein)	Ancho de tarjeta abierta (general)	Largeur de carte ouverte (général)
+Açılınca kart yüksekliği (genel)	Opened card height (general)	Höhe der geöffneten Karte (allgemein)	Altura de tarjeta abierta (general)	Hauteur de carte ouverte (général)
+Küçük ada (kamera boyutundaki görünüm)	Small island (camera-sized view)	Kleine Insel (kameragroße Ansicht)	Isla pequeña (vista del tamaño de la cámara)	Petite île (vue à la taille de la caméra)
+Adanın küçük hâllerinin hepsine uygulanır: zamanlayıcı, kulaklık, zil gibi küçük görünümler ve kameraya oturan müzik, şarj, mikrofon, arama, indirme halkaları. Halka hep kamerada kalır. Kaydırıcıyı bırakınca adada deneme çıkar.	Applies to all the island's small states: small views like timer, headphones and sound mode, and the music, charging, microphone, call and download rings on the camera. The ring always stays on the camera. Release the slider to see a demo on the island.	Gilt für alle kleinen Zustände: kleine Ansichten wie Timer, Kopfhörer, Tonmodus und die Musik-, Lade-, Mikrofon-, Anruf- und Downloadringe an der Kamera. Der Ring bleibt immer an der Kamera. Regler loslassen zeigt eine Demo.	Se aplica a todos los estados pequeños: vistas pequeñas como temporizador, auriculares y sonido, y los anillos de música, carga, micrófono, llamada y descarga en la cámara. El anillo siempre queda en la cámara. Suelta el control para ver una demo.	S'applique à tous les états réduits : petites vues comme minuteur, écouteurs, sonnerie, et les anneaux musique, charge, micro, appel et téléchargement sur la caméra. L'anneau reste toujours sur la caméra. Relâche le curseur pour voir une démo.
+Normal: ada hep görünür. Küçük: sadece kameranın etrafında küçük bir daire. Gizli: boştayken görünmez, bir şey olunca açılır.	Normal: the island is always visible. Small: just a small circle around the camera. Hidden: invisible when idle, opens when something happens.	Normal: die Insel ist immer sichtbar. Klein: nur ein kleiner Kreis um die Kamera. Versteckt: im Ruhezustand unsichtbar, öffnet sich bei Ereignissen.	Normal: la isla siempre se ve. Pequeña: solo un círculo alrededor de la cámara. Oculta: invisible en reposo, aparece cuando pasa algo.	Normale : l'île est toujours visible. Petite : juste un petit cercle autour de la caméra. Masquée : invisible au repos, s'ouvre quand il se passe quelque chose.
+Ada rengi	Island color	Inselfarbe	Color de la isla	Couleur de l'île
+Vurgu rengi	Accent color	Akzentfarbe	Color de acento	Couleur d'accent
+Kenar ışığı	Edge glow	Randleuchten	Brillo del borde	Lueur du bord
+Müzikte kapak rengini kullan	Use cover color for music	Coverfarbe bei Musik nutzen	Usar color de la carátula en música	Couleur de la pochette pour la musique
+Hız	Speed	Tempo	Velocidad	Vitesse
+Yaylanma	Bounce	Federung	Rebote	Rebond
+Hareketli efektler (ekolayzır, nabız, parıltı)	Moving effects (equalizer, pulse, shimmer)	Bewegte Effekte (Equalizer, Puls, Schimmer)	Efectos en movimiento (ecualizador, pulso, brillo)	Effets animés (égaliseur, pulsation, scintillement)
+Hız ve yaylanmayı bırakınca adada deneme bildirimi çıkar, farkı hemen görürsün.	Releasing the speed or bounce slider shows a test notification on the island so you see the difference right away.	Beim Loslassen von Tempo oder Federung erscheint eine Testbenachrichtigung, so siehst du den Unterschied sofort.	Al soltar velocidad o rebote sale una notificación de prueba y ves la diferencia enseguida.	Relâcher vitesse ou rebond affiche une notification test pour voir la différence tout de suite.
+Şu anki sürüm: 	Current version: 	Aktuelle Version: 	Versión actual: 	Version actuelle : 
+Şimdi denetle	Check now	Jetzt prüfen	Comprobar ahora	Vérifier maintenant
+Denetleniyor…	Checking…	Wird geprüft…	Comprobando…	Vérification…
+En son sürümü kullanıyorsun.	You're on the latest version.	Du hast die neueste Version.	Tienes la última versión.	Tu as la dernière version.
+ (Depodaki sürüm: 	 (Version in repo: 	 (Version im Repo: 	 (Versión en el repositorio: 	 (Version du dépôt : 
+Yeni sürüm: 	New version: 	Neue Version: 	Nueva versión: 	Nouvelle version : 
+Açılışta ve günde bir kez kendiliğinden denetle	Check automatically on launch and once a day	Beim Start und einmal täglich automatisch prüfen	Comprobar al abrir y una vez al día	Vérifier au lancement et une fois par jour
+✓ Güncelleme kurma izni var	✓ Allowed to install updates	✓ Darf Updates installieren	✓ Permiso para instalar actualizaciones	✓ Autorisé à installer les mises à jour
+Güncelleme kurma iznini ver	Allow installing updates	Installation von Updates erlauben	Permitir instalar actualizaciones	Autoriser l'installation des mises à jour
+Yeni sürümler GitHub'daki 	New versions come from the GitHub repo 	Neue Versionen kommen aus dem GitHub-Repo 	Las nuevas versiones vienen del repositorio de GitHub 	Les nouvelles versions viennent du dépôt GitHub 
+ deposundan gelir (depo herkese açık olmalı). Kurulumu Android her seferinde senden onaylatır.	 (the repo must be public). Android asks you to confirm each install.	 (das Repo muss öffentlich sein). Android lässt dich jede Installation bestätigen.	 (debe ser público). Android te pide confirmar cada instalación.	 (il doit être public). Android te demande de confirmer chaque installation.
+• Dokun: büyüt / küçült\n• Basılı tut: her özellikte büyük kartı aç (boştayken saat ve pil kartı)\n	• Tap: expand / shrink\n• Hold: open the big card for any feature (time and battery card when idle)\n	• Tippen: vergrößern / verkleinern\n• Halten: große Karte jeder Funktion öffnen (im Ruhezustand Uhrzeit und Akku)\n	• Tocar: ampliar / reducir\n• Mantener: abrir la tarjeta grande de cada función (en reposo, hora y batería)\n	• Toucher : agrandir / réduire\n• Maintenir : ouvrir la grande carte de chaque fonction (au repos, heure et batterie)\n
+• Büyük kart açıkken basılı tut: uygulamayı aç\n	• Hold while the big card is open: open the app\n	• Halten bei geöffneter großer Karte: App öffnen\n	• Mantener con la tarjeta grande abierta: abrir la app\n	• Maintenir quand la grande carte est ouverte : ouvrir l'appli\n
+• Zamanlayıcı, arama, indirme kartlarında bildirimin kendi düğmeleri (duraklat, durdur...) çıkar\n	• Timer, call and download cards show the notification's own buttons (pause, stop...)\n	• Timer-, Anruf- und Downloadkarten zeigen die Tasten der Benachrichtigung (Pause, Stopp...)\n	• Las tarjetas de temporizador, llamada y descarga muestran los botones de la notificación (pausa, detener...)\n	• Les cartes minuteur, appel et téléchargement affichent les boutons de la notification (pause, arrêt...)\n
+• Yukarı kaydır: kapat\n• Aşağı kaydır: büyüt\n• Müzikte sola / sağa kaydır: sonraki / önceki\n	• Swipe up: close\n• Swipe down: expand\n• In music swipe left / right: next / previous\n	• Nach oben wischen: schließen\n• Nach unten wischen: vergrößern\n• Bei Musik links / rechts wischen: weiter / zurück\n	• Deslizar arriba: cerrar\n• Deslizar abajo: ampliar\n• En música deslizar izquierda / derecha: siguiente / anterior\n	• Glisser vers le haut : fermer\n• Glisser vers le bas : agrandir\n• En musique glisser gauche / droite : suivant / précédent\n
+• Yandaki baloncuğa dokun: iki etkinliğin yerini değiştir	• Tap the side bubble: swap the two activities	• Seitliche Blase antippen: die beiden Aktivitäten tauschen	• Toca la burbuja lateral: intercambia las dos actividades	• Touche la bulle latérale : échange les deux activités
+● Ada yedek modda çalışıyor (erişilebilirliği açarsan daha iyi olur)	● Island is running in backup mode (turn on accessibility for better results)	● Insel läuft im Ersatzmodus (Bedienungshilfe einschalten ist besser)	● La isla funciona en modo de respaldo (mejor si activas la accesibilidad)	● L'île fonctionne en mode secours (mieux avec l'accessibilité activée)
+● Ada kapalı: aşağıdaki izinleri ver	● Island is off: grant the permissions below	● Insel aus: Berechtigungen unten erteilen	● Isla apagada: concede los permisos de abajo	● Île désactivée : accorde les autorisations ci-dessous
+Kısıtlı ayarlar (önce bu)	Restricted settings (do this first)	Eingeschränkte Einstellungen (zuerst)	Ajustes restringidos (primero esto)	Paramètres restreints (d'abord)
+Telefon izin vermezse: Uygulama bilgisi → sağ üst ⋮ → Kısıtlı ayarlara izin ver	If the phone won't allow it: App info → top right ⋮ → Allow restricted settings	Wenn das Handy es nicht erlaubt: App-Info → oben rechts ⋮ → Eingeschränkte Einstellungen zulassen	Si el teléfono no lo permite: Información de la app → arriba a la derecha ⋮ → Permitir ajustes restringidos	Si le téléphone refuse : Infos sur l'appli → en haut à droite ⋮ → Autoriser les paramètres restreints
+Erişilebilirlik (ana izin)	Accessibility (main permission)	Bedienungshilfe (Hauptberechtigung)	Accesibilidad (permiso principal)	Accessibilité (autorisation principale)
+Yüklü uygulamalar → Canlı Ada → aç. Adayı durum çubuğunun üstüne çizer.	Installed apps → Canlı Ada → on. Draws the island over the status bar.	Installierte Apps → Canlı Ada → an. Zeichnet die Insel über die Statusleiste.	Apps instaladas → Canlı Ada → activar. Dibuja la isla sobre la barra de estado.	Applis installées → Canlı Ada → activer. Dessine l'île au-dessus de la barre d'état.
+Bildirim erişimi	Notification access	Benachrichtigungszugriff	Acceso a notificaciones	Accès aux notifications
+Bildirimler, müzik, zamanlayıcı ve aramalar için.	For notifications, music, timers and calls.	Für Benachrichtigungen, Musik, Timer und Anrufe.	Para notificaciones, música, temporizadores y llamadas.	Pour les notifications, la musique, les minuteurs et les appels.
+Bildirim gönderme	Post notifications	Benachrichtigungen senden	Enviar notificaciones	Envoyer des notifications
+Sistem balonunu gizlerken bildirimin panelde kalması için.	So the notification stays in the panel while the system pop-up is hidden.	Damit die Benachrichtigung in der Leiste bleibt, wenn das Systembanner ausgeblendet ist.	Para que la notificación siga en el panel al ocultar la emergente del sistema.	Pour que la notification reste dans le volet quand la bulle système est masquée.
+Rahatsız Etmeyin erişimi	Do Not Disturb access	Zugriff auf Nicht stören	Acceso a No molestar	Accès à Ne pas déranger
+Zil kartındaki Sessiz düğmesi için.	For the Mute button on the sound mode card.	Für die Stumm-Taste auf der Tonmodus-Karte.	Para el botón Silencio de la tarjeta de sonido.	Pour le bouton Muet de la carte sonnerie.
+Pil kısıtlaması yok	No battery restriction	Keine Akkubeschränkung	Sin restricción de batería	Aucune restriction de batterie
+Telefonun adayı kapatmaması için.	So the phone doesn't shut the island down.	Damit das Handy die Insel nicht beendet.	Para que el teléfono no cierre la isla.	Pour que le téléphone ne ferme pas l'île.
+Diğer uygulamaların üstünde (yedek)	Display over other apps (backup)	Über anderen Apps einblenden (Ersatz)	Mostrar sobre otras apps (respaldo)	Afficher par-dessus les applis (secours)
+Erişilebilirliği açmazsan ada bununla çalışır.	If you don't turn on accessibility, the island runs with this.	Ohne Bedienungshilfe läuft die Insel damit.	Si no activas la accesibilidad, la isla funciona con esto.	Si tu n'actives pas l'accessibilité, l'île fonctionne avec ceci.
+✓ Açık	✓ On	✓ An	✓ Activado	✓ Activé
+Bu uygulamaların bildirimleri adada görünmesin	Don't show these apps' notifications on the island	Benachrichtigungen dieser Apps nicht auf der Insel zeigen	No mostrar en la isla las notificaciones de estas apps	Ne pas afficher les notifications de ces applis sur l'île
+Gönder	Send	Senden	Enviar	Envoyer
+Güncelleme dosyasına ulaşılamadı (GitHub deposu herkese açık olmalı).	Couldn't reach the update file (the GitHub repo must be public).	Update-Datei nicht erreichbar (das GitHub-Repo muss öffentlich sein).	No se pudo acceder al archivo de actualización (el repositorio de GitHub debe ser público).	Fichier de mise à jour inaccessible (le dépôt GitHub doit être public).
+GitHub yanıt vermedi (	GitHub didn't respond (	GitHub hat nicht geantwortet (	GitHub no respondió (	GitHub n'a pas répondu (
+İnternete bağlanılamadı.	Couldn't connect to the internet.	Keine Internetverbindung.	No se pudo conectar a internet.	Connexion internet impossible.
+Yeni sürüm var: 	New version available: 	Neue Version verfügbar: 	Nueva versión disponible: 	Nouvelle version disponible : 
+ indirilip kurulsun mu? Şu anki sürüm: 	 – download and install? Current version: 	 herunterladen und installieren? Aktuelle Version: 	 ¿descargar e instalar? Versión actual: 	 : télécharger et installer ? Version actuelle : 
+. Android kurulumu bir kez daha onaylamanı isteyecek.	. Android will ask you to confirm the install once more.	. Android fragt noch einmal nach einer Bestätigung.	. Android te pedirá confirmar la instalación una vez más.	. Android te demandera de confirmer l'installation.
+Güncelle	Update	Aktualisieren	Actualizar	Mettre à jour
+Sonra	Later	Später	Más tarde	Plus tard
+Önce Canlı Ada'ya "bilinmeyen uygulamaları yükleme" izni ver, sonra tekrar Güncelle'ye bas.	First give Canlı Ada the "install unknown apps" permission, then press Update again.	Gib Canlı Ada zuerst die Berechtigung "Unbekannte Apps installieren" und drücke dann erneut Aktualisieren.	Primero da a Canlı Ada el permiso "instalar apps desconocidas" y luego pulsa Actualizar otra vez.	Donne d'abord à Canlı Ada l'autorisation "installer des applis inconnues", puis appuie à nouveau sur Mettre à jour.
+İndiriliyor…	Downloading…	Wird heruntergeladen…	Descargando…	Téléchargement…
+Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç.	Couldn't open the installer. Open the file from Downloads.	Installer konnte nicht geöffnet werden. Öffne die Datei unter Downloads.	No se pudo abrir el instalador. Abre el archivo desde Descargas.	Impossible d'ouvrir l'installateur. Ouvre le fichier depuis Téléchargements.
+İndirme başarısız oldu.	Download failed.	Download fehlgeschlagen.	La descarga falló.	Le téléchargement a échoué.
+Reddet	Decline	Ablehnen	Rechazar	Refuser
+Cevapla	Answer	Annehmen	Contestar	Répondre
+Yanıtla	Reply	Antworten	Responder	Répondre

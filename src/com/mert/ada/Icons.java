@@ -13,7 +13,7 @@ final class Icons {
             PLAY = 7, PAUSE = 8, NEXT = 9, PREV = 10, TIMER = 11, PHONE = 12, DOWN = 13, VOLUME = 14,
             BLUETOOTH = 15, CLOCK = 16, BATTERY_LOW = 17, CHECK = 18,
             PILL = 19, SIZE = 20, PALETTE = 21, WAVE = 22, GEAR = 23, HAND = 24, SHIELD = 25, RESET = 26, MIC = 27,
-            MIC_OFF = 28, STOP = 29, CLOSE = 30, PHONE_DOWN = 31, SPEAKER = 32, CAMERA = 33;
+            MIC_OFF = 28, STOP = 29, CLOSE = 30, PHONE_DOWN = 31, SPEAKER = 32, CAMERA = 33, NAV = 34;
 
     private static final Path P = new Path();
     private static final RectF R = new RectF();
@@ -156,6 +156,15 @@ final class Icons {
                 c.restore();
                 break;
             }
+            case NAV:
+                // navigasyon oku: yukarı bakan, alt ortası çentikli
+                P.moveTo(cx, cy - h * 0.85f);
+                P.lineTo(cx + h * 0.65f, cy + h * 0.8f);
+                P.lineTo(cx, cy + h * 0.42f);
+                P.lineTo(cx - h * 0.65f, cy + h * 0.8f);
+                P.close();
+                c.drawPath(P, f);
+                break;
             case DOWN:
                 c.drawLine(cx, cy - h * 0.8f, cx, cy + h * 0.35f, st);
                 c.drawLine(cx - h * 0.45f, cy - h * 0.05f, cx, cy + h * 0.4f, st);

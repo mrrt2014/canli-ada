@@ -59,7 +59,7 @@ public class ReplyActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.END);
         Button cancel = new Button(this);
-        cancel.setText("Vazgeç");
+        cancel.setText(L.t("Vazgeç"));
         cancel.setAllCaps(false);
         cancel.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -68,7 +68,7 @@ public class ReplyActivity extends Activity {
             }
         });
         Button send = new Button(this);
-        send.setText("Gönder");
+        send.setText(L.t("Gönder"));
         send.setAllCaps(false);
         send.setOnClickListener(new View.OnClickListener() {
             @Override

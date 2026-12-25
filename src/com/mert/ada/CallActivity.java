@@ -97,12 +97,12 @@ public class CallActivity extends Activity {
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         LinearLayout r1 = row(), r2 = row();
-        bMute = new RoundBtn(this, Icons.MIC, "Sessiz");
-        bKeys = new RoundBtn(this, RoundBtn.KEYPAD, "Tuş takımı");
-        bSpeaker = new RoundBtn(this, Icons.SPEAKER, "Hoparlör");
-        bHold = new RoundBtn(this, Icons.PAUSE, "Beklet");
-        bAdd = new RoundBtn(this, RoundBtn.ADD, "Arama ekle");
-        bMerge = new RoundBtn(this, RoundBtn.MERGE, "Birleştir");
+        bMute = new RoundBtn(this, Icons.MIC, L.t("Sessiz"));
+        bKeys = new RoundBtn(this, RoundBtn.KEYPAD, L.t("Tuş takımı"));
+        bSpeaker = new RoundBtn(this, Icons.SPEAKER, L.t("Hoparlör"));
+        bHold = new RoundBtn(this, Icons.PAUSE, L.t("Beklet"));
+        bAdd = new RoundBtn(this, RoundBtn.ADD, L.t("Arama ekle"));
+        bMerge = new RoundBtn(this, RoundBtn.MERGE, L.t("Birleştir"));
         r1.addView(cell(bMute));
         r1.addView(cell(bKeys));
         r1.addView(cell(bSpeaker));
@@ -142,7 +142,7 @@ public class CallActivity extends Activity {
         rb.addView(ans, new LinearLayout.LayoutParams(dp(76), dp(76)));
         ringRow.addView(rb);
         TextView msg = text(15, 0xFFB8C0CC);
-        msg.setText("Mesajla reddet");
+        msg.setText(L.t("Mesajla reddet"));
         msg.setPadding(dp(16), dp(22), dp(16), dp(8));
         ringRow.addView(msg);
         col.addView(ringRow, new LinearLayout.LayoutParams(-1, -2));
@@ -250,7 +250,7 @@ public class CallActivity extends Activity {
     private void refresh() {
         Call c = CallService.primary();
         if (c == null) {
-            status.setText("Arama bitti");
+            status.setText(L.t("Arama bitti"));
             h.postDelayed(new Runnable() {
                 @Override
                 public void run() {
@@ -279,13 +279,13 @@ public class CallActivity extends Activity {
             ct = c.getDetails().getConnectTimeMillis();
         } catch (Throwable ignored) {
         }
-        if (ringing) status.setText("Gelen arama");
-        else if (st == Call.STATE_HOLDING) status.setText("Beklemede");
+        if (ringing) status.setText(L.t("Gelen arama"));
+        else if (st == Call.STATE_HOLDING) status.setText(L.t("Beklemede"));
         else if (st == Call.STATE_ACTIVE && ct > 0) {
             long s = Math.max(0, (System.currentTimeMillis() - ct) / 1000);
             status.setText(s >= 3600 ? String.format(Locale.US, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
                     : String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
-        } else status.setText("Aranıyor…");
+        } else status.setText(L.t("Aranıyor…"));
         // düğme durumları
         bMute.on = CallService.muted();
         bMute.icon = Icons.MIC;
@@ -295,13 +295,13 @@ public class CallActivity extends Activity {
         int route = CallService.route();
         boolean bt = (CallService.routes() & CallAudioState.ROUTE_BLUETOOTH) != 0;
         bSpeaker.icon = route == CallAudioState.ROUTE_BLUETOOTH ? Icons.BLUETOOTH : route == CallAudioState.ROUTE_WIRED_HEADSET ? Icons.HEADPHONES : Icons.SPEAKER;
-        bSpeaker.label = bt ? "Ses çıkışı" : "Hoparlör";
+        bSpeaker.label = bt ? L.t("Ses çıkışı") : L.t("Hoparlör");
         bSpeaker.on = route == CallAudioState.ROUTE_SPEAKER || route == CallAudioState.ROUTE_BLUETOOTH;
         bSpeaker.tint = true;
         boolean canHold = c.getDetails().can(Call.Details.CAPABILITY_HOLD) || st == Call.STATE_HOLDING;
         bHold.enabled = canHold;
         bHold.on = st == Call.STATE_HOLDING;
-        bHold.label = st == Call.STATE_HOLDING ? "Devam et" : "Beklet";
+        bHold.label = st == Call.STATE_HOLDING ? L.t("Devam et") : L.t("Beklet");
         bMerge.enabled = CallService.calls.size() > 1;
         bKeys.on = keypad.getVisibility() == View.VISIBLE;
         for (RoundBtn x : new RoundBtn[]{bMute, bKeys, bSpeaker, bHold, bAdd, bMerge}) x.sync();
@@ -311,12 +311,12 @@ public class CallActivity extends Activity {
         final int m = CallService.routes();
         final List<String> names = new ArrayList<>();
         final List<Integer> vals = new ArrayList<>();
-        if ((m & CallAudioState.ROUTE_EARPIECE) != 0) { names.add("Telefon"); vals.add(CallAudioState.ROUTE_EARPIECE); }
-        if ((m & CallAudioState.ROUTE_SPEAKER) != 0) { names.add("Hoparlör"); vals.add(CallAudioState.ROUTE_SPEAKER); }
-        if ((m & CallAudioState.ROUTE_WIRED_HEADSET) != 0) { names.add("Kablolu kulaklık"); vals.add(CallAudioState.ROUTE_WIRED_HEADSET); }
+        if ((m & CallAudioState.ROUTE_EARPIECE) != 0) { names.add(L.t("Telefon")); vals.add(CallAudioState.ROUTE_EARPIECE); }
+        if ((m & CallAudioState.ROUTE_SPEAKER) != 0) { names.add(L.t("Hoparlör")); vals.add(CallAudioState.ROUTE_SPEAKER); }
+        if ((m & CallAudioState.ROUTE_WIRED_HEADSET) != 0) { names.add(L.t("Kablolu kulaklık")); vals.add(CallAudioState.ROUTE_WIRED_HEADSET); }
         if ((m & CallAudioState.ROUTE_BLUETOOTH) != 0) { names.add("Bluetooth"); vals.add(CallAudioState.ROUTE_BLUETOOTH); }
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle("Ses çıkışı")
+                .setTitle(L.t("Ses çıkışı"))
                 .setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface di, int w) {
@@ -326,9 +326,9 @@ public class CallActivity extends Activity {
     }
 
     private void rejectWithMessage() {
-        final String[] msgs = {"Şu an konuşamıyorum, sonra ararım.", "Toplantıdayım, mesaj atar mısın?", "Yoldayım, birazdan ararım."};
+        final String[] msgs = {L.t("Şu an konuşamıyorum, sonra ararım."), L.t("Toplantıdayım, mesaj atar mısın?"), L.t("Yoldayım, birazdan ararım.")};
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle("Mesajla reddet")
+                .setTitle(L.t("Mesajla reddet"))
                 .setItems(msgs, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface di, int w) {
@@ -392,7 +392,7 @@ public class CallActivity extends Activity {
             k.addView(row);
         }
         TextView hide = text(15, 0xFFB8C0CC);
-        hide.setText("Gizle");
+        hide.setText(L.t("Gizle"));
         hide.setPadding(0, dp(10), 0, 0);
         hide.setOnClickListener(new View.OnClickListener() {
             @Override

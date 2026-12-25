@@ -41,7 +41,7 @@ public class DialerActivity extends Activity {
         num.setSingleLine(true);
         root.addView(num, new LinearLayout.LayoutParams(-1, -2));
         TextView del = new TextView(this);
-        del.setText("Sil");
+        del.setText(L.t("Sil"));
         del.setTextSize(15);
         del.setTextColor(0xFFB8C0CC);
         del.setPadding(dp(16), dp(10), dp(16), dp(18));

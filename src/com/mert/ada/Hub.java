@@ -42,6 +42,7 @@ final class Hub {
     static boolean calibrating;
 
     static Hub get(Context c) {
+        L.init(c);
         if (inst == null) inst = new Hub(c.getApplicationContext());
         return inst;
     }
@@ -240,6 +241,7 @@ final class Hub {
             if (a.type == Act.MIC && a.cam && (!Prefs.b(app, Prefs.F_CAM) || hasVisibleCall())) continue;
             if (a.type == Act.MIC && !a.cam && (!Prefs.b(app, Prefs.F_MIC) || hasVisibleCall() || camShown())) continue;
             if (a.type == Act.TIMER && !Prefs.b(app, Prefs.F_TIMER)) continue;
+            if (a.type == Act.NAV && !Prefs.b(app, Prefs.F_NAV)) continue;
             if (a.type == Act.PROGRESS && !Prefs.b(app, Prefs.F_PROGRESS)) continue;
             l.add(a);
         }
@@ -279,7 +281,7 @@ final class Hub {
 
     void showTemp(Act a, long ms) {
         // özelliğin kendi görünme süresi ayarlandıysa onu kullan (bildirim ve şarjın kendi süre ayarları var)
-        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 16 && Prefs.sp(app).contains("dt" + a.type)) {
+        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 17 && Prefs.sp(app).contains("dt" + a.type)) {
             ms = Prefs.i(app, "dt" + a.type) * 100L;
         }
         a.until = SystemClock.uptimeMillis() + ms;
@@ -306,8 +308,8 @@ final class Hub {
                 a.key = "update";
                 a.pkg = app.getPackageName();
                 a.appIcon = appIcon(a.pkg);
-                a.title = "Canlı Ada " + newer + " hazır";
-                a.text = "Güncellemek için dokun";
+                a.title = L.t("Canlı Ada ") + newer + L.t(" hazır");
+                a.text = L.t("Güncellemek için dokun");
                 a.side = "Canlı Ada";
                 a.color = Prefs.i(app, Prefs.ACCENT);
                 Intent i = new Intent(app, MainActivity.class);
@@ -401,8 +403,8 @@ final class Hub {
                     a.key = "mic";
                     a.icon = Icons.MIC;
                     a.color = 0xFFFF453A;
-                    a.title = "Mikrofon kullanımda";
-                    a.text = "Bir uygulama mikrofonu kullanıyor";
+                    a.title = L.t("Mikrofon kullanımda");
+                    a.text = L.t("Bir uygulama mikrofonu kullanıyor");
                     a.since = SystemClock.uptimeMillis();
                     a.priority = 38;
                     live.put(a.key, a);
@@ -432,11 +434,11 @@ final class Hub {
             mode = am.getMode();
         } catch (Throwable ignored) {
         }
-        return "Ölçüm\nKayıt yapan: " + (n < 0 ? "okunamadı" : String.valueOf(n))
-                + (recording ? " (biri Canlı Ada'nın ses ölçümü)" : "")
-                + "\nGörüşme modu: " + (mode == AudioManager.MODE_IN_CALL ? "telefon araması" : mode == AudioManager.MODE_IN_COMMUNICATION ? "internet araması" : "yok")
-                + "\nAdada mikrofon: " + (micActive ? "açık" : "kapalı")
-                + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "")
+        return L.t("Ölçüm\nKayıt yapan: ") + (n < 0 ? L.t("okunamadı") : String.valueOf(n))
+                + (recording ? L.t(" (biri Canlı Ada'nın ses ölçümü)") : "")
+                + L.t("\nGörüşme modu: ") + (mode == AudioManager.MODE_IN_CALL ? L.t("telefon araması") : mode == AudioManager.MODE_IN_COMMUNICATION ? L.t("internet araması") : "yok")
+                + L.t("\nAdada mikrofon: ") + (micActive ? L.t("açık") : L.t("kapalı"))
+                + (micActive && hasVisibleCall() ? L.t(" (arama halkası gösteriliyor)") : "")
                 + "\n" + camDiag()
 ;
     }
@@ -494,7 +496,7 @@ final class Hub {
         h.removeCallbacks(camOff);
         if (on) {
             if (live.containsKey("cam")) return;
-            live.put("cam", camAct("cam", "Bir uygulama kamerayı kullanıyor"));
+            live.put("cam", camAct("cam", L.t("Bir uygulama kamerayı kullanıyor")));
             scheduleIntro();
             refresh();
         } else if (live.containsKey("cam")) {
@@ -508,7 +510,7 @@ final class Hub {
         a.key = key;
         a.icon = Icons.CAMERA;
         a.color = Prefs.i(app, Prefs.CAM_COLOR);
-        a.title = "Kamera kullanımda";
+        a.title = L.t("Kamera kullanımda");
         a.text = text;
         a.since = SystemClock.uptimeMillis();
         a.priority = 39;
@@ -531,7 +533,7 @@ final class Hub {
             refresh();
             return;
         }
-        live.put(k, camAct(k, "Deneme: bir uygulama kamerayı kullanıyor"));
+        live.put(k, camAct(k, L.t("Deneme: bir uygulama kamerayı kullanıyor")));
         scheduleIntro();
         h.postDelayed(new Runnable() {
             @Override
@@ -543,8 +545,8 @@ final class Hub {
     }
 
     String camDiag() {
-        return "Kullanılan kamera: " + (camsBusy.isEmpty() ? "yok" : String.valueOf(camsBusy.size()))
-                + (camWatching ? "" : " (izlenemiyor)");
+        return L.t("Kullanılan kamera: ") + (camsBusy.isEmpty() ? "yok" : String.valueOf(camsBusy.size()))
+                + (camWatching ? "" : L.t(" (izlenemiyor)"));
     }
 
     boolean hasVisibleCall() {
@@ -661,9 +663,9 @@ final class Hub {
             for (android.media.audiofx.Visualizer v : appVis.values()) la = Math.max(la, visLevel(v));
             float both = Math.max(lv, la);
             float el = echoLevel(); // hoparlörden gelen karşı taraf (yankı farkı)
-            visDiag = "genel çıkış " + Math.round(lv * 100) + "%, uygulama oturumu "
-                    + (appVis.isEmpty() ? "bulunamadı" : Math.round(la * 100) + "%")
-                    + ", hoparlör yankısı " + (el < 0 ? "ölçülmüyor" : Math.round(el * 100) + "%");
+            visDiag = L.t("genel çıkış ") + Math.round(lv * 100) + L.t("%, uygulama oturumu ")
+                    + (appVis.isEmpty() ? L.t("bulunamadı") : Math.round(la * 100) + "%")
+                    + L.t(", hoparlör yankısı ") + (el < 0 ? L.t("ölçülmüyor") : Math.round(el * 100) + "%");
             // sessizlikteki taban gürültüsü çıkarılır (kırmızı hep uzun duruyordu), sonra otomatik kazanç
             if (both < otherFloor) otherFloor = both;
             else otherFloor += (both - otherFloor) * 0.002f;
@@ -923,6 +925,24 @@ final class Hub {
         otherLevel = -1f;
     }
 
+    static boolean isNavPkg(String p) {
+        return p != null && (p.equals("com.google.android.apps.maps") || p.equals("com.waze") || p.equals("ru.yandex.yandexnavi")
+                || p.equals("ru.yandex.yandexmaps") || p.equals("com.here.app.maps") || p.equals("com.sygic.aura")
+                || p.startsWith("net.osmand") || p.equals("com.mapfactor.navigator") || p.equals("com.tomtom.gplay.navapp")
+                || p.equals("app.organicmaps") || p.equals("com.mapswithme.maps.pro") || p.equals("com.google.android.apps.mapslite"));
+    }
+
+    /** Navigasyon yazısından mesafe ("250 m", "1,2 km", "0.3 mi"); bulunamazsa başlık */
+    static String navDistance(String title, String text) {
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s?(km|m|mi|ft|yd|м|км)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+        for (String s : new String[]{title, text}) {
+            if (s == null) continue;
+            java.util.regex.Matcher mt = p.matcher(s);
+            if (mt.find()) return mt.group(1) + " " + mt.group(2);
+        }
+        return title == null ? "" : (title.length() > 12 ? title.substring(0, 11) + "…" : title);
+    }
+
     private Drawable callPhoto(Notification n) {
         try {
             Object person = n.extras.get("android.callPerson");
@@ -1035,7 +1055,7 @@ final class Hub {
         else if (temp != null && expandedKey.equals(temp.key)) type = temp.type;
         else if (live.get(expandedKey) != null) type = live.get(expandedKey).type;
         else if (charge != null && expandedKey.equals(charge.key)) type = Act.CHARGE;
-        long ms = type > 0 && type < 16 ? Prefs.i(app, "xt" + type) * 100L : 8000;
+        long ms = type > 0 && type < 17 ? Prefs.i(app, "xt" + type) * 100L : 8000;
         h.postDelayed(autoCollapse, Math.max(1500, ms));
     }
 
@@ -1139,12 +1159,12 @@ final class Hub {
         if (a == null || a.btns == null || index < 0 || index >= a.btns.size()) return;
         Act.Btn b = a.btns.get(index);
         if (a.tc != null && b.pi == null) {
-            String l = b.label.toLowerCase(new java.util.Locale("tr"));
+            String l = L.orig(b.label).toLowerCase(new java.util.Locale("tr"));
             telecomAction(a, l.contains("cevap") ? "answer" : l.contains("reddet") ? "reject" : "end");
             return;
         }
         if (a.type == Act.CALL && b.label != null) {
-            String l = b.label.toLowerCase(new java.util.Locale("tr"));
+            String l = L.orig(b.label).toLowerCase(new java.util.Locale("tr"));
             if (l.contains("sessiz") || l.contains("mute")) { // uygulamanın kendi sessiz düğmesi: simge de değişsin
                 mutedLocal = !l.contains("sesi aç") && !l.contains("unmute") ? !mutedLocal : false;
                 for (IslandView v : views) v.invalidate();
@@ -1198,7 +1218,7 @@ final class Hub {
             f.key = "ownTimerDone";
             f.pkg = app.getPackageName();
             f.appIcon = appIcon(f.pkg);
-            f.title = "Süre doldu";
+            f.title = L.t("Süre doldu");
             f.text = t.text;
             f.side = "Canlı Ada";
             f.color = 0xFFFFA43A;
@@ -1232,7 +1252,7 @@ final class Hub {
         a.appIcon = appIcon(a.pkg);
         a.icon = Icons.TIMER;
         a.color = 0xFFFFA43A;
-        a.title = "Zamanlayıcı";
+        a.title = L.t("Zamanlayıcı");
         a.text = fmtMin(ms);
         a.countDown = true;
         a.base = System.currentTimeMillis() + ms;
@@ -1253,7 +1273,7 @@ final class Hub {
         a.appIcon = appIcon(a.pkg);
         a.icon = Icons.CLOCK;
         a.color = 0xFF4FC3FF;
-        a.title = "Kronometre";
+        a.title = L.t("Kronometre");
         a.text = "Canlı Ada";
         a.countDown = false;
         a.base = System.currentTimeMillis();
@@ -1267,7 +1287,7 @@ final class Hub {
 
     private static String fmtMin(long ms) {
         long s = ms / 1000;
-        return s >= 60 ? (s / 60) + " dk" + (s % 60 > 0 ? " " + (s % 60) + " sn" : "") : s + " sn";
+        return s >= 60 ? (s / 60) + L.t(" dk") + (s % 60 > 0 ? " " + (s % 60) + L.t(" sn") : "") : s + L.t(" sn");
     }
 
     private void ownTimerCmd(int code) {
@@ -1445,7 +1465,7 @@ final class Hub {
                 Act b = new Act(Act.RINGER); // kısa bilgi: simge ve yazı
                 b.key = "lowPowerOn";
                 b.icon = Icons.BOLT;
-                b.side = "Düşük güç açık";
+                b.side = L.t("Düşük güç açık");
                 b.color = 0xFFFFD60A;
                 showTemp(b, 1800);
                 return;
@@ -1518,7 +1538,7 @@ final class Hub {
             boolean was = lastFilter > NotificationManager.INTERRUPTION_FILTER_ALL;
             boolean on = f > NotificationManager.INTERRUPTION_FILTER_ALL;
             lastFilter = f;
-            if (on && !was && Prefs.b(app, Prefs.F_MODE)) showMode("Rahatsız Etmeyin", null);
+            if (on && !was && Prefs.b(app, Prefs.F_MODE)) showMode(L.t("Rahatsız Etmeyin"), null);
         } catch (Throwable ignored) {
         }
     }
@@ -1547,7 +1567,7 @@ final class Hub {
             return;
         }
         for (int i = 0; a.btns != null && i < a.btns.size(); i++) {
-            String l = a.btns.get(i).label.toLowerCase(new java.util.Locale("tr"));
+            String l = L.orig(a.btns.get(i).label).toLowerCase(new java.util.Locale("tr"));
             if (l.contains("mute") || l.contains("sessiz")) {
                 action(a, i);
                 return;
@@ -1732,14 +1752,14 @@ final class Hub {
             }
             if (st == android.telecom.Call.STATE_RINGING) {
                 a.base = 0;
-                a.text = "Gelen arama";
+                a.text = L.t("Gelen arama");
                 a.btns.add(new Act.Btn("Reddet", null, null, 0xFFE5483D));
                 a.btns.add(new Act.Btn("Cevapla", null, null, 0xFF2FB862));
                 if (old == null || old.base != 0) expandedKey = key; // gelen aramada ada kendiliğinden açılır
             } else {
                 boolean wasRinging = old != null && old.base == 0;
                 a.base = st == android.telecom.Call.STATE_ACTIVE || st == android.telecom.Call.STATE_HOLDING ? (ct > 0 ? ct : System.currentTimeMillis()) : 0;
-                a.text = st == android.telecom.Call.STATE_HOLDING ? "Beklemede" : a.base > 0 ? "Arama sürüyor" : "Aranıyor…";
+                a.text = st == android.telecom.Call.STATE_HOLDING ? L.t("Beklemede") : a.base > 0 ? L.t("Arama sürüyor") : L.t("Aranıyor…");
                 a.btns.add(new Act.Btn("Kapat", null, null, 0xFFE5483D));
                 if (wasRinging && key.equals(expandedKey)) expandedKey = null; // cevaplanınca kameraya küçülür
                 if (wasRinging) a.since = SystemClock.uptimeMillis();
@@ -1933,18 +1953,18 @@ final class Hub {
     Act ringerAct(int m) {
         Act a = new Act(Act.RINGER);
         a.mode = m;
-        a.title = "Zil modu";
+        a.title = L.t("Zil modu");
         if (m == AudioManager.RINGER_MODE_SILENT) {
             a.icon = Icons.BELL_OFF;
-            a.side = "Sessiz";
+            a.side = L.t("Sessiz");
             a.color = 0xFFFF5A4E;
         } else if (m == AudioManager.RINGER_MODE_VIBRATE) {
             a.icon = Icons.VIBRATE;
-            a.side = "Titreşim";
+            a.side = L.t("Titreşim");
             a.color = 0xFFFFB443;
         } else {
             a.icon = Icons.BELL;
-            a.side = "Zil açık";
+            a.side = L.t("Zil açık");
             a.color = 0xFFFFFFFF;
         }
         return a;
@@ -1962,9 +1982,9 @@ final class Hub {
             a.icon = bt ? Icons.BLUETOOTH : Icons.HEADPHONES;
             CharSequence n = d.getProductName();
             String name = n == null ? "" : n.toString().trim();
-            if (name.isEmpty() || name.equalsIgnoreCase(android.os.Build.MODEL)) name = bt ? "Bluetooth" : "Kulaklık";
+            if (name.isEmpty() || name.equalsIgnoreCase(android.os.Build.MODEL)) name = bt ? "Bluetooth" : L.t("Kulaklık");
             a.title = name;
-            a.side = added ? "Bağlandı" : "Ayrıldı";
+            a.side = added ? L.t("Bağlandı") : L.t("Ayrıldı");
             a.color = added ? 0xFF5BE38C : 0xFFB0B0B8;
             showTemp(a, 2200);
             return;
@@ -1999,7 +2019,7 @@ final class Hub {
             if (pl > 0 && nowFull && !full && Prefs.b(app, Prefs.F_CHARGE)) {
                 Act a = chargeAct(true);
                 a.key = "chargeFull";
-                a.title = "Şarj doldu";
+                a.title = L.t("Şarj doldu");
                 showTemp(a, 2600);
             }
         }
@@ -2017,11 +2037,11 @@ final class Hub {
         a.color = Prefs.i(app, Prefs.CHARGE_COLOR);
         a.progress = level / 100f;
         a.side = "%" + Math.max(0, level);
-        a.title = full ? "Şarj doldu" : "Şarj oluyor";
-        String src = plugged == BatteryManager.BATTERY_PLUGGED_AC ? "Adaptör"
+        a.title = full ? L.t("Şarj doldu") : L.t("Şarj oluyor");
+        String src = plugged == BatteryManager.BATTERY_PLUGGED_AC ? L.t("Adaptör")
                 : plugged == BatteryManager.BATTERY_PLUGGED_USB ? "USB"
-                : plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS ? "Kablosuz" : "Kablo";
-        if (superFast()) src = "Süper hızlı şarj";
+                : plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS ? L.t("Kablosuz") : L.t("Kablo");
+        if (superFast()) src = L.t("Süper hızlı şarj");
         a.text = src + (temperature > 0 ? " · " + (temperature / 10) + "°C" : "");
         if (Prefs.b(app, Prefs.CHARGE_ETA) && !full) {
             try {
@@ -2029,7 +2049,7 @@ final class Hub {
                 long ms = (Long) bm.getClass().getMethod("computeChargeTimeRemaining").invoke(bm);
                 if (ms > 0) {
                     long min = Math.max(1, ms / 60000);
-                    a.text += " · " + (min >= 60 ? (min / 60) + " sa " + (min % 60) + " dk" : min + " dk") + "da dolar";
+                    a.text += " · " + String.format(L.t("%s içinde dolar"), min >= 60 ? (min / 60) + L.t(" sa ") + (min % 60) + L.t(" dk") : min + L.t(" dk"));
                 }
             } catch (Throwable ignored) {
             }
@@ -2106,12 +2126,12 @@ final class Hub {
 
     /** Şarj sayfası için: ölçülen güç, gerilim, akım ve telefonun ek şarj bilgileri */
     String chargeDiag() {
-        if (plugged <= 0) return "Şarjda değil.";
+        if (plugged <= 0) return L.t("Şarjda değil.");
         StringBuilder b = new StringBuilder();
-        b.append(String.format(java.util.Locale.US, "Şu an: %.1f W (%.2f V x %.2f A), en yüksek: %.1f W", diagW, diagV, diagA, diagPeakW));
-        if (diagMaxW > 0) b.append(String.format(java.util.Locale.US, "\nŞarj cihazı en fazla: %.1f W", diagMaxW));
-        b.append("\nSüper hızlı: ").append(superFast ? "evet" : "hayır").append(" (sınır ").append(Prefs.i(app, Prefs.SF_W)).append(" W)");
-        if (!diagExtras.isEmpty()) b.append("\nEk bilgiler: ").append(diagExtras);
+        b.append(String.format(java.util.Locale.US, L.t("Şu an: %.1f W (%.2f V x %.2f A), en yüksek: %.1f W"), diagW, diagV, diagA, diagPeakW));
+        if (diagMaxW > 0) b.append(String.format(java.util.Locale.US, L.t("\nŞarj cihazı en fazla: %.1f W"), diagMaxW));
+        b.append(L.t("\nSüper hızlı: ")).append(superFast ? "evet" : L.t("hayır")).append(L.t(" (sınır ")).append(Prefs.i(app, Prefs.SF_W)).append(" W)");
+        if (!diagExtras.isEmpty()) b.append(L.t("\nEk bilgiler: ")).append(diagExtras);
         return b.toString();
     }
 
@@ -2265,7 +2285,7 @@ final class Hub {
             if (!initial && !sig.equals(modeSeen.get(mk))) {
                 Drawable ic = largeIcon(n);
                 if (ic == null) ic = smallIcon(n, pkg);
-                showMode(mt.isEmpty() ? (mx.isEmpty() ? "Mod" : mx) : mt, ic);
+                showMode(mt.isEmpty() ? (mx.isEmpty() ? L.t("Mod") : mx) : mt, ic);
             }
             modeSeen.put(mk, sig);
             return;
@@ -2306,12 +2326,26 @@ final class Hub {
             a.color = 0xFF5BE38C;
             a.base = ringing ? 0 : (chrono || n.when > 0 ? n.when : 0);
             if (ringing) {
-                a.text = a.text.isEmpty() ? "Gelen arama" : a.text;
+                a.text = a.text.isEmpty() ? L.t("Gelen arama") : a.text;
                 expandedKey = key; // gelen aramada kart kendiliğinden açılır
             }
             a.priority = 40;
             live.put(key, a);
             scheduleIntro();
+            refresh();
+            return;
+        }
+        if (ongoing && (isNavPkg(pkg) || "navigation".equals(n.category))) {
+            // navigasyon: sıradaki dönüş ve mesafe (dönüş oku bildirimin büyük simgesinden)
+            Act a = liveAct(key, Act.NAV, sbn, title, text);
+            a.bigIcon = largeIcon(n);
+            a.icon = Icons.NAV;
+            a.color = 0xFF4C8DFF;
+            a.side = navDistance(title, text);
+            String sub = str(ex.getCharSequence(Notification.EXTRA_SUB_TEXT));
+            if (!sub.isEmpty()) a.text = a.text.isEmpty() ? sub : a.text + "\n" + sub;
+            a.priority = 25;
+            live.put(key, a);
             refresh();
             return;
         }
@@ -2369,7 +2403,7 @@ final class Hub {
         a.color = color != 0 && bright(color) ? color : Prefs.i(app, Prefs.ACCENT);
         if (Prefs.b(app, Prefs.F_PRIVATE) && locked()) {
             a.title = appName(pkg);
-            a.text = "Yeni bildirim";
+            a.text = L.t("Yeni bildirim");
             a.bigIcon = null;
         } else {
             a.title = title.isEmpty() ? appName(pkg) : title;
@@ -2428,7 +2462,7 @@ final class Hub {
     private void ensureCopyChannel(android.app.NotificationManager nm) throws Exception {
         Class<?> cls = Class.forName("android.app.NotificationChannel");
         Object ch = cls.getConstructor(String.class, CharSequence.class, int.class)
-                .newInstance(COPY_CHANNEL, "Adada gösterilen bildirimler", 2); // IMPORTANCE_LOW: sessiz, açılır balon yok
+                .newInstance(COPY_CHANNEL, L.t("Adada gösterilen bildirimler"), 2); // IMPORTANCE_LOW: sessiz, açılır balon yok
         nm.getClass().getMethod("createNotificationChannel", cls).invoke(nm, ch);
     }
 
@@ -2646,10 +2680,10 @@ final class Hub {
 
     /** Müzik ekranında gösterilen durum */
     String mediaStatus() {
-        if (notifService == null) return "Bildirim erişimi kapalı. Müziği görmek için gerekli: İzinler'den aç.";
-        if (mediaAct != null && !demoMedia) return "Şu an: " + mediaAct.title + " · " + appName(mediaAct.pkg);
-        if (media != null) return "Müzik uygulaması bulundu (" + appName(media.getPackageName()) + "), çalınca adada görünür.";
-        return "Şu an çalan müzik yok. Bir şarkı aç, adada görünür.";
+        if (notifService == null) return L.t("Bildirim erişimi kapalı. Müziği görmek için gerekli: İzinler'den aç.");
+        if (mediaAct != null && !demoMedia) return L.t("Şu an: ") + mediaAct.title + " · " + appName(mediaAct.pkg);
+        if (media != null) return L.t("Müzik uygulaması bulundu (") + appName(media.getPackageName()) + L.t("), çalınca adada görünür.");
+        return L.t("Şu an çalan müzik yok. Bir şarkı aç, adada görünür.");
     }
 
     private void updateMedia() {
@@ -2721,7 +2755,7 @@ final class Hub {
                 a.pkg = app.getPackageName();
                 a.appIcon = appIcon(a.pkg);
                 a.title = "Canlı Ada";
-                a.text = "Bu bir deneme bildirimi. Dokun: aç, basılı tut: büyük kart, yukarı kaydır: gizle, sola kaydır: sil.";
+                a.text = L.t("Bu bir deneme bildirimi. Dokun: aç, basılı tut: büyük kart, yukarı kaydır: gizle, sola kaydır: sil.");
                 a.side = "Canlı Ada";
                 a.color = Prefs.i(app, Prefs.ACCENT);
                 showTemp(a, Prefs.i(app, Prefs.NOTIF_SEC) * 1000L);
@@ -2757,8 +2791,8 @@ final class Hub {
                 a.key = k;
                 a.pkg = app.getPackageName();
                 a.appIcon = appIcon(a.pkg);
-                a.title = "Deneme zamanlayıcı";
-                a.text = "1 dakika";
+                a.title = L.t("Deneme zamanlayıcı");
+                a.text = L.t("1 dakika");
                 a.icon = Icons.TIMER;
                 a.color = 0xFFFFA43A;
                 a.base = System.currentTimeMillis() + 60000;
@@ -2791,7 +2825,7 @@ final class Hub {
                 a.pkg = "demo";
                 a.appIcon = appIcon(app.getPackageName());
                 a.title = "Gece Yolu";
-                a.side = "Deneme Sanatçısı";
+                a.side = L.t("Deneme Sanatçısı");
                 a.color = 0xFFB46CFF;
                 a.playing = true;
                 a.durMs = 214000;
@@ -2824,7 +2858,7 @@ final class Hub {
                 pa.key = k;
                 pa.pkg = app.getPackageName();
                 pa.appIcon = appIcon(pa.pkg);
-                pa.title = "Deneme indirmesi";
+                pa.title = L.t("Deneme indirmesi");
                 pa.text = "dosya.zip";
                 pa.icon = Icons.DOWN;
                 pa.color = Prefs.i(app, Prefs.ACCENT);
@@ -2858,8 +2892,8 @@ final class Hub {
             case Act.AUDIO:
                 a = new Act(Act.AUDIO);
                 a.icon = Icons.BLUETOOTH;
-                a.title = "Kulaklık";
-                a.side = "Bağlandı";
+                a.title = L.t("Kulaklık");
+                a.side = L.t("Bağlandı");
                 a.color = 0xFF5BE38C;
                 showTemp(a, 2200);
                 break;
@@ -2883,10 +2917,40 @@ final class Hub {
             case Act.INFO:
                 showInfo();
                 break;
+            case Act.NAV: {
+                final String k = "demoNav";
+                if (live.remove(k) != null) {
+                    refresh();
+                    break;
+                }
+                final Act na = new Act(Act.NAV);
+                na.key = k;
+                na.pkg = app.getPackageName();
+                na.appIcon = appIcon(na.pkg);
+                na.icon = Icons.NAV;
+                na.color = 0xFF4C8DFF;
+                na.title = L.t("300 m sonra sağa dön");
+                na.text = L.t("Deneme Caddesi") + "\n" + L.t("12 dk · 4,5 km");
+                na.side = "300 m";
+                na.priority = 25;
+                na.since = SystemClock.uptimeMillis();
+                live.put(k, na);
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.get(k) == na) {
+                            live.remove(k);
+                            refresh();
+                        }
+                    }
+                }, 12000);
+                refresh();
+                break;
+            }
             case Act.MODE: {
                 lastModeAt = 0;
                 Drawable ic = appIcon("com.samsung.android.app.routines");
-                showMode("Uyku", ic != null ? ic : appIcon(app.getPackageName()));
+                showMode(L.t("Uyku"), ic != null ? ic : appIcon(app.getPackageName()));
                 break;
             }
             case Act.MIC: {
@@ -2899,8 +2963,8 @@ final class Hub {
                 a.key = k;
                 a.icon = Icons.MIC;
                 a.color = 0xFFFF453A;
-                a.title = "Mikrofon kullanımda";
-                a.text = "Deneme: bir uygulama mikrofonu kullanıyor";
+                a.title = L.t("Mikrofon kullanımda");
+                a.text = L.t("Deneme: bir uygulama mikrofonu kullanıyor");
                 a.since = SystemClock.uptimeMillis();
                 a.priority = 38;
                 live.put(k, a);
@@ -2926,8 +2990,8 @@ final class Hub {
                 a.appIcon = appIcon(a.pkg);
                 a.icon = Icons.PHONE;
                 a.color = 0xFF5BE38C;
-                a.title = "Deneme Kişi";
-                a.text = "Arama sürüyor";
+                a.title = L.t("Deneme Kişi");
+                a.text = L.t("Arama sürüyor");
                 a.base = System.currentTimeMillis();
                 a.since = SystemClock.uptimeMillis();
                 a.priority = 40;
@@ -2966,8 +3030,8 @@ final class Hub {
         a.appIcon = appIcon(a.pkg);
         a.icon = Icons.PHONE;
         a.color = 0xFF5BE38C;
-        a.title = "Deneme Kişi";
-        a.text = "Gelen arama";
+        a.title = L.t("Deneme Kişi");
+        a.text = L.t("Gelen arama");
         a.base = 0;
         a.since = SystemClock.uptimeMillis();
         a.priority = 40;
@@ -2992,6 +3056,7 @@ final class Hub {
         boolean running = false;
         switch (type) {
             case Act.TIMER: running = live.containsKey("demoTimer"); break;
+            case Act.NAV: running = live.containsKey("demoNav"); break;
             case Act.MEDIA: running = demoMedia || mediaAct != null; break;
             case Act.PROGRESS: running = live.containsKey("demoProg"); break;
             case Act.MIC: running = live.containsKey("demoMic"); break;

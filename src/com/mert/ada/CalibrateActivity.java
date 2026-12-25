@@ -81,18 +81,18 @@ public class CalibrateActivity extends Activity {
         root.addView(panel, plp);
         setContentView(root);
 
-        TextView t = text("Kalibrasyon", 20, Color.WHITE, true);
+        TextView t = text(L.t("Kalibrasyon"), 20, Color.WHITE, true);
         panel.addView(t);
         TextView hint = text(Hub.peek() != null && Hub.peek().hasWindow()
-                ? "Ada üstte canlı. Oklarla kaydır, basılı tutunca hızlı gider. Mavi çizgi adanın kenarı, kesikli çerçeve bulunan kamera."
-                : "Ada şu an çalışmıyor. Önce ayarlardaki izinleri ver, sonra buraya dön.", 13, 0xFF9A9DA8, false);
+                ? L.t("Ada üstte canlı. Oklarla kaydır, basılı tutunca hızlı gider. Mavi çizgi adanın kenarı, kesikli çerçeve bulunan kamera.")
+                : L.t("Ada şu an çalışmıyor. Önce ayarlardaki izinleri ver, sonra buraya dön."), 13, 0xFF9A9DA8, false);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, dp(4), 0, dp(10));
         panel.addView(hint);
 
         // adım seçici
         LinearLayout steps = new LinearLayout(this);
-        String[] sn = {"1 piksel", "1 dp", "5 dp"};
+        String[] sn = {L.t("1 piksel"), "1 dp", "5 dp"};
         for (int i = 0; i < 3; i++) {
             final int idx = i;
             Button bt = button(sn[i]);
@@ -137,9 +137,9 @@ public class CalibrateActivity extends Activity {
         // boyut
         LinearLayout size = new LinearLayout(this);
         size.setOrientation(LinearLayout.VERTICAL);
-        size.addView(sizeRow("Genişlik", Prefs.W, Prefs.WPX));
-        size.addView(sizeRow("Yükseklik", Prefs.H, Prefs.HPX));
-        size.addView(sizeRow("Köşe", Prefs.RADIUS, null));
+        size.addView(sizeRow(L.t("Genişlik"), Prefs.W, Prefs.WPX));
+        size.addView(sizeRow(L.t("Yükseklik"), Prefs.H, Prefs.HPX));
+        size.addView(sizeRow(L.t("Köşe"), Prefs.RADIUS, null));
         row.addView(size, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         panel.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -156,7 +156,7 @@ public class CalibrateActivity extends Activity {
         paintCut();
 
         LinearLayout bottom = new LinearLayout(this);
-        Button auto = button("Otomatik hizala");
+        Button auto = button(L.t("Otomatik hizala"));
         auto.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -164,7 +164,7 @@ public class CalibrateActivity extends Activity {
                 update();
             }
         });
-        Button cancel = button("Vazgeç");
+        Button cancel = button(L.t("Vazgeç"));
         cancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -172,7 +172,7 @@ public class CalibrateActivity extends Activity {
                 finish();
             }
         });
-        Button save = button("Kaydet");
+        Button save = button(L.t("Kaydet"));
         tint(save, 0xFF2E5BFF);
         save.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -240,10 +240,10 @@ public class CalibrateActivity extends Activity {
         SharedPreferences sp = Prefs.sp(c);
         boolean auto = !sp.contains(Prefs.X) && !sp.contains(Prefs.Y);
         readout.setText(String.format(java.util.Locale.US,
-                "X %d dp %+d px   Y %d dp %+d px%nG %d dp %+d px   Y %d dp %+d px   köşe %%%d%s",
+                L.t("X %d dp %+d px   Y %d dp %+d px%nG %d dp %+d px   Y %d dp %+d px   köşe %%%d%s"),
                 Prefs.i(c, Prefs.X), sp.getInt(Prefs.XPX, 0), Prefs.i(c, Prefs.Y), sp.getInt(Prefs.YPX, 0),
                 Prefs.i(c, Prefs.W), sp.getInt(Prefs.WPX, 0), Prefs.i(c, Prefs.H), sp.getInt(Prefs.HPX, 0),
-                Prefs.i(c, Prefs.RADIUS), auto ? "\n(konum otomatik)" : ""));
+                Prefs.i(c, Prefs.RADIUS), auto ? L.t("\n(konum otomatik)") : ""));
         cutoutView.invalidate();
     }
 
@@ -330,7 +330,7 @@ public class CalibrateActivity extends Activity {
 
     private void paintCut() {
         boolean on = Prefs.b(this, Prefs.CUTOUT);
-        cutBtn.setText(on ? "Kamera çerçevesi: açık" : "Kamera çerçevesi: kapalı");
+        cutBtn.setText(on ? L.t("Kamera çerçevesi: açık") : L.t("Kamera çerçevesi: kapalı"));
         tint(cutBtn, on ? 0xFF1F3A2A : 0xFF2C2D35);
     }
 

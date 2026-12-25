@@ -25,7 +25,7 @@ final class Prefs {
     static final String NOTIF_SEC = "notifSec";
     // Özellikler
     static final String F_NOTIF = "fNotif", F_MEDIA = "fMedia", F_CHARGE = "fCharge", F_CHARGE_STAY = "fChargeStay",
-            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_CALL = "fCall", F_PROGRESS = "fProgress",
+            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_NAV = "fNav", F_CALL = "fCall", F_PROGRESS = "fProgress",
             F_AUDIO = "fAudio", F_UNLOCK = "fUnlock", F_VOLUME = "fVolume", F_IDLE_TAP = "fIdleTap",
             F_LOCK = "fLock", F_LANDSCAPE = "fLandscape", F_SWIPE_CLEAR = "fSwipeClear", F_ONGOING = "fOngoing",
             F_PRIVATE = "fPrivate", ENABLED = "enabled",

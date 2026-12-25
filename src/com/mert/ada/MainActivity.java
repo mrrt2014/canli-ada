@@ -68,6 +68,17 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
+        L.init(this);
+        boolean askLang = false;
+        if (L.chosen(this).isEmpty()) {
+            // eski kurulumlar Türkçe devam eder; ilk kez açılınca dil sorulur
+            if (Prefs.sp(this).contains("langAsk") || Prefs.sp(this).getAll().isEmpty()) {
+                askLang = true;
+                Prefs.sp(this).edit().putBoolean("langAsk", true).apply();
+            } else {
+                L.set(this, "tr");
+            }
+        }
         hub = Hub.get(this);
         frame = new FrameLayout(this);
         frame.setBackgroundColor(BG);
@@ -75,6 +86,7 @@ public class MainActivity extends Activity {
         preview = new IslandView(this, hub, null);
         hub.addView(preview);
         if (b != null && b.getStringArrayList("stack") != null) stack.addAll(b.getStringArrayList("stack"));
+        if (askLang && stack.isEmpty()) stack.add("lang");
         if (stack.isEmpty()) stack.add("main");
         if (getIntent() != null && getIntent().getBooleanExtra("update", false) && !stack.contains("update")) stack.add("update");
         show(stack.get(stack.size() - 1), 0);
@@ -171,6 +183,7 @@ public class MainActivity extends Activity {
 
     private void build(String id) {
         switch (id) {
+            case "lang": langPage(); break;
             case "perm": permPage(); break;
             case "general": generalPage(); break;
             case "size": sizePage(); break;
@@ -181,34 +194,34 @@ public class MainActivity extends Activity {
             case "update": updatePage(); break;
             case "f_notif": notifPage(); break;
             case "f_media":
-                featurePage("Müzik ve medya", Icons.PLAY, 0xFFB46CFF, Prefs.F_MEDIA,
-                        "Müzik çalarken ada kamera boyutunda kalır: kameranın hemen solunda oynat / durdur, sağında dönen yuvarlak logo (durdurunca dönmeyi bırakır). Dokununca çalan uygulama açılır, basılı tutunca büyük kart açılır: dönen kapak, şarkı adı, ilerleme çubuğu, önceki / oynat / sonraki. Çubuğa dokunarak şarkıda ileri geri gidersin, kapağa ya da şarkı adına dokununca çalan uygulama açılır. Adada sola kaydır: sonraki, sağa kaydır: önceki.",
+                featurePage(L.t("Müzik ve medya"), Icons.PLAY, 0xFFB46CFF, Prefs.F_MEDIA,
+                        L.t("Müzik çalarken ada kamera boyutunda kalır: kameranın hemen solunda oynat / durdur, sağında dönen yuvarlak logo (durdurunca dönmeyi bırakır). Dokununca çalan uygulama açılır, basılı tutunca büyük kart açılır: dönen kapak, şarkı adı, ilerleme çubuğu, önceki / oynat / sonraki. Çubuğa dokunarak şarkıda ileri geri gidersin, kapağa ya da şarkı adına dokununca çalan uygulama açılır. Adada sola kaydır: sonraki, sağa kaydır: önceki."),
                         Act.MEDIA);
-                LinearLayout mg = card("Görünüm");
-                mg.addView(sw("Kameraya sığan küçük görünüm", Prefs.MUSIC_TINY));
-                mg.addView(sw("Kapakta plak deliği", Prefs.VINYL));
-                mg.addView(sw("Kapak rengini vurgu olarak kullan", Prefs.ART_COLOR));
-                mg.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
-                mg.addView(slider("Küçükken yükseklik", Prefs.ACTIVE_H, 20, 80, "dp"));
-                mg.addView(slider("Kapak boyutu (küçük görünüm)", Prefs.M_ART, 50, 150, "%"));
-                mg.addView(slider("Oynat düğmesi boyutu", Prefs.M_PLAY, 50, 160, "%"));
-                mg.addView(slider("Kamerayla aradaki boşluk", Prefs.M_GAP, 0, 16, " dp"));
+                LinearLayout mg = card(L.t("Görünüm"));
+                mg.addView(sw(L.t("Kameraya sığan küçük görünüm"), Prefs.MUSIC_TINY));
+                mg.addView(sw(L.t("Kapakta plak deliği"), Prefs.VINYL));
+                mg.addView(sw(L.t("Kapak rengini vurgu olarak kullan"), Prefs.ART_COLOR));
+                mg.addView(slider(L.t("Müzik kartı yüksekliği"), Prefs.MEDIA_H, 180, 300, "dp"));
+                mg.addView(slider(L.t("Küçükken yükseklik"), Prefs.ACTIVE_H, 20, 80, "dp"));
+                mg.addView(slider(L.t("Kapak boyutu (küçük görünüm)"), Prefs.M_ART, 50, 150, "%"));
+                mg.addView(slider(L.t("Oynat düğmesi boyutu"), Prefs.M_PLAY, 50, 160, "%"));
+                mg.addView(slider(L.t("Kamerayla aradaki boşluk"), Prefs.M_GAP, 0, 16, " dp"));
                 mediaStatusCard();
                 break;
             case "f_charge":
-                featurePage("Şarj", Icons.BOLT, 0xFF5BE38C, Prefs.F_CHARGE,
-                        "Şarja takınca pil dolma animasyonu, yüzde, kaynak (adaptör, USB, kablosuz), sıcaklık ve dolma süresi görünür. Pil dolunca da haber verir. Basılı tutunca büyük kart açılır.",
+                featurePage(L.t("Şarj"), Icons.BOLT, 0xFF5BE38C, Prefs.F_CHARGE,
+                        L.t("Şarja takınca pil dolma animasyonu, yüzde, kaynak (adaptör, USB, kablosuz), sıcaklık ve dolma süresi görünür. Pil dolunca da haber verir. Basılı tutunca büyük kart açılır."),
                         Act.CHARGE);
                 chargeOptions();
                 break;
             case "f_lowbat":
-                featurePage("Düşük pil", Icons.BATTERY_LOW, 0xFFFF5A4E, Prefs.F_LOWBAT,
-                        "Pil seçtiğin yüzdeye (sonra %10 ve %5'e) düşünce ada doğrudan büyük kart olarak açılır: pil simgesi, yüzde ve \"Düşük güç modunu açmak için dokun\". Karta dokununca düşük güç modu açılır.", Act.LOWBAT);
-                LinearLayout lb = card("Seçenekler");
-                lb.addView(slider("Uyarı yüzdesi", Prefs.LOWBAT_AT, 5, 50, "%"));
+                featurePage(L.t("Düşük pil"), Icons.BATTERY_LOW, 0xFFFF5A4E, Prefs.F_LOWBAT,
+                        L.t("Pil seçtiğin yüzdeye (sonra %10 ve %5'e) düşünce ada doğrudan büyük kart olarak açılır: pil simgesi, yüzde ve \"Düşük güç modunu açmak için dokun\". Karta dokununca düşük güç modu açılır."), Act.LOWBAT);
+                LinearLayout lb = card(L.t("Seçenekler"));
+                lb.addView(slider(L.t("Uyarı yüzdesi"), Prefs.LOWBAT_AT, 5, 50, "%"));
                 TextView lbt = text(Hub.canSetLowPower(this)
-                        ? "İzin verilmiş: karta dokununca düşük güç modu doğrudan açılır."
-                        : "Android, uygulamaların düşük güç modunu kendisi açmasına izin vermiyor. Bu yüzden karta dokununca pil tasarrufu ayarı açılır, oradan tek dokunuşla açarsın. Bilgisayardan adb ile izin verirsen doğrudan açar:", 12, SUB, false);
+                        ? L.t("İzin verilmiş: karta dokununca düşük güç modu doğrudan açılır.")
+                        : L.t("Android, uygulamaların düşük güç modunu kendisi açmasına izin vermiyor. Bu yüzden karta dokununca pil tasarrufu ayarı açılır, oradan tek dokunuşla açarsın. Bilgisayardan adb ile izin verirsen doğrudan açar:"), 12, SUB, false);
                 lbt.setPadding(0, dp(6), 0, 0);
                 lb.addView(lbt);
                 if (!Hub.canSetLowPower(this)) {
@@ -220,72 +233,77 @@ public class MainActivity extends Activity {
                 }
                 break;
             case "f_timer":
-                featurePage("Zamanlayıcı ve kronometre", Icons.TIMER, 0xFFFFA43A, Prefs.F_TIMER,
-                        "Saat uygulamasında zamanlayıcı ya da kronometre çalışırken kalan süre adada saniye saniye görünür.",
+                featurePage(L.t("Zamanlayıcı ve kronometre"), Icons.TIMER, 0xFFFFA43A, Prefs.F_TIMER,
+                        L.t("Saat uygulamasında zamanlayıcı ya da kronometre çalışırken kalan süre adada saniye saniye görünür."),
                         Act.TIMER);
                 break;
+            case "f_nav":
+                featurePage(L.t("Navigasyon"), Icons.NAV, 0xFF4C8DFF, Prefs.F_NAV,
+                        L.t("Google Haritalar, Waze, Yandex gibi bir uygulama yol tarifi verirken ada sıradaki dönüşün okunu ve mesafeyi gösterir. Dokununca navigasyon uygulaması açılır, basılı tutunca büyük kart açılır: dönüş, sokak adı ve varış bilgisi. Bilgiyi uygulamanın bildiriminden okur, bu yüzden bildirim erişimi açık olmalı."),
+                        Act.NAV);
+                break;
             case "f_call":
-                featurePage("Aramalar", Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
-                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı), sağda arayanın fotoğrafı durur. Kim konuşursa onun yarısı hafifçe kalınlaşır. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı tam ekran açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
+                featurePage(L.t("Aramalar"), Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
+                        L.t("Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı). Sağda arayanın fotoğrafı, solda sessize al düğmesi durur. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz)."), Act.CALL);
                 callOptions();
                 break;
             case "f_progress":
-                featurePage("İndirme ve ilerleme", Icons.DOWN, 0xFF4FC3FF, Prefs.F_PROGRESS,
-                        "İndirme, yükleme ya da kurulum sürerken ada kameranın etrafında biraz büyür. Kameranın çevresinde yüzdeyle dolan mavi bir halka çıkar, solda uygulamanın adı, sağda yüzde ve uygulamanın simgesi durur. Birkaç saniye sonra yanlar gizlenir, sadece kameraya oturan halka kalır; dokununca yanlar kısa süre geri gelir. Dokununca ya da basılı tutunca yüzde, uygulama ve Duraklat / İptal gibi düğmeler açılır.", Act.PROGRESS);
-                LinearLayout pg = card("Görünüm");
-                pg.addView(segment(Prefs.PROG_STYLE, new String[]{"Kamera halkası", "Geniş ada"}));
-                pg.addView(slider("Kameranın etrafındaki pay", Prefs.PROG_MARGIN, 0, 16, "dp"));
+                featurePage(L.t("İndirme ve ilerleme"), Icons.DOWN, 0xFF4FC3FF, Prefs.F_PROGRESS,
+                        L.t("İndirme, yükleme ya da kurulum sürerken ada kameranın etrafında biraz büyür. Kameranın çevresinde yüzdeyle dolan mavi bir halka çıkar, solda uygulamanın adı, sağda yüzde ve uygulamanın simgesi durur. Birkaç saniye sonra yanlar gizlenir, sadece kameraya oturan halka kalır; dokununca yanlar kısa süre geri gelir. Dokununca ya da basılı tutunca yüzde, uygulama ve Duraklat / İptal gibi düğmeler açılır."), Act.PROGRESS);
+                LinearLayout pg = card(L.t("Görünüm"));
+                pg.addView(segment(Prefs.PROG_STYLE, new String[]{L.t("Kamera halkası"), L.t("Geniş ada")}));
+                pg.addView(slider(L.t("Kameranın etrafındaki pay"), Prefs.PROG_MARGIN, 0, 16, "dp"));
                 ringCard(pg, Act.PROGRESS, true);
-                pg.addView(slider("Kaç saniye sonra sadece halka kalsın (0 = hiç)", Prefs.PROG_HIDE, 0, 10, " sn"));
-                pg.addView(label("Halka rengi"));
+                pg.addView(slider(L.t("Kaç saniye sonra sadece halka kalsın (0 = hiç)"), Prefs.PROG_HIDE, 0, 10, L.t(" sn")));
+                pg.addView(label(L.t("Halka rengi")));
                 pg.addView(swatches(Prefs.PROG_COLOR, new int[]{0xFF2E8BFF, 0xFF4FC3FF, 0xFF5BE38C, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF}));
                 break;
             case "f_ringer":
-                featurePage("Zil modu", Icons.VIBRATE, 0xFFFFB443, Prefs.F_RINGER,
-                        "Zil, titreşim ya da sessiz moda geçince adada sallanan zil simgesi ve modun adı çıkar. İstersen doğrudan büyük kart açılır: Zil, Titreşim ve Sessiz düğmeleriyle oradan hemen değiştirirsin.", Act.RINGER);
-                card("Görünüm").addView(sw("Değişince büyük kart olarak aç", Prefs.RINGER_CARD));
+                featurePage(L.t("Zil modu"), Icons.VIBRATE, 0xFFFFB443, Prefs.F_RINGER,
+                        L.t("Zil, titreşim ya da sessiz moda geçince adada sallanan zil simgesi ve modun adı çıkar. İstersen doğrudan büyük kart açılır: Zil, Titreşim ve Sessiz düğmeleriyle oradan hemen değiştirirsin."), Act.RINGER);
+                card(L.t("Görünüm")).addView(sw(L.t("Değişince büyük kart olarak aç"), Prefs.RINGER_CARD));
                 break;
             case "f_audio":
-                featurePage("Kulaklık", Icons.HEADPHONES, 0xFF5BE38C, Prefs.F_AUDIO,
-                        "Bluetooth ya da kablolu kulaklık bağlanınca ya da ayrılınca adının yanında haber verir.", Act.AUDIO);
+                featurePage(L.t("Kulaklık"), Icons.HEADPHONES, 0xFF5BE38C, Prefs.F_AUDIO,
+                        L.t("Bluetooth ya da kablolu kulaklık bağlanınca ya da ayrılınca adının yanında haber verir."), Act.AUDIO);
                 break;
             case "f_unlock":
-                featurePage("Kilit açma", Icons.LOCK, 0xFFFFFFFF, Prefs.F_UNLOCK,
-                        "Kilidi açınca ada yanlara genişlemeden kameranın altına doğru biraz uzar, altta kilit açılır, sonra ada geri kameraya döner.", Act.UNLOCK);
-                card("Görünüm").addView(slider("Aşağı uzama", Prefs.UNLOCK_W, 10, 60, "dp"));
+                featurePage(L.t("Kilit açma"), Icons.LOCK, 0xFFFFFFFF, Prefs.F_UNLOCK,
+                        L.t("Kilidi açınca ada yanlara genişlemeden kameranın altına doğru biraz uzar, altta kilit açılır, sonra ada geri kameraya döner."), Act.UNLOCK);
+                card(L.t("Görünüm")).addView(slider(L.t("Aşağı uzama"), Prefs.UNLOCK_W, 10, 60, "dp"));
                 break;
             case "f_volume":
-                featurePage("Ses seviyesi", Icons.VOLUME, 0xFF4FC3FF, Prefs.F_VOLUME,
-                        "Ses tuşlarına basınca adada ses çubuğu görünür. Deneysel: bazı telefonlarda sistemin kendi ses çubuğu da çıkar.", Act.VOLUME);
+                featurePage(L.t("Ses seviyesi"), Icons.VOLUME, 0xFF4FC3FF, Prefs.F_VOLUME,
+                        L.t("Ses tuşlarına basınca adada ses çubuğu görünür. Deneysel: bazı telefonlarda sistemin kendi ses çubuğu da çıkar."), Act.VOLUME);
                 break;
             case "f_mode":
-                featurePage("Modlar ve rutinler", Icons.SHIELD, 0xFF7C6CFF, Prefs.F_MODE,
-                        "Bir mod açılınca, mod değişince ya da bir rutin çalışınca kameranın etrafında tepeden başlayan bir halka saat yönünde döner. Sonra ada aşağı uzar ve modun simgesi görünür, sonra ada küçülür ve halka tepeye doğru sağdan sola geri sarılır. Halkanın rengi modun simgesinden alınır. Samsung'un Modlar ve Rutinler uygulamasının bildirimlerinden ve Rahatsız Etmeyin modundan anlar.", Act.MODE);
-                LinearLayout mo = card("Halka");
+                featurePage(L.t("Modlar ve rutinler"), Icons.SHIELD, 0xFF7C6CFF, Prefs.F_MODE,
+                        L.t("Bir mod açılınca, mod değişince ya da bir rutin çalışınca kameranın etrafında tepeden başlayan bir halka saat yönünde döner. Sonra ada aşağı uzar ve modun simgesi görünür, sonra ada küçülür ve halka tepeye doğru sağdan sola geri sarılır. Halkanın rengi modun simgesinden alınır. Samsung'un Modlar ve Rutinler uygulamasının bildirimlerinden ve Rahatsız Etmeyin modundan anlar."), Act.MODE);
+                LinearLayout mo = card(L.t("Halka"));
                 ringCard(mo, Act.MODE, true);
                 break;
             case "f_mic":
-                featurePage("Mikrofon", Icons.MIC, 0xFFFF453A, Prefs.F_MIC,
-                        "Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor.", Act.MIC);
-                LinearLayout mr = card("Halka");
+                featurePage(L.t("Mikrofon"), Icons.MIC, 0xFFFF453A, Prefs.F_MIC,
+                        L.t("Bir uygulama mikrofonu kullanmaya başlayınca önce mikrofon simgesi çıkar, sonra ada kameraya küçülür ve kameranın etrafında kırmızı bir halka yanar. Arama sürüyorsa arama halkası gösterilir. Android hangi uygulamanın kullandığını söylemiyor."), Act.MIC);
+                LinearLayout mr = card(L.t("Halka"));
                 ringCard(mr, Act.MIC, true);
-                mr.addView(label("Renk"));
+                mr.addView(label(L.t("Renk")));
                 mr.addView(swatches("rc14", RING_COLORS));
-                mr.addView(sw("Halka nabız gibi atsın", Prefs.MIC_PULSE));
-                LinearLayout cc = card("Kamera");
-                cc.addView(text("Bir uygulama kamerayı açınca kameranın etrafında mavi halka yanar. Video çekerken mikrofon halkası yerine bu görünür.", 13, TXT, false));
-                cc.addView(sw("Kamera kullanılınca göster", Prefs.F_CAM));
+                mr.addView(sw(L.t("Halka nabız gibi atsın"), Prefs.MIC_PULSE));
+                LinearLayout cc = card(L.t("Kamera"));
+                cc.addView(text(L.t("Bir uygulama kamerayı açınca kameranın etrafında mavi halka yanar. Video çekerken mikrofon halkası yerine bu görünür."), 13, TXT, false));
+                cc.addView(sw(L.t("Kamera kullanılınca göster"), Prefs.F_CAM));
                 ringCard(cc, 16, true);
-                cc.addView(label("Renk"));
+                cc.addView(label(L.t("Renk")));
                 cc.addView(swatches(Prefs.CAM_COLOR, RING_COLORS));
-                cc.addView(sw("Halka nabız gibi atsın", "rp16"));
-                cc.addView(slider("Kamera ve mikrofon birlikteyken dönme hızı", Prefs.CAM_SPIN, 0, 720, "°/sn"));
-                cc.addView(label("Her parçanın payı"));
+                cc.addView(sw(L.t("Halka nabız gibi atsın"), "rp16"));
+                cc.addView(slider(L.t("Kamera ve mikrofon birlikteyken dönme hızı"), Prefs.CAM_SPIN, 0, 720, "°/sn"));
+                cc.addView(label(L.t("Her parçanın payı")));
                 cc.addView(choice(Prefs.CAM_SEG, new int[]{1, 2, 4, 5, 10, 20, 25, 50, 100}, "%"));
-                TextView spt = text("İkisi birden kullanılınca halka kırmızı (mikrofon) ve mavi (kamera) parçalardan oluşur ve döner. Hız 0'da durur.", 12, SUB, false);
+                TextView spt = text(L.t("İkisi birden kullanılınca halka kırmızı (mikrofon) ve mavi (kamera) parçalardan oluşur ve döner. Hız 0'da durur."), 12, SUB, false);
                 cc.addView(spt);
-                cc.addView(sw("Halkanın uçları yuvarlak (bütün halkalarda)", Prefs.RING_ROUND));
-                Button camDemo = button("Kamera halkasını dene", 0xFF2C2D35);
+                cc.addView(sw(L.t("Halkanın uçları yuvarlak (bütün halkalarda)"), Prefs.RING_ROUND));
+                Button camDemo = button(L.t("Kamera halkasını dene"), 0xFF2C2D35);
                 camDemo.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -293,7 +311,7 @@ public class MainActivity extends Activity {
                     }
                 });
                 cc.addView(camDemo, fullW(dp(8)));
-                Button bothDemo = button("Kamera ve mikrofon birlikte dene", 0xFF2C2D35);
+                Button bothDemo = button(L.t("Kamera ve mikrofon birlikte dene"), 0xFF2C2D35);
                 bothDemo.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -316,8 +334,8 @@ public class MainActivity extends Activity {
                 });
                 break;
             case "f_idletap":
-                featurePage("Boştayken dokunma", Icons.CLOCK, 0xFF9A9DA8, Prefs.F_IDLE_TAP,
-                        "Ada boştayken dokununca saat ve pil yüzdesi kısa süre görünür.", Act.INFO);
+                featurePage(L.t("Boştayken dokunma"), Icons.CLOCK, 0xFF9A9DA8, Prefs.F_IDLE_TAP,
+                        L.t("Ada boştayken dokununca saat ve pil yüzdesi kısa süre görünür."), Act.INFO);
                 break;
             default:
                 mainPage();
@@ -334,7 +352,7 @@ public class MainActivity extends Activity {
         state.setPadding(dp(4), dp(4), 0, dp(12));
         root.addView(state);
         // tuş takımı artık ayrı bir uygulama simgesi değil, buradan açılır
-        Button pad = button("Tuş takımı (numara çevir)", 0xFF2C2D35);
+        Button pad = button(L.t("Tuş takımı (numara çevir)"), 0xFF2C2D35);
         pad.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -346,13 +364,13 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (hub.hostIsAccessibility()) {
-                    state.setText("● Ada çalışıyor");
+                    state.setText(L.t("● Ada çalışıyor"));
                     state.setTextColor(0xFF5BE38C);
                 } else if (hub.hasWindow()) {
-                    state.setText("● Yedek modda çalışıyor");
+                    state.setText(L.t("● Yedek modda çalışıyor"));
                     state.setTextColor(0xFFFFB443);
                 } else {
-                    state.setText("● Ada kapalı: İzinler'e bak");
+                    state.setText(L.t("● Ada kapalı: İzinler'e bak"));
                     state.setTextColor(0xFFFF5A4E);
                 }
             }
@@ -360,46 +378,47 @@ public class MainActivity extends Activity {
         addPreview(true);
 
         LinearLayout g1 = group(null);
-        row(g1, Icons.SHIELD, 0xFF2E5BFF, "İzinler", permSummary(), null, "perm");
-        row(g1, Icons.GEAR, 0xFF6B6F7E, "Genel", "Açık / kapalı, kilit ekranı, panel, titreşim", Prefs.ENABLED, "general");
-        row(g1, Icons.SIZE, 0xFF00B3A4, "Boyut ve konum", "Konum, kamera ve ekran boyutu kalibrasyonu", null, "size");
-        row(g1, Icons.PILL, 0xFF3A3C46, "Boştayken", new String[]{"Normal", "Küçük", "Gizli"}[Math.max(0, Math.min(2, Prefs.i(this, Prefs.IDLE)))], null, "idle");
-        row(g1, Icons.PALETTE, 0xFFFF5A8A, "Renkler", "Ada rengi, vurgu, saydamlık, kenar ışığı", null, "colors");
-        row(g1, Icons.WAVE, 0xFFB46CFF, "Animasyon", "Hız %" + Prefs.i(this, Prefs.SPEED) + ", yaylanma %" + Prefs.i(this, Prefs.BOUNCE), null, "anim");
+        row(g1, Icons.SHIELD, 0xFF2E5BFF, L.t("İzinler"), permSummary(), null, "perm");
+        row(g1, Icons.GEAR, 0xFF6B6F7E, L.t("Genel"), L.t("Açık / kapalı, kilit ekranı, panel, titreşim"), Prefs.ENABLED, "general");
+        row(g1, Icons.SIZE, 0xFF00B3A4, L.t("Boyut ve konum"), L.t("Konum, kamera ve ekran boyutu kalibrasyonu"), null, "size");
+        row(g1, Icons.PILL, 0xFF3A3C46, L.t("Boştayken"), new String[]{L.t("Normal"), L.t("Küçük"), L.t("Gizli")}[Math.max(0, Math.min(2, Prefs.i(this, Prefs.IDLE)))], null, "idle");
+        row(g1, Icons.PALETTE, 0xFFFF5A8A, L.t("Renkler"), L.t("Ada rengi, vurgu, saydamlık, kenar ışığı"), null, "colors");
+        row(g1, Icons.WAVE, 0xFFB46CFF, L.t("Animasyon"), L.t("Hız %") + Prefs.i(this, Prefs.SPEED) + L.t(", yaylanma %") + Prefs.i(this, Prefs.BOUNCE), null, "anim");
 
-        LinearLayout g2 = group("Özellikler");
-        row(g2, Icons.BELL, 0xFFFF5A4E, "Bildirimler", "Afiş, genişleyen kart, gizleme", Prefs.F_NOTIF, "f_notif");
-        row(g2, Icons.PLAY, 0xFFB46CFF, "Müzik ve medya", "Kapak, ekolayzır, kontroller", Prefs.F_MEDIA, "f_media");
-        row(g2, Icons.BOLT, 0xFF2FB862, "Şarj", "Dolma animasyonu, yüzde, sıcaklık", Prefs.F_CHARGE, "f_charge");
-        row(g2, Icons.BATTERY_LOW, 0xFFD9443A, "Düşük pil", "%20, %10 ve %5 uyarısı", Prefs.F_LOWBAT, "f_lowbat");
-        row(g2, Icons.TIMER, 0xFFE58A1F, "Zamanlayıcı", "Kalan süre, kronometre", Prefs.F_TIMER, "f_timer");
-        row(g2, Icons.PHONE, 0xFF2FB862, "Aramalar", "Görüşme süresi", Prefs.F_CALL, "f_call");
-        row(g2, Icons.DOWN, 0xFF2E8BFF, "İndirmeler", "İlerleme halkası", Prefs.F_PROGRESS, "f_progress");
-        row(g2, Icons.VIBRATE, 0xFFE5A01F, "Zil modu", "Zil, titreşim, sessiz", Prefs.F_RINGER, "f_ringer");
-        row(g2, Icons.HEADPHONES, 0xFF1FA6A0, "Kulaklık", "Bağlanınca / ayrılınca", Prefs.F_AUDIO, "f_audio");
-        row(g2, Icons.LOCK, 0xFF5A5E6E, "Kilit açma", "Açılma animasyonu", Prefs.F_UNLOCK, "f_unlock");
-        row(g2, Icons.MIC, 0xFFD9443A, "Mikrofon ve kamera", "Kırmızı ve mavi halka", Prefs.F_MIC, "f_mic");
-        row(g2, Icons.SHIELD, 0xFF7C6CFF, "Modlar ve rutinler", "Kamerada dönen halka ve modun simgesi", Prefs.F_MODE, "f_mode");
-        row(g2, Icons.VOLUME, 0xFF2E5BFF, "Ses seviyesi", "Deneysel", Prefs.F_VOLUME, "f_volume");
-        row(g2, Icons.CLOCK, 0xFF5A5E6E, "Boştayken dokunma", "Saat ve pil", Prefs.F_IDLE_TAP, "f_idletap");
+        LinearLayout g2 = group(L.t("Özellikler"));
+        row(g2, Icons.BELL, 0xFFFF5A4E, L.t("Bildirimler"), L.t("Afiş, genişleyen kart, gizleme"), Prefs.F_NOTIF, "f_notif");
+        row(g2, Icons.PLAY, 0xFFB46CFF, L.t("Müzik ve medya"), L.t("Kapak, ekolayzır, kontroller"), Prefs.F_MEDIA, "f_media");
+        row(g2, Icons.BOLT, 0xFF2FB862, L.t("Şarj"), L.t("Dolma animasyonu, yüzde, sıcaklık"), Prefs.F_CHARGE, "f_charge");
+        row(g2, Icons.BATTERY_LOW, 0xFFD9443A, L.t("Düşük pil"), L.t("%20, %10 ve %5 uyarısı"), Prefs.F_LOWBAT, "f_lowbat");
+        row(g2, Icons.TIMER, 0xFFE58A1F, L.t("Zamanlayıcı"), L.t("Kalan süre, kronometre"), Prefs.F_TIMER, "f_timer");
+        row(g2, Icons.NAV, 0xFF4C8DFF, L.t("Navigasyon"), L.t("Sıradaki dönüş ve mesafe"), Prefs.F_NAV, "f_nav");
+        row(g2, Icons.PHONE, 0xFF2FB862, L.t("Aramalar"), L.t("Görüşme süresi"), Prefs.F_CALL, "f_call");
+        row(g2, Icons.DOWN, 0xFF2E8BFF, L.t("İndirmeler"), L.t("İlerleme halkası"), Prefs.F_PROGRESS, "f_progress");
+        row(g2, Icons.VIBRATE, 0xFFE5A01F, L.t("Zil modu"), L.t("Zil, titreşim, sessiz"), Prefs.F_RINGER, "f_ringer");
+        row(g2, Icons.HEADPHONES, 0xFF1FA6A0, L.t("Kulaklık"), L.t("Bağlanınca / ayrılınca"), Prefs.F_AUDIO, "f_audio");
+        row(g2, Icons.LOCK, 0xFF5A5E6E, L.t("Kilit açma"), L.t("Açılma animasyonu"), Prefs.F_UNLOCK, "f_unlock");
+        row(g2, Icons.MIC, 0xFFD9443A, L.t("Mikrofon ve kamera"), L.t("Kırmızı ve mavi halka"), Prefs.F_MIC, "f_mic");
+        row(g2, Icons.SHIELD, 0xFF7C6CFF, L.t("Modlar ve rutinler"), L.t("Kamerada dönen halka ve modun simgesi"), Prefs.F_MODE, "f_mode");
+        row(g2, Icons.VOLUME, 0xFF2E5BFF, L.t("Ses seviyesi"), L.t("Deneysel"), Prefs.F_VOLUME, "f_volume");
+        row(g2, Icons.CLOCK, 0xFF5A5E6E, L.t("Boştayken dokunma"), L.t("Saat ve pil"), Prefs.F_IDLE_TAP, "f_idletap");
 
-        LinearLayout g3 = group("Diğer");
-        row(g3, Icons.DOWN, 0xFF2E8BFF, "Güncellemeler", "Sürüm " + Updater.currentVersion(this), null, "update");
-        row(g3, Icons.HAND, 0xFF6B6F7E, "Hareketler", "Dokun, basılı tut, kaydır", null, "help");
-        View reset = row(g3, Icons.RESET, 0xFF7A2E35, "Varsayılanlara dön", "Tüm ayarları sıfırla", null, null);
+        LinearLayout g3 = group(L.t("Diğer"));
+        row(g3, Icons.DOWN, 0xFF2E8BFF, L.t("Güncellemeler"), L.t("Sürüm ") + Updater.currentVersion(this), null, "update");
+        row(g3, Icons.HAND, 0xFF6B6F7E, L.t("Hareketler"), L.t("Dokun, basılı tut, kaydır"), null, "help");
+        View reset = row(g3, Icons.RESET, 0xFF7A2E35, L.t("Varsayılanlara dön"), L.t("Tüm ayarları sıfırla"), null, null);
         reset.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setMessage("Tüm ayarlar varsayılana dönsün mü?")
-                        .setPositiveButton("Evet", new DialogInterface.OnClickListener() {
+                        .setMessage(L.t("Tüm ayarlar varsayılana dönsün mü?"))
+                        .setPositiveButton(L.t("Evet"), new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dd, int w) {
                                 Prefs.sp(MainActivity.this).edit().clear().apply();
                                 show("main", 0);
                             }
                         })
-                        .setNegativeButton("Vazgeç", null)
+                        .setNegativeButton(L.t("Vazgeç"), null)
                         .show();
             }
         });
@@ -411,7 +430,7 @@ public class MainActivity extends Activity {
         if (!listenerOn()) miss++;
         if (!batteryOk()) miss++;
         if (!postOk()) miss++;
-        return miss == 0 ? "Hepsi tamam" : miss + " izin eksik";
+        return miss == 0 ? L.t("Hepsi tamam") : miss + L.t(" izin eksik");
     }
 
     private boolean batteryOk() {
@@ -558,13 +577,13 @@ public class MainActivity extends Activity {
             hs.setPadding(0, dp(10), 0, 0);
             LinearLayout demos = new LinearLayout(this);
             hs.addView(demos);
-            demos.addView(chip("Bildirim", Act.NOTIF));
-            demos.addView(chip("Müzik", Act.MEDIA));
-            demos.addView(chip("Zamanlayıcı", Act.TIMER));
-            demos.addView(chip("Şarj", Act.CHARGE));
-            demos.addView(chip("Sessiz mod", Act.RINGER));
-            demos.addView(chip("Kulaklık", Act.AUDIO));
-            demos.addView(chip("Kilit açma", Act.UNLOCK));
+            demos.addView(chip(L.t("Bildirim"), Act.NOTIF));
+            demos.addView(chip(L.t("Müzik"), Act.MEDIA));
+            demos.addView(chip(L.t("Zamanlayıcı"), Act.TIMER));
+            demos.addView(chip(L.t("Şarj"), Act.CHARGE));
+            demos.addView(chip(L.t("Sessiz mod"), Act.RINGER));
+            demos.addView(chip(L.t("Kulaklık"), Act.AUDIO));
+            demos.addView(chip(L.t("Kilit açma"), Act.UNLOCK));
             root.addView(hs);
         }
     }
@@ -576,7 +595,7 @@ public class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(new IconBox(this, icon, color), new LinearLayout.LayoutParams(dp(40), dp(40)));
-        TextView t = text("Açık", 17, TXT, true);
+        TextView t = text(L.t("Açık"), 17, TXT, true);
         t.setPadding(dp(14), 0, 0, 0);
         top.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         top.addView(switchOnly(key));
@@ -588,7 +607,7 @@ public class MainActivity extends Activity {
         final int at = cardType(key);
         liveDemo = demo;
         if (demo != 0) {
-            Button b = button("Dene", 0xFF2E5BFF);
+            Button b = button(L.t("Dene"), 0xFF2E5BFF);
             final int dt = demo;
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -601,32 +620,32 @@ public class MainActivity extends Activity {
         if (at != 0) {
           // küçük hâli olmayan ya da boyutu kendi ayarından gelenler: düşük pil (doğrudan büyük kart), indirme (halka / kendi payı)
           if (at != Act.LOWBAT && at != Act.PROGRESS) {
-            LinearLayout sc = card(at == Act.NOTIF ? "Küçük görünüm (afiş)" : "Küçük görünüm");
-            sc.addView(slider("Genişlik", "sw" + at, 50, 200, "%"));
-            sc.addView(slider("Yükseklik", "sh" + at, 50, 200, "%"));
-            TextView sct = text("Sadece bu özelliğin küçük hâli. Boyut ve konum sayfasındaki genel küçük ada ayarıyla çarpılır. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
+            LinearLayout sc = card(at == Act.NOTIF ? L.t("Küçük görünüm (afiş)") : L.t("Küçük görünüm"));
+            sc.addView(slider(L.t("Genişlik"), "sw" + at, 50, 200, "%"));
+            sc.addView(slider(L.t("Yükseklik"), "sh" + at, 50, 200, "%"));
+            TextView sct = text(L.t("Sadece bu özelliğin küçük hâli. Boyut ve konum sayfasındaki genel küçük ada ayarıyla çarpılır. Kaydırıcıyı bırakınca adada denenir."), 12, SUB, false);
             sct.setPadding(0, dp(6), 0, 0);
             sc.addView(sct);
           }
-            LinearLayout tc = card("Süre");
+            LinearLayout tc = card(L.t("Süre"));
             boolean tempType = at == Act.RINGER || at == Act.AUDIO || at == Act.UNLOCK || at == Act.VOLUME
                     || at == Act.LOWBAT || at == Act.INFO || at == Act.MODE;
-            if (tempType) tc.addView(slider("Görünme süresi", "dt" + at, 5, 150, " sn", 10));
-            tc.addView(slider("Açılan kart kaç saniye açık kalsın", "xt" + at, 20, 300, " sn", 10));
+            if (tempType) tc.addView(slider(L.t("Görünme süresi"), "dt" + at, 5, 150, L.t(" sn"), 10));
+            tc.addView(slider(L.t("Açılan kart kaç saniye açık kalsın"), "xt" + at, 20, 300, L.t(" sn"), 10));
             if (at == Act.NOTIF || at == Act.CHARGE) {
-                TextView tt = text("Küçük hâlin görünme süresi aşağıdaki seçeneklerde.", 12, SUB, false);
+                TextView tt = text(L.t("Küçük hâlin görünme süresi aşağıdaki seçeneklerde."), 12, SUB, false);
                 tt.setPadding(0, dp(4), 0, 0);
                 tc.addView(tt);
             }
-            LinearLayout kc = card("Açılan kart");
-            kc.addView(slider("Genişlik", "ew" + at, 50, 100, "%"));
-            kc.addView(slider("Yükseklik", "eh" + at, 70, 160, "%"));
-            kc.addView(slider("Köşe yuvarlaklığı", "er" + at, 0, 150, "%"));
-            kc.addView(slider("Saydamlık", "eo" + at, 30, 100, "%"));
+            LinearLayout kc = card(L.t("Açılan kart"));
+            kc.addView(slider(L.t("Genişlik"), "ew" + at, 50, 100, "%"));
+            kc.addView(slider(L.t("Yükseklik"), "eh" + at, 70, 160, "%"));
+            kc.addView(slider(L.t("Köşe yuvarlaklığı"), "er" + at, 0, 150, "%"));
+            kc.addView(slider(L.t("Saydamlık"), "eo" + at, 30, 100, "%"));
         }
         final String[] extra = resetKeys(key);
         final String fkey = key;
-        Button rs = button("Bu özelliği varsayılana döndür", 0xFF2C2D35);
+        Button rs = button(L.t("Bu özelliği varsayılana döndür"), 0xFF2C2D35);
         rs.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -678,11 +697,11 @@ public class MainActivity extends Activity {
 
     /** Kameraya oturan halkanın ayarları (uzaklık, kalınlık) */
     private void ringCard(LinearLayout o, int type, boolean thickness) {
-        o.addView(slider("Kameraya uzaklık (bütün halkalar)", Prefs.RING_G, -80, 80, " dp", 10));
-        TextView gh = text("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.", 12, SUB, false);
+        o.addView(slider(L.t("Kameraya uzaklık (bütün halkalar)"), Prefs.RING_G, -80, 80, " dp", 10));
+        TextView gh = text(L.t("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır."), 12, SUB, false);
         gh.setPadding(0, 0, 0, dp(6));
         o.addView(gh);
-        if (thickness) o.addView(slider("Halka kalınlığı (bütün halkalar)", Prefs.RING_WD, 10, 80, " dp", 10));
+        if (thickness) o.addView(slider(L.t("Halka kalınlığı (bütün halkalar)"), Prefs.RING_WD, 10, 80, " dp", 10));
     }
 
     private static final int[] RING_COLORS = {0xFFFF453A, 0xFF34C759, 0xFF4FC3FF, 0xFF2E8BFF, 0xFFFFD60A, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF};
@@ -716,21 +735,21 @@ public class MainActivity extends Activity {
     }
 
     private void callOptions() {
-        LinearLayout o = card("Görünüm");
-        LinearLayout df = card("Varsayılan arama uygulaması");
+        LinearLayout o = card(L.t("Görünüm"));
+        LinearLayout df = card(L.t("Varsayılan arama uygulaması"));
         final TextView dfs = text("", 14, TXT, false);
         df.addView(dfs);
-        final Button dfb = button("Canlı Ada'yı varsayılan arama uygulaması yap", 0xFF2E5BFF);
+        final Button dfb = button(L.t("Canlı Ada'yı varsayılan arama uygulaması yap"), 0xFF2E5BFF);
         df.addView(dfb, fullW(dp(10)));
-        TextView dfn = text("Seçince aramalar Canlı Ada'dan geçer: gelen aramayı ada gösterir, adaya dokununca tam ekran arama ekranı açılır (sessiz, tuş takımı, hoparlör / ses çıkışı, beklet, arama ekle, birleştir, kapat). Numara çevirmek için ana sayfadaki \"Tuş takımı\" düğmesine bas. Geri almak için Ayarlar > Uygulamalar > Varsayılan uygulamalar > Telefon uygulamasından Samsung'un uygulamasını seç. Arama kaydını Android başka uygulamalara açmıyor.", 12, SUB, false);
+        TextView dfn = text(L.t("Seçince aramalar Canlı Ada'dan geçer: gelen aramayı ada gösterir, adaya dokununca tam ekran arama ekranı açılır (sessiz, tuş takımı, hoparlör / ses çıkışı, beklet, arama ekle, birleştir, kapat). Numara çevirmek için ana sayfadaki \"Tuş takımı\" düğmesine bas. Geri almak için Ayarlar > Uygulamalar > Varsayılan uygulamalar > Telefon uygulamasından Samsung'un uygulamasını seç. Arama kaydını Android başka uygulamalara açmıyor."), 12, SUB, false);
         dfn.setPadding(0, dp(8), 0, 0);
         df.addView(dfn);
         refreshers.add(new Runnable() {
             @Override
             public void run() {
                 boolean me = isDefaultDialer();
-                dfs.setText(me ? "Şu an varsayılan arama uygulaması Canlı Ada." : "Şu an varsayılan arama uygulaması başka bir uygulama.");
-                dfb.setText(me ? "Tuş takımını aç" : "Canlı Ada'yı varsayılan arama uygulaması yap");
+                dfs.setText(me ? L.t("Şu an varsayılan arama uygulaması Canlı Ada.") : L.t("Şu an varsayılan arama uygulaması başka bir uygulama."));
+                dfb.setText(me ? L.t("Tuş takımını aç") : L.t("Canlı Ada'yı varsayılan arama uygulaması yap"));
             }
         });
         dfb.setOnClickListener(new View.OnClickListener() {
@@ -744,13 +763,13 @@ public class MainActivity extends Activity {
                 askDialerRole();
             }
         });
-        o.addView(sw("Kamerada halka", Prefs.CALL_RING));
-        o.addView(sw("Halka dışa doğru hızlıca açılsın (ada genişlemez)", Prefs.CALL_POP));
-        o.addView(sw("Tek renk halka (seçilen renk)", Prefs.CALL_SOLO));
-        o.addView(sw("Gelen aramada yeni görünüm (solda reddet, sağda cevapla)", Prefs.IN_NEW));
-        o.addView(slider("Gelen arama genişliği", Prefs.IN_W, 50, 100, "%"));
-        o.addView(slider("Gelen arama yüksekliği", Prefs.IN_H, 60, 200, "%"));
-        Button inDemo = button("Gelen aramayı dene", 0xFF2C2D35);
+        o.addView(sw(L.t("Kamerada halka"), Prefs.CALL_RING));
+        o.addView(sw(L.t("Halka dışa doğru hızlıca açılsın (ada genişlemez)"), Prefs.CALL_POP));
+        o.addView(sw(L.t("Tek renk halka (seçilen renk)"), Prefs.CALL_SOLO));
+        o.addView(sw(L.t("Gelen aramada yeni görünüm (solda reddet, sağda cevapla)"), Prefs.IN_NEW));
+        o.addView(slider(L.t("Gelen arama genişliği"), Prefs.IN_W, 50, 100, "%"));
+        o.addView(slider(L.t("Gelen arama yüksekliği"), Prefs.IN_H, 60, 200, "%"));
+        Button inDemo = button(L.t("Gelen aramayı dene"), 0xFF2C2D35);
         inDemo.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -759,16 +778,16 @@ public class MainActivity extends Activity {
         });
         o.addView(inDemo, fullW(dp(8)));
         ringCard(o, Act.CALL, true);
-        o.addView(label("Senin tarafın, sağ yarı (tek renkte bütün halka)"));
+        o.addView(label(L.t("Senin tarafın, sağ yarı (tek renkte bütün halka)")));
         o.addView(swatches("rc6", RING_COLORS));
-        o.addView(label("Karşı taraf, sol yarı"));
+        o.addView(label(L.t("Karşı taraf, sol yarı")));
         o.addView(swatches("ro6", RING_COLORS));
-        o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
-        o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));
-        TextView spn = text("Aramada ada kameranın soluna doğru genişler, orada sessize al düğmesi durur. Dokununca mikrofon kapanır ya da açılır.", 12, SUB, false);
+        o.addView(sw(L.t("Sağda arayanın fotoğrafı"), Prefs.C_PHOTO));
+        o.addView(slider(L.t("Fotoğraf boyutu"), Prefs.C_PHOTO_S, 60, 140, "%"));
+        TextView spn = text(L.t("Aramada ada kameranın soluna doğru genişler, orada sessize al düğmesi durur. Dokununca mikrofon kapanır ya da açılır."), 12, SUB, false);
         spn.setPadding(0, dp(6), 0, 0);
         o.addView(spn);
-        Button perm = button("Aramayı kapatma izni ver", 0xFF2C2D35);
+        Button perm = button(L.t("Aramayı kapatma izni ver"), 0xFF2C2D35);
         perm.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -776,42 +795,42 @@ public class MainActivity extends Activity {
             }
         });
         o.addView(perm, fullW(dp(10)));
-        TextView pn = text("Telefon aramasının bildiriminde kapatma düğmesi yoksa, karttaki kırmızı düğme bu izinle aramayı kapatır.", 12, SUB, false);
+        TextView pn = text(L.t("Telefon aramasının bildiriminde kapatma düğmesi yoksa, karttaki kırmızı düğme bu izinle aramayı kapatır."), 12, SUB, false);
         pn.setPadding(0, dp(6), 0, 0);
         o.addView(pn);
     }
 
     private void chargeOptions() {
-        LinearLayout rg = card("Kamera halkası");
-        rg.addView(sw("Şarjdayken kameranın etrafında halka", Prefs.CRING));
-        TextView rd = text("Açıkken ada kamera boyutunda kalır, kameranın etrafında pil seviyesiyle dolan bir halka yanar. Kapalıyken aşağıdaki stil kullanılır.", 12, SUB, false);
+        LinearLayout rg = card(L.t("Kamera halkası"));
+        rg.addView(sw(L.t("Şarjdayken kameranın etrafında halka"), Prefs.CRING));
+        TextView rd = text(L.t("Açıkken ada kamera boyutunda kalır, kameranın etrafında pil seviyesiyle dolan bir halka yanar. Kapalıyken aşağıdaki stil kullanılır."), 12, SUB, false);
         rd.setPadding(0, 0, 0, dp(6));
         rg.addView(rd);
-        rg.addView(label("Halka rengi"));
+        rg.addView(label(L.t("Halka rengi")));
         rg.addView(swatches(Prefs.CRING_COLOR, new int[]{0xFF34C759, 0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFFFFFFF}));
-        rg.addView(slider("Kameraya uzaklık (bütün halkalar)", Prefs.RING_G, -80, 80, " dp", 10));
-        TextView gh = text("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.", 12, SUB, false);
+        rg.addView(slider(L.t("Kameraya uzaklık (bütün halkalar)"), Prefs.RING_G, -80, 80, " dp", 10));
+        TextView gh = text(L.t("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır."), 12, SUB, false);
         gh.setPadding(0, 0, 0, dp(6));
         rg.addView(gh);
-        rg.addView(slider("Halka kalınlığı (bütün halkalar)", Prefs.RING_WD, 10, 80, " dp", 10));
-        rg.addView(sw("Halkanın sağında yüzde", Prefs.CRING_PCT));
-        rg.addView(sw("Halkanın uçları yuvarlak (bütün halkalarda)", Prefs.RING_ROUND));
-        rg.addView(sw("Halka parıldasın", Prefs.CRING_GLOW));
-        LinearLayout st = card("Diğer stil (halka kapalıyken ve takınca açılan afişte)");
-        st.addView(segment(Prefs.CHARGE_STYLE, new String[]{"Pil", "Halka", "Dalga"}));
-        TextView sd = text("Dalga: adanın içi pil seviyesine kadar dalgalı bir sıvıyla dolar.", 12, SUB, false);
+        rg.addView(slider(L.t("Halka kalınlığı (bütün halkalar)"), Prefs.RING_WD, 10, 80, " dp", 10));
+        rg.addView(sw(L.t("Halkanın sağında yüzde"), Prefs.CRING_PCT));
+        rg.addView(sw(L.t("Halkanın uçları yuvarlak (bütün halkalarda)"), Prefs.RING_ROUND));
+        rg.addView(sw(L.t("Halka parıldasın"), Prefs.CRING_GLOW));
+        LinearLayout st = card(L.t("Diğer stil (halka kapalıyken ve takınca açılan afişte)"));
+        st.addView(segment(Prefs.CHARGE_STYLE, new String[]{L.t("Pil"), L.t("Halka"), L.t("Dalga")}));
+        TextView sd = text(L.t("Dalga: adanın içi pil seviyesine kadar dalgalı bir sıvıyla dolar."), 12, SUB, false);
         sd.setPadding(0, dp(8), 0, 0);
         st.addView(sd);
-        LinearLayout cl = card("Renk");
+        LinearLayout cl = card(L.t("Renk"));
         cl.addView(swatches(Prefs.CHARGE_COLOR, new int[]{0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF}));
-        LinearLayout sf = card("Süper hızlı şarj");
-        sf.addView(sw("Süper hızlı şarjda rengi kendiliğinden değiştir", Prefs.SF_AUTO));
-        sf.addView(label("Süper hızlı şarj rengi"));
+        LinearLayout sf = card(L.t("Süper hızlı şarj"));
+        sf.addView(sw(L.t("Süper hızlı şarjda rengi kendiliğinden değiştir"), Prefs.SF_AUTO));
+        sf.addView(label(L.t("Süper hızlı şarj rengi")));
         sf.addView(swatches(Prefs.SF_COLOR, new int[]{0xFF2E8BFF, 0xFF4FC3FF, 0xFF5BE38C, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF}));
-        TextView sft = text("Şarj cihazı yaklaşık 20 W ve üstünü verince halka, yüzde ve pil bu renge döner, kartta \"Süper hızlı şarj\" yazar. Takınca birkaç saniye sonra anlaşılır.", 12, SUB, false);
+        TextView sft = text(L.t("Şarj cihazı yaklaşık 20 W ve üstünü verince halka, yüzde ve pil bu renge döner, kartta \"Süper hızlı şarj\" yazar. Takınca birkaç saniye sonra anlaşılır."), 12, SUB, false);
         sft.setPadding(0, dp(6), 0, 0);
         sf.addView(sft);
-        sf.addView(slider("Süper hızlı sayılma sınırı", Prefs.SF_W, 10, 40, " W"));
+        sf.addView(slider(L.t("Süper hızlı sayılma sınırı"), Prefs.SF_W, 10, 40, " W"));
         final TextView diag = text("", 12, TXT, false);
         diag.setTypeface(android.graphics.Typeface.MONOSPACE);
         diag.setTextIsSelectable(true);
@@ -822,11 +841,11 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (!myPage.equals(currentId) || isFinishing()) return;
-                diag.setText("Ölçüm\n" + hub.chargeDiag());
+                diag.setText(L.t("Ölçüm\n") + hub.chargeDiag());
                 ui.postDelayed(this, 1000);
             }
         });
-        Button sfb = button("Süper hızlı şarjı dene", 0xFF2C2D35);
+        Button sfb = button(L.t("Süper hızlı şarjı dene"), 0xFF2C2D35);
         sfb.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -834,20 +853,20 @@ public class MainActivity extends Activity {
             }
         });
         sf.addView(sfb, fullW(dp(8)));
-        LinearLayout o = card("Seçenekler");
-        o.addView(sw("Yüzdeyi göster", Prefs.CHARGE_PCT));
-        o.addView(sw("Dolma süresini göster", Prefs.CHARGE_ETA));
-        o.addView(sw("Şarjdayken adada kalsın", Prefs.F_CHARGE_STAY));
-        o.addView(slider("Takınca görünme süresi", Prefs.CHARGE_SEC, 2, 8, " sn"));
-        o.addView(sw("Takınca titreşim", Prefs.CHARGE_VIBE));
-        o.addView(sw("Takınca ses", Prefs.CHARGE_SOUND));
+        LinearLayout o = card(L.t("Seçenekler"));
+        o.addView(sw(L.t("Yüzdeyi göster"), Prefs.CHARGE_PCT));
+        o.addView(sw(L.t("Dolma süresini göster"), Prefs.CHARGE_ETA));
+        o.addView(sw(L.t("Şarjdayken adada kalsın"), Prefs.F_CHARGE_STAY));
+        o.addView(slider(L.t("Takınca görünme süresi"), Prefs.CHARGE_SEC, 2, 8, L.t(" sn")));
+        o.addView(sw(L.t("Takınca titreşim"), Prefs.CHARGE_VIBE));
+        o.addView(sw(L.t("Takınca ses"), Prefs.CHARGE_SOUND));
     }
 
     private void mediaStatusCard() {
-        LinearLayout c = card("Durum");
+        LinearLayout c = card(L.t("Durum"));
         final TextView st = text("", 14, TXT, false);
         c.addView(st);
-        final Button b = button("Bildirim erişimini aç", 0xFF2E5BFF);
+        final Button b = button(L.t("Bildirim erişimini aç"), 0xFF2E5BFF);
         b.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -865,7 +884,7 @@ public class MainActivity extends Activity {
                 boolean on = listenerOn();
                 st.setTextColor(on ? TXT : 0xFFFF5A4E);
                 b.setVisibility(on && hub.listenerOn() ? View.GONE : View.VISIBLE);
-                if (on && !hub.listenerOn()) b.setText("Bildirim erişimini kapatıp tekrar aç");
+                if (on && !hub.listenerOn()) b.setText(L.t("Bildirim erişimini kapatıp tekrar aç"));
             }
         });
     }
@@ -877,6 +896,7 @@ public class MainActivity extends Activity {
             case Prefs.F_CHARGE: return Act.CHARGE;
             case Prefs.F_LOWBAT: return Act.LOWBAT;
             case Prefs.F_TIMER: return Act.TIMER;
+            case Prefs.F_NAV: return Act.NAV;
             case Prefs.F_CALL: return Act.CALL;
             case Prefs.F_PROGRESS: return Act.PROGRESS;
             case Prefs.F_RINGER: return Act.RINGER;
@@ -891,19 +911,19 @@ public class MainActivity extends Activity {
     }
 
     private void notifPage() {
-        featurePage("Bildirimler", Icons.BELL, 0xFFFF5A4E, Prefs.F_NOTIF,
-                "Yeni bildirim gelince ada genişleyip uygulama simgesi, başlık ve yazıyla afiş olur. Dokununca bildirim doğrudan açılır, basılı tutunca büyük kart açılır (yanıt ve düğmeler), yukarı kaydırınca gizlenir, sola kaydırınca silinir.",
+        featurePage(L.t("Bildirimler"), Icons.BELL, 0xFFFF5A4E, Prefs.F_NOTIF,
+                L.t("Yeni bildirim gelince ada genişleyip uygulama simgesi, başlık ve yazıyla afiş olur. Dokununca bildirim doğrudan açılır, basılı tutunca büyük kart açılır (yanıt ve düğmeler), yukarı kaydırınca gizlenir, sola kaydırınca silinir."),
                 Act.NOTIF);
-        LinearLayout o = card("Seçenekler");
-        o.addView(slider("Görünme süresi", Prefs.NOTIF_SEC, 2, 12, " sn"));
-        o.addView(sw("Sistemin açılır bildirim balonunu gizle", Prefs.F_HIDE_HEADSUP));
-        TextView hh = text("Bildirim sadece adada açılır. Bildirim panelinde Canlı Ada'nın sessiz bir kopyası kalır, dokununca ve yanıt düğmeleriyle aynı yere gider.", 12, SUB, false);
+        LinearLayout o = card(L.t("Seçenekler"));
+        o.addView(slider(L.t("Görünme süresi"), Prefs.NOTIF_SEC, 2, 12, L.t(" sn")));
+        o.addView(sw(L.t("Sistemin açılır bildirim balonunu gizle"), Prefs.F_HIDE_HEADSUP));
+        TextView hh = text(L.t("Bildirim sadece adada açılır. Bildirim panelinde Canlı Ada'nın sessiz bir kopyası kalır, dokununca ve yanıt düğmeleriyle aynı yere gider."), 12, SUB, false);
         hh.setPadding(0, 0, 0, dp(6));
         o.addView(hh);
-        o.addView(sw("Kilitliyken içeriği gizle", Prefs.F_PRIVATE));
-        o.addView(sw("Kalıcı bildirimleri de göster", Prefs.F_ONGOING));
-        o.addView(sw("Sola kaydırınca bildirimi sil (yukarı kaydırmak sadece gizler)", Prefs.F_SWIPE_CLEAR));
-        Button ig = button("Yok sayılan uygulamalar", 0xFF2C2D35);
+        o.addView(sw(L.t("Kilitliyken içeriği gizle"), Prefs.F_PRIVATE));
+        o.addView(sw(L.t("Kalıcı bildirimleri de göster"), Prefs.F_ONGOING));
+        o.addView(sw(L.t("Sola kaydırınca bildirimi sil (yukarı kaydırmak sadece gizler)"), Prefs.F_SWIPE_CLEAR));
+        Button ig = button(L.t("Yok sayılan uygulamalar"), 0xFF2C2D35);
         ig.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -914,26 +934,71 @@ public class MainActivity extends Activity {
     }
 
     private void generalPage() {
-        header("Genel");
+        header(L.t("Genel"));
         LinearLayout c = card(null);
-        c.addView(sw("Adayı göster", Prefs.ENABLED));
-        c.addView(sw("Kilit ekranında göster", Prefs.F_LOCK));
-        c.addView(sw("Yatay ekranda göster", Prefs.F_LANDSCAPE));
-        c.addView(sw("Bildirim paneli açılınca adayı gizle", Prefs.F_HIDE_SHADE));
-        c.addView(sw("Dokunmatik titreşim", Prefs.HAPTIC));
+        c.addView(sw(L.t("Adayı göster"), Prefs.ENABLED));
+        c.addView(sw(L.t("Kilit ekranında göster"), Prefs.F_LOCK));
+        c.addView(sw(L.t("Yatay ekranda göster"), Prefs.F_LANDSCAPE));
+        c.addView(sw(L.t("Bildirim paneli açılınca adayı gizle"), Prefs.F_HIDE_SHADE));
+        c.addView(sw(L.t("Dokunmatik titreşim"), Prefs.HAPTIC));
+        LinearLayout lc = card("Dil / Language");
+        Button lb = button(L.NAMES[langIndex()], 0xFF2C2D35);
+        lb.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                open("lang");
+            }
+        });
+        lc.addView(lb, new LinearLayout.LayoutParams(-1, dp(44)));
+    }
+
+    private int langIndex() {
+        String cur = L.chosen(this);
+        for (int i = 0; i < L.CODES.length; i++) if (L.CODES[i].equals(cur)) return i;
+        return cur.isEmpty() ? L.systemIndex() : 0;
+    }
+
+    /** Dil seçimi: ilk açılışta ve Genel sayfasından */
+    private void langPage() {
+        final boolean first = L.chosen(this).isEmpty();
+        header("Dil / Language");
+        TextView hi = text(first ? "Canlı Ada\nDilini seç · Choose your language · Sprache wählen · Elige tu idioma · Choisis ta langue"
+                : "Dilini seç · Choose your language", 14, SUB, false);
+        hi.setPadding(0, 0, 0, dp(10));
+        root.addView(hi);
+        LinearLayout c = card(null);
+        int sel = langIndex();
+        for (int i = 0; i < L.CODES.length; i++) {
+            final String code = L.CODES[i];
+            Button b = button(L.NAMES[i], i == sel ? 0xFF2E5BFF : 0xFF2C2D35);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    L.set(MainActivity.this, code);
+                    stack.clear();
+                    stack.add("main");
+                    if (!first) stack.add("general");
+                    if (hub != null) hub.refresh();
+                    recreate();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(52));
+            if (i > 0) lp.topMargin = dp(8);
+            c.addView(b, lp);
+        }
     }
 
     private void sizePage() {
-        header("Boyut ve konum");
-        LinearLayout eg = card("Ekran boyutu kalibrasyonu (taşmasın)");
-        eg.addView(slider("Yanlardan en az boşluk", Prefs.EDGE_SIDE, 0, 40, "dp"));
-        eg.addView(slider("Tepeden en az boşluk", Prefs.EDGE_TOP, 0, 30, "dp"));
-        TextView egt = text("Kartlar, afişler ve ada ekranın yanlarından ve tepesinden bu kadar içeride kalır, taşmaz. Halkalar her zaman kamerada durur. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
+        header(L.t("Boyut ve konum"));
+        LinearLayout eg = card(L.t("Ekran boyutu kalibrasyonu (taşmasın)"));
+        eg.addView(slider(L.t("Yanlardan en az boşluk"), Prefs.EDGE_SIDE, 0, 40, "dp"));
+        eg.addView(slider(L.t("Tepeden en az boşluk"), Prefs.EDGE_TOP, 0, 30, "dp"));
+        TextView egt = text(L.t("Kartlar, afişler ve ada ekranın yanlarından ve tepesinden bu kadar içeride kalır, taşmaz. Halkalar her zaman kamerada durur. Kaydırıcıyı bırakınca adada denenir."), 12, SUB, false);
         egt.setPadding(0, dp(6), 0, 0);
         eg.addView(egt);
         addPreview(false);
-        LinearLayout k = card("Kalibrasyon");
-        Button cal = button("Kalibrasyon ekranını aç", 0xFF2E5BFF);
+        LinearLayout k = card(L.t("Kalibrasyon"));
+        Button cal = button(L.t("Kalibrasyon ekranını aç"), 0xFF2E5BFF);
         cal.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -942,7 +1007,7 @@ public class MainActivity extends Activity {
             }
         });
         k.addView(cal, fullW(0));
-        Button fit = button("Kameraya otomatik hizala", 0xFF2C2D35);
+        Button fit = button(L.t("Kameraya otomatik hizala"), 0xFF2C2D35);
         fit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -951,85 +1016,85 @@ public class MainActivity extends Activity {
             }
         });
         k.addView(fit, fullW(dp(8)));
-        TextView tip = text("Kalibrasyon ekranında ada üstte canlı durur, oklarla piksel piksel kaydırırsın.", 12, SUB, false);
+        TextView tip = text(L.t("Kalibrasyon ekranında ada üstte canlı durur, oklarla piksel piksel kaydırırsın."), 12, SUB, false);
         tip.setPadding(0, dp(8), 0, 0);
         k.addView(tip);
-        LinearLayout s = card("Ölçüler");
-        s.addView(slider("Genişlik", Prefs.W, 40, 240, "dp"));
-        s.addView(slider("Yükseklik", Prefs.H, 18, 60, "dp"));
-        s.addView(slider("Köşe yuvarlaklığı", Prefs.RADIUS, 0, 100, "%"));
-        s.addView(slider("Dikey konum", Prefs.Y, -20, 120, "dp"));
-        s.addView(slider("Yatay konum", Prefs.X, -200, 200, "dp"));
-        s.addView(slider("Büyürken kamerayı örtme payı", Prefs.COVER, 0, 16, "dp"));
-        s.addView(slider("Etkinlikteki genişlik", Prefs.ACTIVE_W, 120, 340, "dp"));
-        s.addView(slider("Etkinlikteki yükseklik", Prefs.ACTIVE_H, 20, 80, "dp"));
-        s.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
-        s.addView(slider("Açılınca kart genişliği (genel)", Prefs.EXPAND_W, 50, 100, "%"));
-        s.addView(slider("Açılınca kart yüksekliği (genel)", Prefs.EXPAND_H, 70, 160, "%"));
-        LinearLayout sm = card("Küçük ada (kamera boyutundaki görünüm)");
-        sm.addView(slider("Genişlik", Prefs.SMALL_W, 60, 200, "%"));
-        sm.addView(slider("Yükseklik", Prefs.SMALL_H, 60, 160, "%"));
-        TextView smt = text("Adanın küçük hâllerinin hepsine uygulanır: zamanlayıcı, kulaklık, zil gibi küçük görünümler ve kameraya oturan müzik, şarj, mikrofon, arama, indirme halkaları. Halka hep kamerada kalır. Kaydırıcıyı bırakınca adada deneme çıkar.", 12, SUB, false);
+        LinearLayout s = card(L.t("Ölçüler"));
+        s.addView(slider(L.t("Genişlik"), Prefs.W, 40, 240, "dp"));
+        s.addView(slider(L.t("Yükseklik"), Prefs.H, 18, 60, "dp"));
+        s.addView(slider(L.t("Köşe yuvarlaklığı"), Prefs.RADIUS, 0, 100, "%"));
+        s.addView(slider(L.t("Dikey konum"), Prefs.Y, -20, 120, "dp"));
+        s.addView(slider(L.t("Yatay konum"), Prefs.X, -200, 200, "dp"));
+        s.addView(slider(L.t("Büyürken kamerayı örtme payı"), Prefs.COVER, 0, 16, "dp"));
+        s.addView(slider(L.t("Etkinlikteki genişlik"), Prefs.ACTIVE_W, 120, 340, "dp"));
+        s.addView(slider(L.t("Etkinlikteki yükseklik"), Prefs.ACTIVE_H, 20, 80, "dp"));
+        s.addView(slider(L.t("Müzik kartı yüksekliği"), Prefs.MEDIA_H, 180, 300, "dp"));
+        s.addView(slider(L.t("Açılınca kart genişliği (genel)"), Prefs.EXPAND_W, 50, 100, "%"));
+        s.addView(slider(L.t("Açılınca kart yüksekliği (genel)"), Prefs.EXPAND_H, 70, 160, "%"));
+        LinearLayout sm = card(L.t("Küçük ada (kamera boyutundaki görünüm)"));
+        sm.addView(slider(L.t("Genişlik"), Prefs.SMALL_W, 60, 200, "%"));
+        sm.addView(slider(L.t("Yükseklik"), Prefs.SMALL_H, 60, 160, "%"));
+        TextView smt = text(L.t("Adanın küçük hâllerinin hepsine uygulanır: zamanlayıcı, kulaklık, zil gibi küçük görünümler ve kameraya oturan müzik, şarj, mikrofon, arama, indirme halkaları. Halka hep kamerada kalır. Kaydırıcıyı bırakınca adada deneme çıkar."), 12, SUB, false);
         smt.setPadding(0, dp(6), 0, 0);
         sm.addView(smt);
     }
 
     private void idlePage() {
-        header("Boştayken");
+        header(L.t("Boştayken"));
         addPreview(false);
         LinearLayout c = card(null);
-        c.addView(segment(Prefs.IDLE, new String[]{"Normal", "Küçük", "Gizli"}));
-        TextView it = text("Normal: ada hep görünür. Küçük: sadece kameranın etrafında küçük bir daire. Gizli: boştayken görünmez, bir şey olunca açılır.", 13, SUB, false);
+        c.addView(segment(Prefs.IDLE, new String[]{L.t("Normal"), L.t("Küçük"), L.t("Gizli")}));
+        TextView it = text(L.t("Normal: ada hep görünür. Küçük: sadece kameranın etrafında küçük bir daire. Gizli: boştayken görünmez, bir şey olunca açılır."), 13, SUB, false);
         it.setPadding(0, dp(10), 0, 0);
         c.addView(it);
     }
 
     private void colorsPage() {
-        header("Renkler");
+        header(L.t("Renkler"));
         addPreview(true);
         liveDemo = Act.NOTIF;
         LinearLayout c = card(null);
-        c.addView(label("Ada rengi"));
+        c.addView(label(L.t("Ada rengi")));
         c.addView(swatches(Prefs.BG, new int[]{0xFF000000, 0xFF1C1C22, 0xFF101A33, 0xFF24123A, 0xFF0E2A22, 0xFF3A1414, 0xFFF2F2F5}));
-        c.addView(label("Vurgu rengi"));
+        c.addView(label(L.t("Vurgu rengi")));
         c.addView(swatches(Prefs.ACCENT, new int[]{0xFF4FC3FF, 0xFF5BE38C, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFE14D, 0xFFFFFFFF}));
-        c.addView(slider("Saydamlık", Prefs.OPACITY, 30, 100, "%"));
-        c.addView(sw("Kenar ışığı", Prefs.GLOW));
-        c.addView(sw("Müzikte kapak rengini kullan", Prefs.ART_COLOR));
+        c.addView(slider(L.t("Saydamlık"), Prefs.OPACITY, 30, 100, "%"));
+        c.addView(sw(L.t("Kenar ışığı"), Prefs.GLOW));
+        c.addView(sw(L.t("Müzikte kapak rengini kullan"), Prefs.ART_COLOR));
     }
 
     private void animPage() {
-        header("Animasyon");
+        header(L.t("Animasyon"));
         addPreview(true);
         liveDemo = Act.NOTIF;
         LinearLayout c = card(null);
-        c.addView(slider("Hız", Prefs.SPEED, 25, 300, "%"));
-        c.addView(slider("Yaylanma", Prefs.BOUNCE, 0, 100, "%"));
-        c.addView(sw("Hareketli efektler (ekolayzır, nabız, parıltı)", Prefs.FX));
-        TextView an = text("Hız ve yaylanmayı bırakınca adada deneme bildirimi çıkar, farkı hemen görürsün.", 13, SUB, false);
+        c.addView(slider(L.t("Hız"), Prefs.SPEED, 25, 300, "%"));
+        c.addView(slider(L.t("Yaylanma"), Prefs.BOUNCE, 0, 100, "%"));
+        c.addView(sw(L.t("Hareketli efektler (ekolayzır, nabız, parıltı)"), Prefs.FX));
+        TextView an = text(L.t("Hız ve yaylanmayı bırakınca adada deneme bildirimi çıkar, farkı hemen görürsün."), 13, SUB, false);
         an.setPadding(0, dp(8), 0, 0);
         c.addView(an);
     }
 
     private void updatePage() {
-        header("Güncellemeler");
+        header(L.t("Güncellemeler"));
         LinearLayout c = card(null);
-        c.addView(text("Şu anki sürüm: " + Updater.currentVersion(this), 16, TXT, true));
+        c.addView(text(L.t("Şu anki sürüm: ") + Updater.currentVersion(this), 16, TXT, true));
         final TextView st = text("", 14, SUB, false);
         st.setPadding(0, dp(8), 0, 0);
         c.addView(st);
-        Button chk = button("Şimdi denetle", 0xFF2E5BFF);
+        Button chk = button(L.t("Şimdi denetle"), 0xFF2E5BFF);
         chk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                st.setText("Denetleniyor…");
+                st.setText(L.t("Denetleniyor…"));
                 Updater.check(MainActivity.this, new Updater.Result() {
                     @Override
                     public void done(String newer, String apkUrl, String error) {
                         if (error != null) st.setText(error);
-                        else if (newer == null) st.setText("En son sürümü kullanıyorsun." + (Updater.remoteName != null && !Updater.remoteName.isEmpty() ? " (Depodaki sürüm: " + Updater.remoteName + ")" : ""));
+                        else if (newer == null) st.setText(L.t("En son sürümü kullanıyorsun.") + (Updater.remoteName != null && !Updater.remoteName.isEmpty() ? L.t(" (Depodaki sürüm: ") + Updater.remoteName + ")" : ""));
                         else {
-                            st.setText("Yeni sürüm: " + newer);
+                            st.setText(L.t("Yeni sürüm: ") + newer);
                             Updater.offer(MainActivity.this, newer, apkUrl);
                         }
                     }
@@ -1037,7 +1102,7 @@ public class MainActivity extends Activity {
             }
         });
         c.addView(chk, fullW(dp(12)));
-        c.addView(sw("Açılışta ve günde bir kez kendiliğinden denetle", Prefs.UPD_AUTO));
+        c.addView(sw(L.t("Açılışta ve günde bir kez kendiliğinden denetle"), Prefs.UPD_AUTO));
         final Button perm = button("", 0xFF2C2D35);
         perm.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1050,10 +1115,10 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 boolean ok = Updater.canInstall(MainActivity.this);
-                perm.setText(ok ? "✓ Güncelleme kurma izni var" : "Güncelleme kurma iznini ver");
+                perm.setText(ok ? L.t("✓ Güncelleme kurma izni var") : L.t("Güncelleme kurma iznini ver"));
             }
         });
-        TextView n = text("Yeni sürümler GitHub'daki " + Updater.REPO + " deposundan gelir (depo herkese açık olmalı). Kurulumu Android her seferinde senden onaylatır.", 12, SUB, false);
+        TextView n = text(L.t("Yeni sürümler GitHub'daki ") + Updater.REPO + L.t(" deposundan gelir (depo herkese açık olmalı). Kurulumu Android her seferinde senden onaylatır."), 12, SUB, false);
         n.setPadding(0, dp(10), 0, 0);
         c.addView(n);
         if (getIntent() != null && getIntent().getBooleanExtra("update", false)) {
@@ -1063,17 +1128,17 @@ public class MainActivity extends Activity {
     }
 
     private void helpPage() {
-        header("Hareketler");
+        header(L.t("Hareketler"));
         LinearLayout c = card(null);
-        c.addView(text("• Dokun: büyüt / küçült\n• Basılı tut: her özellikte büyük kartı aç (boştayken saat ve pil kartı)\n"
-                + "• Büyük kart açıkken basılı tut: uygulamayı aç\n"
-                + "• Zamanlayıcı, arama, indirme kartlarında bildirimin kendi düğmeleri (duraklat, durdur...) çıkar\n"
-                + "• Yukarı kaydır: kapat\n• Aşağı kaydır: büyüt\n• Müzikte sola / sağa kaydır: sonraki / önceki\n"
-                + "• Yandaki baloncuğa dokun: iki etkinliğin yerini değiştir", 15, TXT, false));
+        c.addView(text(L.t("• Dokun: büyüt / küçült\n• Basılı tut: her özellikte büyük kartı aç (boştayken saat ve pil kartı)\n")
+                + L.t("• Büyük kart açıkken basılı tut: uygulamayı aç\n")
+                + L.t("• Zamanlayıcı, arama, indirme kartlarında bildirimin kendi düğmeleri (duraklat, durdur...) çıkar\n")
+                + L.t("• Yukarı kaydır: kapat\n• Aşağı kaydır: büyüt\n• Müzikte sola / sağa kaydır: sonraki / önceki\n")
+                + L.t("• Yandaki baloncuğa dokun: iki etkinliğin yerini değiştir"), 15, TXT, false));
     }
 
     private void permPage() {
-        header("İzinler");
+        header(L.t("İzinler"));
         LinearLayout c = card(null);
         final TextView stateText = text("", 14, TXT, true);
         stateText.setPadding(0, 0, 0, dp(8));
@@ -1082,29 +1147,29 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (hub.hostIsAccessibility()) {
-                    stateText.setText("● Ada çalışıyor");
+                    stateText.setText(L.t("● Ada çalışıyor"));
                     stateText.setTextColor(0xFF5BE38C);
                 } else if (hub.hasWindow()) {
-                    stateText.setText("● Ada yedek modda çalışıyor (erişilebilirliği açarsan daha iyi olur)");
+                    stateText.setText(L.t("● Ada yedek modda çalışıyor (erişilebilirliği açarsan daha iyi olur)"));
                     stateText.setTextColor(0xFFFFB443);
                 } else {
-                    stateText.setText("● Ada kapalı: aşağıdaki izinleri ver");
+                    stateText.setText(L.t("● Ada kapalı: aşağıdaki izinleri ver"));
                     stateText.setTextColor(0xFFFF5A4E);
                 }
             }
         });
         if (Build.VERSION.SDK_INT >= 33) {
-            c.addView(permRow("Kısıtlı ayarlar (önce bu)", "Telefon izin vermezse: Uygulama bilgisi → sağ üst ⋮ → Kısıtlı ayarlara izin ver",
+            c.addView(permRow(L.t("Kısıtlı ayarlar (önce bu)"), L.t("Telefon izin vermezse: Uygulama bilgisi → sağ üst ⋮ → Kısıtlı ayarlara izin ver"),
                     null, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         }
-        c.addView(permRow("Erişilebilirlik (ana izin)", "Yüklü uygulamalar → Canlı Ada → aç. Adayı durum çubuğunun üstüne çizer.",
+        c.addView(permRow(L.t("Erişilebilirlik (ana izin)"), L.t("Yüklü uygulamalar → Canlı Ada → aç. Adayı durum çubuğunun üstüne çizer."),
                 new Check() {
                     @Override
                     public boolean ok() {
                         return accessibilityOn();
                     }
                 }, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        c.addView(permRow("Bildirim erişimi", "Bildirimler, müzik, zamanlayıcı ve aramalar için.",
+        c.addView(permRow(L.t("Bildirim erişimi"), L.t("Bildirimler, müzik, zamanlayıcı ve aramalar için."),
                 new Check() {
                     @Override
                     public boolean ok() {
@@ -1114,7 +1179,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             Intent ni = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
             ni.putExtra("android.provider.extra.APP_PACKAGE", getPackageName());
-            c.addView(permRow("Bildirim gönderme", "Sistem balonunu gizlerken bildirimin panelde kalması için.",
+            c.addView(permRow(L.t("Bildirim gönderme"), L.t("Sistem balonunu gizlerken bildirimin panelde kalması için."),
                     new Check() {
                         @Override
                         public boolean ok() {
@@ -1122,7 +1187,7 @@ public class MainActivity extends Activity {
                         }
                     }, ni));
         }
-        c.addView(permRow("Rahatsız Etmeyin erişimi", "Zil kartındaki Sessiz düğmesi için.",
+        c.addView(permRow(L.t("Rahatsız Etmeyin erişimi"), L.t("Zil kartındaki Sessiz düğmesi için."),
                 new Check() {
                     @Override
                     public boolean ok() {
@@ -1130,14 +1195,14 @@ public class MainActivity extends Activity {
                         return nm != null && nm.isNotificationPolicyAccessGranted();
                     }
                 }, new Intent("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS")));
-        c.addView(permRow("Pil kısıtlaması yok", "Telefonun adayı kapatmaması için.",
+        c.addView(permRow(L.t("Pil kısıtlaması yok"), L.t("Telefonun adayı kapatmaması için."),
                 new Check() {
                     @Override
                     public boolean ok() {
                         return batteryOk();
                     }
                 }, new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
-        c.addView(permRow("Diğer uygulamaların üstünde (yedek)", "Erişilebilirliği açmazsan ada bununla çalışır.",
+        c.addView(permRow(L.t("Diğer uygulamaların üstünde (yedek)"), L.t("Erişilebilirliği açmazsan ada bununla çalışır."),
                 new Check() {
                     @Override
                     public boolean ok() {
@@ -1161,7 +1226,7 @@ public class MainActivity extends Activity {
         tx.addView(tt);
         tx.addView(text(s, 12, SUB, false));
         row.addView(tx, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        final Button b = button("Aç", 0xFF2E5BFF);
+        final Button b = button(L.t("Aç"), 0xFF2E5BFF);
         b.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1183,7 +1248,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     boolean ok = check.ok();
-                    b.setText(ok ? "✓ Açık" : "Aç");
+                    b.setText(ok ? L.t("✓ Açık") : L.t("Aç"));
                     tint(b, ok ? 0xFF1F3A2A : 0xFF2E5BFF);
                     b.setTextColor(ok ? 0xFF5BE38C : Color.WHITE);
                 }
@@ -1234,14 +1299,14 @@ public class MainActivity extends Activity {
             checked[k] = ign.contains(apps.get(k)[0]);
         }
         new AlertDialog.Builder(this)
-                .setTitle("Bu uygulamaların bildirimleri adada görünmesin")
+                .setTitle(L.t("Bu uygulamaların bildirimleri adada görünmesin"))
                 .setMultiChoiceItems(labels, checked, new DialogInterface.OnMultiChoiceClickListener() {
                     @Override
                     public void onClick(DialogInterface dd, int w, boolean is) {
                         checked[w] = is;
                     }
                 })
-                .setPositiveButton("Kaydet", new DialogInterface.OnClickListener() {
+                .setPositiveButton(L.t("Kaydet"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dd, int w) {
                         ign.clear();
@@ -1249,7 +1314,7 @@ public class MainActivity extends Activity {
                         Prefs.setIgnored(MainActivity.this, ign);
                     }
                 })
-                .setNegativeButton("Vazgeç", null)
+                .setNegativeButton(L.t("Vazgeç"), null)
                 .show();
     }
 
