@@ -561,7 +561,7 @@ final class IslandView extends View {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
             float dia = ringDia(Act.PROGRESS);
             float cov2 = dia / 2f - h0 / 2f; // daire merkezi = boştaki adanın (kameranın) merkezi
-            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f}, false, dia, Act.PROGRESS);
+            return new float[]{dia, dia, dia / 2f, 1f, b, cov2, 0f}; // halka kendi boyutunda (küçük görünüm ayarı etkilemez)
         }
         if (ringMode(s)) {
             // indirme: ada kameranın etrafında her yönden biraz büyür
@@ -582,7 +582,7 @@ final class IslandView extends View {
             float dia = cRingDia();
             float cov5 = dia / 2f - h0 / 2f;
             float ww = cRingPct ? dia + 34 * d : dia; // yüzde kapalıyken tam daire: sağda çıkıntı kalmasın
-            return small(new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f}, true, dia, Act.CHARGE);
+            return new float[]{ww, dia, dia / 2f, 1f, b, cov5, (ww - dia) / 2f};
         }
         if (s.mode == M_COMPACT && m != null && m.type == Act.MODE) {
             // mod / rutin: önce kameranın etrafında halka, sonra ada aşağı uzayıp simgeyi gösterir, sonra geri döner
@@ -610,9 +610,9 @@ final class IslandView extends View {
                 float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
                 float ww = dia + gap + photo + 4 * d;
                 // sol kenar halkanın solunda kalsın: ada sağa kayar, solda bir şey olmaz
-                return small(new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f}, true, dia, m.type);
+                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
             }
-            return small(new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f}, false, dia, m.type);
+            return new float[]{dia, dia, dia / 2f, 1f, b, cov3, 0f};
         }
         float cov = s.mode == M_IDLE ? 0f : cover * d;
         return new float[]{w, h + cov, rad, a, b, cov, 0f};
@@ -985,12 +985,15 @@ final class IslandView extends View {
 
         if (alpha > 0.005f && w > 1 && h > 1) {
             int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 16 ? Math.round(eO[cur.main.type]) : opacity;
-            int bgc = withAlpha(bg, op / 100f * alpha);
+            float bgTarget = ringOnlyLook(cur) ? 0f : 1f; // halkalarda arka plan yok, sadece halka
+            if (Math.abs(bgK - bgTarget) < 0.02f) bgK = bgTarget;
+            else bgK += (bgTarget - bgK) * 0.22f;
+            int bgc = withAlpha(bg, op / 100f * alpha * bgK);
             Act m = cur.main;
             int ac = m != null ? colorOf(m) : accent;
 
             // kenar ışığı
-            if (glow && m != null && cur.mode != M_IDLE) {
+            if (glow && m != null && cur.mode != M_IDLE && bgK > 0.05f) {
                 float g = fx ? 0.55f + 0.35f * (float) Math.sin(t / 420.0) : 0.7f;
                 stroke.setStrokeWidth(5 * d);
                 stroke.setColor(withAlpha(ac, 0.16f * g * alpha));
@@ -1066,7 +1069,20 @@ final class IslandView extends View {
         }
     }
 
+    private float bgK = 1f;
+
+    /** Sadece halkanın göründüğü hâller: arama, mikrofon, kamera, düşük pil, şarj halkası, indirme halkası, mod halkası */
+    private boolean ringOnlyLook(Hub.Scene s) {
+        if (s == null || s.mode != M_COMPACT || s.main == null) return false;
+        Act m = s.main;
+        if (camMode(s)) return true;
+        if (ringMode(s) && look(s) == 2) return true;
+        if (m.type == Act.CHARGE && cRing) return true;
+        return m.type == Act.MODE && modePhase(m) != 1;
+    }
+
     private boolean needsAmbient(long t) {
+        if (Math.abs(bgK - (ringOnlyLook(cur) ? 0f : 1f)) > 0.01f) return true;
         if (cur == null || cur.mode == M_IDLE) return false;
         Act m = cur.main;
         if (m != null && m.temporary()) return true;          // geri sayım halkası, simge animasyonları
