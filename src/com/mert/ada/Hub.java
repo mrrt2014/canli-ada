@@ -704,7 +704,7 @@ final class Hub {
     private Thread rawThread;
 
     private boolean rawGaveUp() {
-        return false;
+        return true; // 4.24 sahada: ikinci dinleme ilkini susturdu (yeşil de durdu); kapalı
     }
 
     float echoLevel() {
