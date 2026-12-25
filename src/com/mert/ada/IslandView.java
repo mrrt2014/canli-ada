@@ -755,28 +755,27 @@ final class IslandView extends View {
         // konuşan taraf hafifçe kalınlaşıp incelir, susunca normale döner; ölçülemeyen taraf sabit durur
         float mineT = Math.max(0f, hub.myLevel()), otherT = Math.max(0f, hub.otherLevel());
         boolean meMuted = m.appMuted == 1;
-        if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.18f + 0.18f * (float) Math.sin(t / 380.0); // ölçülemiyor ama mikrofon açık: yumuşak nabız
+        if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.08f + 0.08f * (float) Math.sin(t / 380.0); // ölçülemiyor ama mikrofon açık: hafif hareket
         if (meMuted) mineT = 0f;
-        smMine += (mineT - smMine) * 0.3f;
-        smOther += (otherT - smOther) * 0.3f;
-        float wob = 0.5f + 0.5f * (float) Math.sin(t / 90.0);
-        float mineW = 1f + 0.45f * smMine * (0.7f + 0.3f * wob);
-        float otherW = 1f + 0.45f * smOther * (0.7f + 0.3f * (1 - wob));
+        smMine += (mineT - smMine) * 0.18f;
+        smOther += (otherT - smOther) * 0.18f;
         if (callSolo) {
-            // tek renk: halkanın tamamı seçilen renkte; kim konuşursa halka hafifçe kalınlaşır
-            float lv = Math.max(smMine, smOther);
-            stroke.setStrokeWidth(sw * (1f + 0.45f * lv * (0.7f + 0.3f * wob)));
+            // tek renk: halka hep aynı kalınlıkta
+            stroke.setStrokeWidth(sw);
             stroke.setColor(withAlpha(callMine, popA));
             c.drawCircle(ccx, ccy, rad, stroke);
             drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
             return;
         }
-        stroke.setStrokeWidth(sw * mineW);
-        stroke.setColor(withAlpha(meMuted ? darken(callMine, 0.45f) : callMine, popA)); // sessizdeyken senin yarın koyu (opak)
-        c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
-        stroke.setStrokeWidth(sw * otherW);
+        // konuşan tarafın rengi kendi yanından öbür yana doğru uzar (sesi arttıkça daha çok), susunca yerine döner;
+        // halka dışa doğru kalınlaşmaz
+        float ext = Math.max(-80f, Math.min(80f, 85f * (smMine - smOther)));
+        int mineCol = meMuted ? darken(callMine, 0.45f) : callMine;
+        stroke.setStrokeWidth(sw);
+        stroke.setColor(withAlpha(mineCol, popA));
+        c.drawArc(tmp, -90 - ext, 180 + 2 * ext, false, stroke);   // sağ taraf (sen)
         stroke.setColor(withAlpha(callOther, popA));
-        c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
+        c.drawArc(tmp, 90 + ext, 180 - 2 * ext, false, stroke);    // sol taraf (karşı taraf)
         drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
     }
 

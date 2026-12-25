@@ -1,6 +1,6 @@
 {
-  "versionCode": 52,
-  "versionName": "4.17",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.17.apk",
-  "notes": "Tek dokunuş uygulamayı doğrudan açıyor (müzik, bildirim, arama). Basılı tutunca büyük kart."
+  "versionCode": 53,
+  "versionName": "4.18",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.18.apk",
+  "notes": "Aramada halka dışa kalınlaşmıyor; konuşan tarafın rengi sesine göre öbür yana uzayıp susunca geri dönüyor."
 }
