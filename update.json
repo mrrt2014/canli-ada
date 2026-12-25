@@ -1,6 +1,6 @@
 {
-  "versionCode": 62,
-  "versionName": "4.27",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.27.apk",
-  "notes": "Aramada halka hareket hassaslığı ayarı. Görüşme sesini bozabilen dinleme kapatıldı."
+  "versionCode": 63,
+  "versionName": "4.28",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.28.apk",
+  "notes": "İnternet aramalarında kim konuşursa yeşil uzuyor; mikrofon ölçümü susturulunca daha sık yeniden deneniyor."
 }

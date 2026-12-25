@@ -869,7 +869,7 @@ final class Hub {
         if (!want) {
             recFailed = false; // her görüşmede yeniden dene
         }
-        else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 8000) recFailed = false; // susturulduysa 8 sn sonra tekrar dene
+        else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 3000) recFailed = false; // susturulduysa 3 sn sonra tekrar dene
         if (recThread != null && !recording) recThread = null;
     }
 
