@@ -685,7 +685,8 @@ final class Hub {
     private volatile float myLevel = -1f;
     private volatile boolean recFailed;
     private volatile long recFailedAt;
-    private volatile boolean useVoiceSrc = true;
+    // görüşme kaynağı (yankı giderici) sahada Claude'un sesini bozdu ("gürültülü odada hoparlörden" gibi): kullanılmıyor
+    private volatile boolean useVoiceSrc = false;
     private Thread recThread;
 
     float myLevel() {
@@ -793,7 +794,7 @@ final class Hub {
                         ar = new android.media.AudioRecord(vc ? android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION
                                 : android.media.MediaRecorder.AudioSource.MIC, rate,
                                 android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096));
-                        try {
+                        if (vc) try {
                             if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) {
                                 android.media.audiofx.AcousticEchoCanceler ec = android.media.audiofx.AcousticEchoCanceler.create(ar.getAudioSessionId());
                                 if (ec != null) ec.setEnabled(true);
@@ -867,7 +868,6 @@ final class Hub {
         }
         if (!want) {
             recFailed = false; // her görüşmede yeniden dene
-            useVoiceSrc = true;
         }
         else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 8000) recFailed = false; // susturulduysa 8 sn sonra tekrar dene
         if (recThread != null && !recording) recThread = null;

@@ -1,6 +1,6 @@
 {
-  "versionCode": 60,
-  "versionName": "4.25",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.25.apk",
-  "notes": "Aramada yeşil yine 4.23'teki gibi senin sesine tepki veriyor; ikinci mikrofon dinlemesi kapatıldı."
+  "versionCode": 61,
+  "versionName": "4.26",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.26.apk",
+  "notes": "Görüşme sesini bozabilen yankı gidericili dinleme kapatıldı; aramada ses düz mikrofondan ölçülüyor."
 }
