@@ -36,7 +36,7 @@ final class Prefs {
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
     // Şarjda kamera halkası (kendi ayarları)
     static final String M_ART = "mArt", M_PLAY = "mPlay", M_GAP = "mGap", C_PHOTO = "cPhoto", C_PHOTO_S = "cPhotoS", MIC_PULSE = "rp14";
-    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound", MEDIA_OPEN = "mediaOpen", CALL_SOLO = "callSolo", CALL_POP = "callPop", IN_W = "inCallW", IN_NEW = "inCallNew", F_CAM = "fCam", CAM_COLOR = "camCol", IN_H = "inCallH", CAM_SPIN = "camSpin", CAM_SEG = "camSeg", EDGE_SIDE = "edgeSide", EDGE_TOP = "edgeTop", RING_G = "ringGapAll", RING_WD = "ringWAll", CALL_SENS = "callSens";
+    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound", MEDIA_OPEN = "mediaOpen", CALL_SOLO = "callSolo", CALL_POP = "callPop", IN_W = "inCallW", IN_NEW = "inCallNew", F_CAM = "fCam", CAM_COLOR = "camCol", IN_H = "inCallH", CAM_SPIN = "camSpin", CAM_SEG = "camSeg", EDGE_SIDE = "edgeSide", EDGE_TOP = "edgeTop", RING_G = "ringGapAll", RING_WD = "ringWAll", CALL_SENS = "callSens", CALL_SPIN = "callSpin";
     static final String SMALL_W = "smallW", SMALL_H = "smallH", LOWBAT_AT = "lowBatAt";
     static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
@@ -190,6 +190,7 @@ final class Prefs {
             case CRING_COLOR: return 0xFF34C759;
             case SF_COLOR: return 0xFF2E8BFF;     // süper hızlı şarj rengi
             case CAM_COLOR: return 0xFF2E8BFF;    // kamera kullanımda halkası: mavi
+            case CALL_SPIN: return 40;            // aramada halkanın dönme hızı (derece / sn), 0 durur
             case CALL_SENS: return 100;           // aramada halkanın konuşmaya göre hareket hassaslığı (%)
             case EDGE_SIDE: return 4;             // ada ile ekranın yan kenarı arasında en az (dp)
             case EDGE_TOP: return 3;              // ada ile ekranın üst kenarı arasında en az (dp)

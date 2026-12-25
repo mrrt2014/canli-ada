@@ -73,6 +73,7 @@ final class IslandView extends View {
     private boolean micPulse, camPulse, callPhoto;
     private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
     private float callSens = 1f;
+    private int callSpin = 40;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
     private float camR;
     private boolean callRing;
@@ -248,6 +249,7 @@ final class IslandView extends View {
         camSpin = Prefs.i(c, Prefs.CAM_SPIN);
         edgeSide = Prefs.i(c, Prefs.EDGE_SIDE);
         callSens = Prefs.i(c, Prefs.CALL_SENS) / 100f;
+        callSpin = Prefs.i(c, Prefs.CALL_SPIN);
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = Math.max(1, Prefs.i(c, Prefs.CAM_SEG));
         for (int k = 1; k < 16; k++) {
@@ -775,9 +777,9 @@ final class IslandView extends View {
         }
         // konuşan tarafın rengi kendi yanından öbür yana doğru uzar (sesi arttıkça daha çok), susunca yerine döner;
         // halka dışa doğru kalınlaşmaz
-        if (m.voip) {
-            // kim konuşursa iki renk birlikte hareket eder: sınırlar sesle birlikte kayar, susunca yerine döner
-            float rot = Math.min(85f, 90f * smMine * callSens);
+        if (true) {
+            // aramada iki renkli halka yavaşça ve sürekli döner (ses ölçülmez)
+            float rot = callSpin > 0 ? (t / 1000f * callSpin) % 360f : 0f;
             int mc = meMuted ? darken(callMine, 0.45f) : callMine;
             stroke.setStrokeWidth(sw);
             stroke.setColor(withAlpha(mc, popA));

@@ -1,6 +1,6 @@
 {
-  "versionCode": 67,
-  "versionName": "4.32",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.32.apk",
-  "notes": "Aramada ses ölçme tamamen kaldırıldı, mikrofon izni de istenmiyor. Arama halkası sabit iki renk."
+  "versionCode": 68,
+  "versionName": "4.33",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.33.apk",
+  "notes": "Aramada iki renkli halka yavaşça dönüyor; hızı Aramalar sayfasından ayarlanıyor. Mikrofon kullanılmıyor."
 }

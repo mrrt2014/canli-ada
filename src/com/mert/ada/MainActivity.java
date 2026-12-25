@@ -763,6 +763,10 @@ public class MainActivity extends Activity {
         o.addView(swatches("ro6", RING_COLORS));
         o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
         o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));
+        o.addView(slider("Halkanın dönme hızı", Prefs.CALL_SPIN, 0, 360, "°/sn"));
+        TextView spn = text("Aramada iki renkli halka yavaşça döner. 0'da durur.", 12, SUB, false);
+        spn.setPadding(0, dp(6), 0, 0);
+        o.addView(spn);
         Button perm = button("Aramayı kapatma izni ver", 0xFF2C2D35);
         perm.setOnClickListener(new View.OnClickListener() {
             @Override
