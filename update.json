@@ -1,6 +1,6 @@
 {
-  "versionCode": 69,
-  "versionName": "4.34",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.34.apk",
-  "notes": "Aramada ada sola genişliyor, orada sessize al düğmesi var. Kamera+mikrofon halkasında parça payı 100'ü bölen değerlerden seçiliyor. İşe yaramayan ayarlar kaldırıldı."
+  "versionCode": 70,
+  "versionName": "4.35",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.35.apk",
+  "notes": "Yedek modda (erişilebilirlik kapalıyken) adanın animasyonda sola kayması azaltıldı: pencere animasyon bitene kadar küçülmüyor."
 }
