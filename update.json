@@ -1,6 +1,6 @@
 {
-  "versionCode": 46,
-  "versionName": "4.11",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.11.apk",
-  "notes": "Halkalar kayıyordu: artık hep kalibrasyondaki kamera merkezinde duruyor. Ayarlar Android yedeğine dahil."
+  "versionCode": 47,
+  "versionName": "4.12",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.12.apk",
+  "notes": "Halkalar kamera merkezine kilitli, kayma yok. Ada ve kartlar ekranın yanlarından ve tepesinden taşmıyor."
 }

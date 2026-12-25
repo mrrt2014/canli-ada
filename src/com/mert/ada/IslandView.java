@@ -499,6 +499,19 @@ final class IslandView extends View {
     private float[] target(Hub.Scene s) {
         float[] a = targetRaw(s);
         if (s == null || s.mode == M_IDLE || ringOnlyLook(s)) return a;
+        // ekranın yanlarından taşmasın: genişlik ekrana sığar, ada ekranın içinde kalacak kadar kayar
+        float sw0 = screenW();
+        if (sw0 > 0) {
+            float maxW = sw0 - 8 * d;
+            if (a[0] > maxW) {
+                a[0] = maxW;
+                a[2] = Math.min(a[2], a[1] / 2f);
+            }
+            float xOff = Prefs.px(getContext(), Prefs.X, Prefs.XPX);
+            float lim = Math.max(0f, (sw0 - a[0]) / 2f - 4 * d);
+            float co = Math.max(-lim, Math.min(lim, xOff + a[6]));
+            if (host != null) a[6] = co - xOff;
+        }
         float yTop = Math.max(0f, Prefs.px(getContext(), Prefs.Y, Prefs.YPX));
         float maxLift = Math.max(0f, yTop - 3 * d); // ekranın üst kenarıyla arasında en az 3 dp kalsın
         if (a[5] > maxLift) {
