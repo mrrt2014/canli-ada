@@ -21,6 +21,7 @@ final class Act {
     String title = "", text = "", side = "";
     int color;             // vurgu rengi
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
+    boolean lowRing;       // LOWBAT türünde: karta dokunulmadı, kamerada nabız gibi kırmızı halka
     float progress = -1f;  // 0..1, yoksa -1
     long base;             // kronometre tabanı (ms, System.currentTimeMillis)
     boolean countDown;

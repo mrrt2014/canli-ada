@@ -276,8 +276,15 @@ public class MainActivity extends Activity {
                 LinearLayout cc = card("Kamera");
                 cc.addView(text("Bir uygulama kamerayı açınca kameranın etrafında mavi halka yanar. Video çekerken mikrofon halkası yerine bu görünür.", 13, TXT, false));
                 cc.addView(sw("Kamera kullanılınca göster", Prefs.F_CAM));
+                ringCard(cc, 16, true);
                 cc.addView(label("Renk"));
                 cc.addView(swatches(Prefs.CAM_COLOR, RING_COLORS));
+                cc.addView(sw("Halka nabız gibi atsın", "rp16"));
+                cc.addView(slider("Kamera ve mikrofon birlikteyken dönme hızı", Prefs.CAM_SPIN, 0, 720, "°/sn"));
+                cc.addView(slider("Her parçanın payı", Prefs.CAM_SEG, 2, 50, "%"));
+                TextView spt = text("İkisi birden kullanılınca halka kırmızı (mikrofon) ve mavi (kamera) parçalardan oluşur ve döner. Hız 0'da durur.", 12, SUB, false);
+                cc.addView(spt);
+                cc.addView(sw("Halkanın uçları yuvarlak (bütün halkalarda)", Prefs.RING_ROUND));
                 Button camDemo = button("Kamera halkasını dene", 0xFF2C2D35);
                 camDemo.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -286,6 +293,14 @@ public class MainActivity extends Activity {
                     }
                 });
                 cc.addView(camDemo, fullW(dp(8)));
+                Button bothDemo = button("Kamera ve mikrofon birlikte dene", 0xFF2C2D35);
+                bothDemo.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        hub.demoCam(true);
+                    }
+                });
+                cc.addView(bothDemo, fullW(dp(8)));
                 final TextView md = text("", 12, TXT, false);
                 md.setTypeface(android.graphics.Typeface.MONOSPACE);
                 md.setPadding(0, dp(8), 0, 0);
@@ -575,12 +590,14 @@ public class MainActivity extends Activity {
             c.addView(b, fullW(dp(14)));
         }
         if (at != 0) {
+          if (at != Act.LOWBAT) { // düşük pil doğrudan büyük kart açar, küçük hâli yok
             LinearLayout sc = card(at == Act.NOTIF ? "Küçük görünüm (afiş)" : "Küçük görünüm");
             sc.addView(slider("Genişlik", "sw" + at, 50, 200, "%"));
             sc.addView(slider("Yükseklik", "sh" + at, 50, 200, "%"));
             TextView sct = text("Sadece bu özelliğin küçük hâli. Boyut ve konum sayfasındaki genel küçük ada ayarıyla çarpılır. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
             sct.setPadding(0, dp(6), 0, 0);
             sc.addView(sct);
+          }
             LinearLayout tc = card("Süre");
             boolean tempType = at == Act.RINGER || at == Act.AUDIO || at == Act.UNLOCK || at == Act.VOLUME
                     || at == Act.LOWBAT || at == Act.INFO || at == Act.MODE;
@@ -1376,7 +1393,8 @@ public class MainActivity extends Activity {
                 // ayar değişince o özelliği adada hemen göster
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.SMALL_W.equals(key) || Prefs.SMALL_H.equals(key)) hub.demoShow(Act.MIC);
-                else if (Prefs.IN_W.equals(key) || Prefs.IN_H.equals(key)) hub.demoIncomingShow(); // gelen arama görünümünde göster
+                else if (Prefs.IN_W.equals(key) || Prefs.IN_H.equals(key)) hub.demoIncomingShow();
+                else if (Prefs.CAM_SPIN.equals(key) || Prefs.CAM_SEG.equals(key)) { if (!hub.demoBothRunning()) hub.demoCam(true); else changed(); } // gelen arama görünümünde göster
                 else changed();
             }
         });

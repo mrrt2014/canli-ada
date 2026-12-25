@@ -483,7 +483,16 @@ final class Hub {
 
     /** Ayarlardan: kamera halkasını dene */
     void demoCam() {
-        final String k = "demoCam";
+        demoCam(false);
+    }
+
+    boolean demoBothRunning() {
+        return live.containsKey("demoBoth");
+    }
+
+    /** both: kamera ve mikrofon birlikte (karışık dönen halka) */
+    void demoCam(boolean both) {
+        final String k = both ? "demoBoth" : "demoCam";
         if (live.remove(k) != null) {
             refresh();
             return;
@@ -556,6 +565,7 @@ final class Hub {
     private int micOffPolls;
     private volatile float myLevel = -1f;
     private volatile boolean recFailed;
+    private volatile long recFailedAt;
     private Thread recThread;
 
     float myLevel() {
@@ -595,6 +605,7 @@ final class Hub {
                             if (peak == 0) {
                                 // Android bizi susturuyor: ölçemiyoruz
                                 if (SystemClock.uptimeMillis() - silentSince > 2500) {
+                                    recFailedAt = SystemClock.uptimeMillis();
                                     recFailed = true;
                                     break;
                                 }
@@ -608,6 +619,7 @@ final class Hub {
                             myLevel = myLevel < 0 ? lv : myLevel * 0.6f + lv * 0.4f;
                         }
                     } catch (Throwable t) {
+                        recFailedAt = SystemClock.uptimeMillis();
                         recFailed = true;
                     } finally {
                         try {
@@ -629,6 +641,8 @@ final class Hub {
             recThread = null;
             myLevel = -1f;
         }
+        if (!want) recFailed = false; // her görüşmede yeniden dene
+        else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 8000) recFailed = false; // susturulduysa 8 sn sonra tekrar dene
         if (recThread != null && !recording) recThread = null;
     }
 
@@ -703,49 +717,60 @@ final class Hub {
         }
     };
 
+    /** Dokunarak açılan küçük kart: anahtarı açılan kartla aynıysa kart küçük çizilir */
+    String smallKey;
+
+    boolean smallCard(Act a) {
+        return a != null && a.key != null && a.key.equals(smallKey) && a.key.equals(expandedKey);
+    }
+
     void tap(Act a) {
-        if (a != null && a.type == Act.MEDIA && !a.key.equals(expandedKey)) {
-            // müzik / video: dokununca çalan uygulama açılır (büyük kart sadece basılı tutunca)
-            if (Prefs.b(app, Prefs.MEDIA_OPEN)) open(a);
-            return;
-        }
-        if (a != null && ringOnly(a) && !a.key.equals(expandedKey)) {
-            // sadece halka varken dokununca yanlar kısa süre geri gelir
-            a.since = SystemClock.uptimeMillis();
-            scheduleRingOnly();
-            refresh();
-            return;
-        }
         if (a == null) {
             if (Prefs.b(app, Prefs.F_IDLE_TAP)) showInfo();
             return;
         }
-        if (a.type == Act.CALL && a.base > 0 && !a.key.equals(expandedKey) && !a.key.startsWith("demo")) {
-            // süren aramada adaya dokun: arama ekranı tam ekran açılır (basılı tutunca kart)
-            open(a);
+        if (a.type == Act.LOWBAT && a.lowRing) { // halkaya dokun: düşük pil kartı yeniden açılır
+            showLowBat(level > 0 ? level : Prefs.i(app, Prefs.LOWBAT_AT));
             return;
         }
-        if (a.type == Act.NOTIF && !a.key.equals(expandedKey)) { // bildirime dokun: doğrudan aç
-            open(a);
+        boolean expanded = a.key != null && a.key.equals(expandedKey);
+        if (!expanded) {
+            // bütün küçük görünümlerde: ilk dokunuş kartı açar, ikinci dokunuş uygulamayı
+            if (ringOnly(a)) a.since = SystemClock.uptimeMillis();
+            expandedKey = a.key;
+            smallKey = a.key;
+            if (temp == a) temp.until = SystemClock.uptimeMillis() + 9000;
+            refresh();
+            restartCollapseTimer();
             return;
         }
-        if (a.type == Act.LOWBAT) { // karta dokun: düşük güç modu
+        // kart açıkken dokunuş: ilgili uygulama açılır
+        if (a.type == Act.LOWBAT) { // düşük pil kartı: düşük güç modu
             lowPower();
             return;
         }
-        if (a.type == Act.INFO || a.type == Act.RINGER && !a.key.equals(expandedKey) || a.type == Act.UNLOCK || a.type == Act.AUDIO
-                || a.type == Act.VOLUME || a.type == Act.MODE) {
-            dismissTemp();
+        if (canOpen(a)) {
+            open(a);
+            collapse();
             return;
         }
-        if (a.key != null && a.key.equals(expandedKey)) {
-            collapse();
-        } else {
-            expandedKey = a.key;
+        if (smallCard(a)) { // açılacak uygulama yoksa küçük karttan büyük karta geç
+            smallKey = null;
             if (temp == a) temp.until = SystemClock.uptimeMillis() + 9000;
             refresh();
+            restartCollapseTimer();
+            return;
         }
+        if (temp == a) dismissTemp();
+        else collapse();
         restartCollapseTimer();
+    }
+
+    /** Açılacak bir uygulaması var mı (deneme ve Canlı Ada'nın kendi bilgileri hariç) */
+    private boolean canOpen(Act a) {
+        if (a.key != null && a.key.startsWith("demo")) return false;
+        if (a.type == Act.CALL && a.base > 0) return true;
+        return a.intent != null || (a.pkg != null && !"demo".equals(a.pkg) && !app.getPackageName().equals(a.pkg));
     }
 
     void tapSecond(Act a) {
@@ -844,6 +869,7 @@ final class Hub {
 
     /** Basılı tutma: her özellikte büyük karta aç, zaten açıksa uygulamayı aç. Boşta: saat kartı. */
     void longPress(Act a) {
+        smallKey = null; // basılı tutma: büyük kart
         if (a == null) {
             Act in = infoAct();
             showTemp(in, 9000);
@@ -1107,8 +1133,51 @@ final class Hub {
         a.progress = pct / 100f;
         showTemp(a, 9000);
         expandedKey = a.key;
+        smallKey = null;
         buzzOnce();
+        live.remove("lowring");
+        lowTapped = false;
+        h.removeCallbacks(lowRingR);
+        h.postDelayed(lowRingR, Math.max(1000, a.tempTotal) + 400);
         refresh();
+    }
+
+    private boolean lowTapped;
+
+    /** Düşük pil kartına dokunulmadıysa kart küçülür, kamerada nabız gibi kırmızı halka kalır */
+    private final Runnable lowRingR = new Runnable() {
+        @Override
+        public void run() {
+            if (lowTapped || plugged > 0 || powerSave() || !Prefs.b(app, Prefs.F_LOWBAT)) return;
+            if (temp != null && "lowbat".equals(temp.key)) { // kart hâlâ açık: biraz sonra tekrar bak
+                h.postDelayed(this, 1000);
+                return;
+            }
+            Act r = new Act(Act.LOWBAT);
+            r.key = "lowring";
+            r.lowRing = true;
+            r.icon = Icons.BATTERY_LOW;
+            r.color = 0xFFFF453A;
+            r.side = level > 0 ? "%" + level : "";
+            r.priority = 4; // başka bir şey olursa o önde görünür
+            r.since = SystemClock.uptimeMillis();
+            live.put(r.key, r);
+            refresh();
+        }
+    };
+
+    private boolean powerSave() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isPowerSaveMode();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void clearLowRing() {
+        h.removeCallbacks(lowRingR);
+        if (live.remove("lowring") != null) refresh();
     }
 
     private void buzzOnce() {
@@ -1125,6 +1194,8 @@ final class Hub {
     }
 
     private void lowPower() {
+        lowTapped = true;
+        clearLowRing();
         if (canSetLowPower(app)) {
             try {
                 android.provider.Settings.Global.putInt(app.getContentResolver(), "low_power", 1);
@@ -1654,6 +1725,9 @@ final class Hub {
                 showTemp(a, 2600);
             }
         }
+        // şarja takılınca, pil eşiğin üstüne çıkınca ya da düşük güç modu açılınca halka kalkar
+        if (live.containsKey("lowring") && (pl > 0 || pct > Prefs.i(app, Prefs.LOWBAT_AT) || powerSave())) clearLowRing();
+        else if (live.containsKey("lowring") && pct > 0) live.get("lowring").side = "%" + pct;
         full = nowFull;
         updateCharge();
         refresh();

@@ -67,10 +67,11 @@ final class IslandView extends View {
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
-    private final float[] rGap = new float[16], rW = new float[16], eH = new float[16], eR = new float[16], eO = new float[16],
+    private final float[] rGap = new float[18], rW = new float[18], eH = new float[16], eR = new float[16], eO = new float[16],
             cW = new float[16], cH = new float[16]; // cW/cH: özelliğin küçük hâli (%)
     private int micColor, camColor, callMine, callOther;
-    private boolean micPulse, callPhoto;
+    private boolean micPulse, camPulse, callPhoto;
+    private int camSpin = 90, camSeg = 10;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
     private float camR;
     private boolean callRing;
@@ -239,6 +240,13 @@ final class IslandView extends View {
         inW = Prefs.i(c, Prefs.IN_W) / 100f;
         inH = Prefs.i(c, Prefs.IN_H) / 100f;
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
+        for (int k = 16; k < 18; k++) { // 16: kamera kullanımda halkası
+            rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
+            rW[k] = Math.max(0.5f, Prefs.i(c, "rw" + k) / 10f) * d;
+        }
+        camPulse = Prefs.b(c, "rp16");
+        camSpin = Prefs.i(c, Prefs.CAM_SPIN);
+        camSeg = Math.max(1, Prefs.i(c, Prefs.CAM_SEG));
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
             rW[k] = Math.max(0.5f, Prefs.i(c, "rw" + k) / 10f) * d;
@@ -518,6 +526,10 @@ final class IslandView extends View {
                     return new float[]{wIn, hIn, Math.min(hIn / 2f, 34 * d) * radiusPct / 100f, 1f, 0f, covIn, host != null ? shift : 0f};
                 }
                 w = expandW(m);
+                if (hub.smallCard(m)) { // dokununca açılan küçük kart: simge, başlık, bir satır
+                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 16 ? eH[m.type] : 1f);
+                    break;
+                }
                 h = expandedHeight(m, w) * expandH * (m != null && m.type < 16 ? eH[m.type] : 1f);
                 break;
             default:
@@ -592,7 +604,7 @@ final class IslandView extends View {
         }
         if (camMode(s)) {
             // mikrofon / arama: kameraya oturan halka; aramada sağda arayanın fotoğrafı
-            float dia = ringDia(m.type);
+            float dia = ringDia(ringT(m));
             float cov3 = dia / 2f - h0 / 2f;
             if (m.type == Act.CALL) {
                 float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
@@ -608,12 +620,12 @@ final class IslandView extends View {
 
     /** Halka kalınlığı, özelliğe göre */
     private float ringW(int type) {
-        return type > 0 && type < 16 ? rW[type] : 2.8f * d;
+        return type > 0 && type < 18 ? rW[type] : 2.8f * d;
     }
 
     /** Halkanın kameraya uzaklığı, özelliğe göre */
     private float ringGap(int type) {
-        return type > 0 && type < 16 ? rGap[type] : 1.5f * d;
+        return type > 0 && type < 18 ? rGap[type] : 1.5f * d;
     }
 
     /** Halka yarıçapı: kameraya + seçilen uzaklık, adanın içine sığacak kadar */
@@ -632,14 +644,19 @@ final class IslandView extends View {
         return ringDia(0);
     }
 
+    /** Halka ayarlarının türü: kamera kullanımda halkasının kendi ayarları var (16) */
+    private static int ringT(Act m) {
+        return m.cam ? 16 : m.type;
+    }
+
     /** Kameraya oturan halka: mikrofonda kırmızı, aramada sağ yarı yeşil (sen), sol yarı kırmızı (karşı taraf) */
     private void drawCamRing(Canvas c, Act m, RectF r, long t) {
-        float dia = ringDia(m.type);
+        float dia = ringDia(ringT(m));
         // kamera merkezi: adanın sol tarafındaki halka dairesinin merkezi
         float ccx = host != null ? camX() : (m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX());
         float ccy = r.centerY();
-        float sw = ringW(m.type);
-        float rad = ringRad(m.type, r.height());
+        float sw = ringW(ringT(m));
+        float rad = ringRad(ringT(m), r.height());
         float popA = 1f;
         if (m.type == Act.CALL && callPop) {
             // arama başlayınca halka kameradan dışa doğru hızla açılır, biraz taşıp yerine oturur
@@ -655,8 +672,32 @@ final class IslandView extends View {
             }
         }
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
+        if (m.type == Act.LOWBAT) {
+            // düşük pil: parlaklığı %10 ile %100 arasında gidip gelen kırmızı halka
+            float a = 0.1f + 0.9f * (0.5f + 0.5f * (float) Math.sin(t / 500.0));
+            stroke.setStrokeWidth(sw);
+            stroke.setColor(withAlpha(0xFFFF453A, a));
+            c.drawCircle(ccx, ccy, rad, stroke);
+            return;
+        }
+        if (m.type == Act.MIC && m.cam && (hub.micActive || "demoBoth".equals(m.key))) {
+            // kamera ve mikrofon birlikte: %10'luk kırmızı ve mavi parçalar, ayarlanan hızda döner
+            float rot = (t / 1000f * camSpin) % 360f;
+            stroke.setStrokeWidth(sw);
+            android.graphics.Paint.Cap cap = stroke.getStrokeCap();
+            stroke.setStrokeCap(android.graphics.Paint.Cap.BUTT);
+            float seg = camSeg * 3.6f;
+            int i = 0;
+            for (float a0 = 0; a0 < 360f; a0 += seg, i++) {
+                stroke.setColor(i % 2 == 0 ? micColor : camColor);
+                c.drawArc(tmp, -90 + rot + a0, Math.min(seg, 360f - a0) + 0.5f, false, stroke);
+            }
+            stroke.setStrokeCap(cap);
+            return;
+        }
         if (m.type == Act.MIC) {
-            float a = micPulse ? 0.65f + 0.35f * (float) Math.sin(t / 300.0) : 1f;
+            boolean pz = m.cam ? camPulse : micPulse;
+            float a = pz ? 0.65f + 0.35f * (float) Math.sin(t / 300.0) : 1f;
             stroke.setStrokeWidth(sw);
             stroke.setColor(withAlpha(m.cam ? camColor : micColor, a));
             c.drawCircle(ccx, ccy, rad, stroke);
@@ -788,6 +829,7 @@ final class IslandView extends View {
         if (s == null || s.mode != M_COMPACT || s.main == null) return 0;
         Act m = s.main;
         if (m.type == Act.MIC && !hub.intro(m)) return 1;
+        if (m.type == Act.LOWBAT && m.lowRing) return 1;
         if (m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && (callPop || !hub.intro(m))) return 1;
         if (ringMode(s) && hub.ringOnly(m)) return 2;
         return 0;
@@ -1030,7 +1072,7 @@ final class IslandView extends View {
         if (m != null && m.temporary()) return true;          // geri sayım halkası, simge animasyonları
         if (t - contentStart < 1500) return true;
         if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true; // dönen kapak
-        if (m != null && (m.type == Act.MIC || m.type == Act.CALL)) return true; // nabız / ses halkası
+        if (m != null && (m.type == Act.MIC || m.type == Act.CALL || m.lowRing)) return true; // nabız / ses halkası
         if (m != null && m.type == Act.CHARGE && cRing && cRingGlow) return true; // şarj halkası parıltısı
         if (!fx) return false;
         if (glow) return true;
@@ -1071,7 +1113,8 @@ final class IslandView extends View {
                 else drawBanner(c, m, r, t);
                 break;
             case M_EXPANDED:
-                if (m.type == Act.MEDIA) drawMediaExpanded(c, m, r, t, isCur);
+                if (hub.smallCard(m) && !(inNew && ringingCall(m))) drawSmallCard(c, m, r, t);
+                else if (m.type == Act.MEDIA) drawMediaExpanded(c, m, r, t, isCur);
                 else if (m.type == Act.NOTIF) drawNotifExpanded(c, m, r, isCur);
                 else if (inNew && ringingCall(m)) drawIncoming(c, m, r, t, isCur);
                 else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS)
@@ -1094,6 +1137,10 @@ final class IslandView extends View {
         int col = colorOf(m);
         float at = Math.min(1f, (t - contentStart) / (900f * 100f / speed));
         tCompact.setColor(col);
+        if (m.lowRing && lk == 1) {
+            drawCamRing(c, m, r, t);
+            return;
+        }
         if (m.type == Act.MIC || m.type == Act.CALL) {
             boolean cam = lk == 1;
             if (cam) {
@@ -1934,6 +1981,57 @@ final class IslandView extends View {
 
     // ---- çizim yardımcıları
 
+    /** Küçük kart: solda simge ya da kapak, yanında başlık ve tek satır; ikinci dokunuş uygulamayı açar */
+    private void drawSmallCard(Canvas c, Act m, RectF r, long t) {
+        float h = r.height();
+        float p = 14 * d;
+        float iz = Math.min(h - 18 * d, 40 * d);
+        float ix = r.left + p + iz / 2f, cy = r.centerY();
+        if (m.art != null || m.bigIcon != null || m.appIcon != null) {
+            if (m.art != null) drawArtOrIcon(c, m, ix, cy, iz);
+            else drawAppIcon(c, m.bigIcon != null ? m.bigIcon : m.appIcon, ix, cy, iz);
+        } else {
+            fill.setColor(0xFF2A2B33);
+            c.drawCircle(ix, cy, iz / 2f, fill);
+            Icons.draw(c, m.cam ? Icons.CAMERA : m.icon, ix, cy, iz * 0.5f, colorOf(m), 0);
+        }
+        String title = m.title != null && !m.title.isEmpty() ? m.title : smallTitle(m);
+        String sub = m.text != null && !m.text.isEmpty() ? m.text : (m.side != null ? m.side : "");
+        if (m.type == Act.CALL && m.base > 0) {
+            long s = Math.max(0, (System.currentTimeMillis() - m.base) / 1000);
+            sub = String.format(Locale.getDefault(), "%d:%02d", s / 60, s % 60);
+        }
+        float tx = ix + iz / 2f + 10 * d, tw = r.right - p - tx;
+        TextPaint tp = new TextPaint(tTitle);
+        tp.setColor(Color.WHITE);
+        if (sub.isEmpty()) {
+            c.drawText(ell(title, tp, tw), tx, baseline(cy, tp), tp);
+        } else {
+            c.drawText(ell(title, tp, tw), tx, baseline(cy - 9 * d, tp), tp);
+            c.drawText(ell(sub.replace('\n', ' '), tBody, tw), tx, baseline(cy + 10 * d, tBody), tBody);
+        }
+        hitOpen.setEmpty();
+        hitClose.setEmpty();
+        btnCount = 0;
+    }
+
+    private static String smallTitle(Act m) {
+        switch (m.type) {
+            case Act.CHARGE: return "Şarj";
+            case Act.TIMER: return "Zamanlayıcı";
+            case Act.CALL: return "Arama";
+            case Act.PROGRESS: return "İndiriliyor";
+            case Act.RINGER: return "Zil modu";
+            case Act.AUDIO: return "Kulaklık";
+            case Act.UNLOCK: return "Kilit açıldı";
+            case Act.VOLUME: return "Ses";
+            case Act.LOWBAT: return "Pil azaldı";
+            case Act.MIC: return m.cam ? "Kamera kullanımda" : "Mikrofon kullanımda";
+            case Act.MODE: return "Mod";
+            default: return "Canlı Ada";
+        }
+    }
+
     private void drawAppIcon(Canvas c, Drawable dr, float cx, float cy, float size) {
         if (dr == null) {
             fill.setColor(0xFF3A3B45);
@@ -2037,7 +2135,25 @@ final class IslandView extends View {
     }
 
     private void buzz(int kind) {
-        if (haptic) performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+        if (!haptic) return;
+        // hafif titreşim: tıklamada kısa "tık", basılı tutunca biraz daha belirgin
+        boolean lng = kind == HapticFeedbackConstants.LONG_PRESS;
+        try {
+            android.os.Vibrator v = (android.os.Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                Class<?> ve = Class.forName("android.os.VibrationEffect");
+                Object eff;
+                try {
+                    eff = ve.getMethod("createPredefined", int.class).invoke(null, lng ? 0 : 2); // EFFECT_CLICK / EFFECT_TICK
+                } catch (Throwable t) {
+                    eff = ve.getMethod("createOneShot", long.class, int.class).invoke(null, lng ? 18L : 10L, lng ? 120 : 70);
+                }
+                v.getClass().getMethod("vibrate", ve).invoke(v, eff);
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
     }
 
     // ------------------------------------------------------------------ dokunma
