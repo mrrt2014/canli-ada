@@ -361,7 +361,7 @@ public class MainActivity extends Activity {
         LinearLayout g1 = group(null);
         row(g1, Icons.SHIELD, 0xFF2E5BFF, "İzinler", permSummary(), null, "perm");
         row(g1, Icons.GEAR, 0xFF6B6F7E, "Genel", "Açık / kapalı, kilit ekranı, panel, titreşim", Prefs.ENABLED, "general");
-        row(g1, Icons.SIZE, 0xFF00B3A4, "Boyut ve konum", "Genişlik, yükseklik, konum, kalibrasyon", null, "size");
+        row(g1, Icons.SIZE, 0xFF00B3A4, "Boyut ve konum", "Konum, kamera ve ekran boyutu kalibrasyonu", null, "size");
         row(g1, Icons.PILL, 0xFF3A3C46, "Boştayken", new String[]{"Normal", "Küçük", "Gizli"}[Math.max(0, Math.min(2, Prefs.i(this, Prefs.IDLE)))], null, "idle");
         row(g1, Icons.PALETTE, 0xFFFF5A8A, "Renkler", "Ada rengi, vurgu, saydamlık, kenar ışığı", null, "colors");
         row(g1, Icons.WAVE, 0xFFB46CFF, "Animasyon", "Hız %" + Prefs.i(this, Prefs.SPEED) + ", yaylanma %" + Prefs.i(this, Prefs.BOUNCE), null, "anim");
@@ -676,11 +676,11 @@ public class MainActivity extends Activity {
 
     /** Kameraya oturan halkanın ayarları (uzaklık, kalınlık) */
     private void ringCard(LinearLayout o, int type, boolean thickness) {
-        o.addView(slider("Kameraya uzaklık", "rg" + type, -80, 80, " dp", 10));
+        o.addView(slider("Kameraya uzaklık (bütün halkalar)", Prefs.RING_G, -80, 80, " dp", 10));
         TextView gh = text("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.", 12, SUB, false);
         gh.setPadding(0, 0, 0, dp(6));
         o.addView(gh);
-        if (thickness) o.addView(slider("Halka kalınlığı", "rw" + type, 10, 80, " dp", 10));
+        if (thickness) o.addView(slider("Halka kalınlığı (bütün halkalar)", Prefs.RING_WD, 10, 80, " dp", 10));
     }
 
     private static final int[] RING_COLORS = {0xFFFF453A, 0xFF34C759, 0xFF4FC3FF, 0xFF2E8BFF, 0xFFFFD60A, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF};
@@ -798,11 +798,11 @@ public class MainActivity extends Activity {
         rg.addView(rd);
         rg.addView(label("Halka rengi"));
         rg.addView(swatches(Prefs.CRING_COLOR, new int[]{0xFF34C759, 0xFF5BE38C, 0xFF4FC3FF, 0xFFFFE14D, 0xFFFFA43A, 0xFFFF5A8A, 0xFFFFFFFF}));
-        rg.addView(slider("Kameraya uzaklık", "rg" + Act.CHARGE, -80, 80, " dp", 10));
+        rg.addView(slider("Kameraya uzaklık (bütün halkalar)", Prefs.RING_G, -80, 80, " dp", 10));
         TextView gh = text("Telefon kamera deliğini olduğundan biraz büyük bildirebiliyor. 0'da boşluk kalırsa eksiye çek, halka deliğe yaklaşır.", 12, SUB, false);
         gh.setPadding(0, 0, 0, dp(6));
         rg.addView(gh);
-        rg.addView(slider("Halka kalınlığı", Prefs.CRING_W, 10, 80, " dp", 10));
+        rg.addView(slider("Halka kalınlığı (bütün halkalar)", Prefs.RING_WD, 10, 80, " dp", 10));
         rg.addView(sw("Halkanın sağında yüzde", Prefs.CRING_PCT));
         rg.addView(sw("Halkanın uçları yuvarlak (bütün halkalarda)", Prefs.RING_ROUND));
         rg.addView(sw("Halka parıldasın", Prefs.CRING_GLOW));
@@ -934,6 +934,12 @@ public class MainActivity extends Activity {
 
     private void sizePage() {
         header("Boyut ve konum");
+        LinearLayout eg = card("Ekran boyutu kalibrasyonu (taşmasın)");
+        eg.addView(slider("Yanlardan en az boşluk", Prefs.EDGE_SIDE, 0, 40, "dp"));
+        eg.addView(slider("Tepeden en az boşluk", Prefs.EDGE_TOP, 0, 30, "dp"));
+        TextView egt = text("Kartlar, afişler ve ada ekranın yanlarından ve tepesinden bu kadar içeride kalır, taşmaz. Halkalar her zaman kamerada durur. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
+        egt.setPadding(0, dp(6), 0, 0);
+        eg.addView(egt);
         addPreview(false);
         LinearLayout k = card("Kalibrasyon");
         Button cal = button("Kalibrasyon ekranını aç", 0xFF2E5BFF);
@@ -969,12 +975,6 @@ public class MainActivity extends Activity {
         s.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
         s.addView(slider("Açılınca kart genişliği (genel)", Prefs.EXPAND_W, 50, 100, "%"));
         s.addView(slider("Açılınca kart yüksekliği (genel)", Prefs.EXPAND_H, 70, 160, "%"));
-        LinearLayout eg = card("Ekran kenarı");
-        eg.addView(slider("Yanlardan en az boşluk", Prefs.EDGE_SIDE, 0, 40, "dp"));
-        eg.addView(slider("Tepeden en az boşluk", Prefs.EDGE_TOP, 0, 30, "dp"));
-        TextView egt = text("Kartlar, afişler ve ada ekranın yanlarından ve tepesinden bu kadar içeride kalır, taşmaz. Halkalar her zaman kamerada durur. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
-        egt.setPadding(0, dp(6), 0, 0);
-        eg.addView(egt);
         LinearLayout sm = card("Küçük ada (kamera boyutundaki görünüm)");
         sm.addView(slider("Genişlik", Prefs.SMALL_W, 60, 200, "%"));
         sm.addView(slider("Yükseklik", Prefs.SMALL_H, 60, 160, "%"));

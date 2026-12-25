@@ -1,6 +1,6 @@
 {
-  "versionCode": 48,
-  "versionName": "4.13",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.13.apk",
-  "notes": "Halkalar kamera merkezine kilitli. Ada ekranın dışına taşmıyor; Boyut ve konum sayfasında Ekran kenarı ayarı var."
+  "versionCode": 49,
+  "versionName": "4.14",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.14.apk",
+  "notes": "Halkalar tamamen opak ve hepsi aynı boyutta (tek ayar). Ekran boyutu kalibrasyonu Boyut ve konum sayfasının en üstünde."
 }

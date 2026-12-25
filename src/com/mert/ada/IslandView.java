@@ -240,25 +240,26 @@ final class IslandView extends View {
         inW = Prefs.i(c, Prefs.IN_W) / 100f;
         inH = Prefs.i(c, Prefs.IN_H) / 100f;
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
-        for (int k = 16; k < 18; k++) { // 16: kamera kullanımda halkası
-            rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
-            rW[k] = Math.max(0.5f, Prefs.i(c, "rw" + k) / 10f) * d;
-        }
+        // bütün halkalar aynı boyutta: tek uzaklık ve kalınlık ayarı
+        float allGap = Prefs.i(c, Prefs.RING_G) / 10f * d;
+        float allW = Math.max(0.5f, Prefs.i(c, Prefs.RING_WD) / 10f) * d;
         camPulse = Prefs.b(c, "rp16");
         camSpin = Prefs.i(c, Prefs.CAM_SPIN);
         edgeSide = Prefs.i(c, Prefs.EDGE_SIDE);
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = Math.max(1, Prefs.i(c, Prefs.CAM_SEG));
         for (int k = 1; k < 16; k++) {
-            rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
-            rW[k] = Math.max(0.5f, Prefs.i(c, "rw" + k) / 10f) * d;
             eH[k] = Prefs.i(c, "eh" + k) / 100f;
             eR[k] = Prefs.i(c, "er" + k) / 100f;
             eO[k] = Prefs.i(c, "eo" + k);
             cW[k] = Prefs.i(c, "sw" + k) / 100f;
             cH[k] = Prefs.i(c, "sh" + k) / 100f;
         }
-        rW[Act.CHARGE] = cRingW;
+        for (int k = 1; k < 18; k++) {
+            rGap[k] = allGap;
+            rW[k] = allW;
+        }
+        cRingW = allW;
         micColor = Prefs.i(c, "rc14");
         camColor = Prefs.i(c, Prefs.CAM_COLOR);
         callMine = Prefs.i(c, "rc6");
@@ -378,6 +379,12 @@ final class IslandView extends View {
     /** Kameranın ekrandaki yatay merkezi (görünüm koordinatında) */
     private float camX() {
         return getWidth() / 2f;
+    }
+
+    /** Rengi siyahla karıştırır (k: kalan parlaklık 0..1), opak döner */
+    private static int darken(int c, float k) {
+        int r = Math.round(((c >> 16) & 0xFF) * k), g = Math.round(((c >> 8) & 0xFF) * k), b = Math.round((c & 0xFF) * k);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
     /** Kamera deliğinin merkezi (kalibrasyondaki konum ve yükseklikten): halkalar her zaman buraya oturur */
@@ -738,9 +745,10 @@ final class IslandView extends View {
         }
         if (m.type == Act.MIC) {
             boolean pz = m.cam ? camPulse : micPulse;
-            float a = pz ? 0.65f + 0.35f * (float) Math.sin(t / 300.0) : 1f;
-            stroke.setStrokeWidth(sw);
-            stroke.setColor(withAlpha(m.cam ? camColor : micColor, a));
+            // nabız saydamlıkla değil kalınlıkla: halka hep tam opak
+            float k = pz ? 1f + 0.18f * (0.5f + 0.5f * (float) Math.sin(t / 300.0)) : 1f;
+            stroke.setStrokeWidth(sw * k);
+            stroke.setColor((m.cam ? camColor : micColor) | 0xFF000000);
             c.drawCircle(ccx, ccy, rad, stroke);
             return;
         }
@@ -758,16 +766,16 @@ final class IslandView extends View {
             // tek renk: halkanın tamamı seçilen renkte; kim konuşursa halka hafifçe kalınlaşır
             float lv = Math.max(smMine, smOther);
             stroke.setStrokeWidth(sw * (1f + 0.45f * lv * (0.7f + 0.3f * wob)));
-            stroke.setColor(withAlpha(callMine, popA * (0.85f + 0.15f * lv)));
+            stroke.setColor(withAlpha(callMine, popA));
             c.drawCircle(ccx, ccy, rad, stroke);
             drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
             return;
         }
         stroke.setStrokeWidth(sw * mineW);
-        stroke.setColor(withAlpha(callMine, popA * (meMuted ? 0.35f : 0.8f + 0.2f * smMine))); // sessizdeyken senin yarın soluk
+        stroke.setColor(withAlpha(meMuted ? darken(callMine, 0.45f) : callMine, popA)); // sessizdeyken senin yarın koyu (opak)
         c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
         stroke.setStrokeWidth(sw * otherW);
-        stroke.setColor(withAlpha(callOther, popA * (0.8f + 0.2f * smOther)));
+        stroke.setColor(withAlpha(callOther, popA));
         c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
         drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
     }
@@ -803,9 +811,9 @@ final class IslandView extends View {
         float grow = Math.min(1f, (t - contentStart) / 380f);
         float rad = base * (0.7f + 0.3f * grow) * pulse;
         stroke.setStrokeWidth(sw);
-        stroke.setColor(withAlpha(callMine, 0.9f));
+        stroke.setColor(callMine | 0xFF000000);
         c.drawArc(tmp2(ccx, cy, rad), -90, 180, false, stroke);
-        stroke.setColor(withAlpha(callOther, 0.9f));
+        stroke.setColor(callOther | 0xFF000000);
         c.drawArc(tmp2(ccx, cy, rad), 90, 180, false, stroke);
         // düğmeler
         int ans = btnIndex(m, "cevap", "answer", "yanıtla", "aç");
@@ -1176,7 +1184,15 @@ final class IslandView extends View {
 
     private void drawContent(Canvas c, Hub.Scene s, RectF r, float a, long t, boolean isCur) {
         if (a <= 0.01f || s.main == null) return;
-        int sv = c.saveLayerAlpha(r.left, r.top, r.right, r.bottom, Math.round(a * 255));
+        float lL = r.left, lT = r.top, lR = r.right, lB = r.bottom;
+        if (host != null && ringOnlyLook(s)) { // halka kameraya kilitli: katman kamera çevresini de kapsasın
+            float e = camR + 30 * d;
+            lL = Math.min(lL, camX() - e);
+            lT = Math.min(lT, camY() - e);
+            lR = Math.max(lR, camX() + e);
+            lB = Math.max(lB, camY() + e);
+        }
+        int sv = a >= 0.995f ? c.save() : c.saveLayerAlpha(lL, lT, lR, lB, Math.round(a * 255));
         Act m = s.main;
         switch (s.mode) {
             case M_COMPACT:
@@ -1256,16 +1272,18 @@ final class IslandView extends View {
                     float rad = host != null ? ringRadFixed(Act.CHARGE) : ringRad(Act.CHARGE, r.height());
                     if (host != null) cy = camY();
                     col = sfAuto && hub.superFast() ? sfColor : cRingColor;
-                    float glowA = cRingGlow ? 0.7f + 0.3f * (float) Math.sin(t / 420.0) : 1f;
+                    float glowA = 1f; // halka opak; parıltı kalınlıkla
+                    float glowK = cRingGlow ? 1f + 0.15f * (0.5f + 0.5f * (float) Math.sin(t / 420.0)) : 1f;
                     float sweep = 360 * Math.max(0.03f, Math.min(1f, m.progress));
                     tmp.set(ccx - rad, cy - rad, ccx + rad, cy + rad);
                     // düz uçlu çizgi: yuvarlak uç, halkanın başında ve sonunda çıkıntı yapıyordu
                     stroke.setStrokeCap(Paint.Cap.BUTT);
                     // parıltı: halkanın kendisi yavaşça parlayıp söner; ayrı, daha kalın bir çizgi yok (halkayı kalın gösteriyordu)
                     stroke.setStrokeWidth(sw);
-                    stroke.setColor(withAlpha(col, 0.25f));
+                    stroke.setColor(darken(col, 0.3f)); // iz: opak, rengin koyusu
                     c.drawCircle(ccx, cy, rad, stroke);
                     stroke.setColor(withAlpha(col, glowA));
+                    stroke.setStrokeWidth(sw * glowK);
                     ringArc(c, tmp, -90, sweep, sw, rad);
                     stroke.setStrokeCap(Paint.Cap.ROUND);
                     if (cRingPct) {
@@ -1412,7 +1430,7 @@ final class IslandView extends View {
             float left = Math.max(0, Math.min(1f, (m.until - t) / (float) m.tempTotal));
             float rcx = r.right - p - ringR - 4 * d;
             stroke.setStrokeWidth(2.2f * d);
-            stroke.setColor(0x33FFFFFF);
+            stroke.setColor(0xFF3A3B42); // iz: opak koyu gri
             c.drawCircle(rcx, cy, ringR, stroke);
             stroke.setColor(colorOf(m));
             tmp.set(rcx - ringR, cy - ringR, rcx + ringR, cy + ringR);
@@ -1860,7 +1878,7 @@ final class IslandView extends View {
         float sw = ringW(Act.PROGRESS);
         float rad = host != null ? ringRadFixed(Act.PROGRESS) : ringRad(Act.PROGRESS, h); // kameraya seçilen uzaklıkta oturur
         stroke.setStrokeWidth(sw);
-        stroke.setColor(0x33FFFFFF);
+        stroke.setColor(0xFF3A3B42); // iz: opak koyu gri
         c.drawCircle(cx, cy, rad, stroke);
         stroke.setColor(progColor);
         tmp.set(cx - rad, cy - rad, cx + rad, cy + rad);
@@ -1913,7 +1931,7 @@ final class IslandView extends View {
         float len = pm.getLength();
         if (len <= 0) return;
         stroke.setStrokeWidth(sw);
-        stroke.setColor(0x33FFFFFF);
+        stroke.setColor(0xFF3A3B42); // iz: opak koyu gri
         c.drawPath(bp, stroke);
         float start = Math.max(0, b.width() / 2f - rr); // yolun başı sol üst köşe sonrası: tepe ortasına kaydır
         float segLen;
@@ -1986,7 +2004,7 @@ final class IslandView extends View {
             c.drawCircle(cx, cy, size * 0.09f, fill);
         }
         stroke.setStrokeWidth(1f);
-        stroke.setColor(0x33FFFFFF);
+        stroke.setColor(0xFF3A3B42); // iz: opak koyu gri
         c.drawCircle(cx, cy, size / 2f - 0.5f, stroke);
     }
 
@@ -2170,7 +2188,7 @@ final class IslandView extends View {
 
     private void drawRing(Canvas c, float cx, float cy, float rad, float prog, int col, long t) {
         stroke.setStrokeWidth(rad * 0.32f);
-        stroke.setColor(0x33FFFFFF);
+        stroke.setColor(0xFF3A3B42); // iz: opak koyu gri
         c.drawCircle(cx, cy, rad, stroke);
         stroke.setColor(col);
         tmp.set(cx - rad, cy - rad, cx + rad, cy + rad);

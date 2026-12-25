@@ -36,7 +36,7 @@ final class Prefs {
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
     // Şarjda kamera halkası (kendi ayarları)
     static final String M_ART = "mArt", M_PLAY = "mPlay", M_GAP = "mGap", C_PHOTO = "cPhoto", C_PHOTO_S = "cPhotoS", MIC_PULSE = "rp14";
-    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound", MEDIA_OPEN = "mediaOpen", CALL_SOLO = "callSolo", CALL_POP = "callPop", IN_W = "inCallW", IN_NEW = "inCallNew", F_CAM = "fCam", CAM_COLOR = "camCol", IN_H = "inCallH", CAM_SPIN = "camSpin", CAM_SEG = "camSeg", EDGE_SIDE = "edgeSide", EDGE_TOP = "edgeTop";
+    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound", MEDIA_OPEN = "mediaOpen", CALL_SOLO = "callSolo", CALL_POP = "callPop", IN_W = "inCallW", IN_NEW = "inCallNew", F_CAM = "fCam", CAM_COLOR = "camCol", IN_H = "inCallH", CAM_SPIN = "camSpin", CAM_SEG = "camSeg", EDGE_SIDE = "edgeSide", EDGE_TOP = "edgeTop", RING_G = "ringGapAll", RING_WD = "ringWAll";
     static final String SMALL_W = "smallW", SMALL_H = "smallH", LOWBAT_AT = "lowBatAt";
     static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
@@ -49,6 +49,9 @@ final class Prefs {
 
     static int i(Context c, String k) {
         SharedPreferences p = sp(c);
+        // bütün halkalar tek boyut: ilk kez okunurken mikrofon halkasının (yoksa varsayılanın) ayarı alınır
+        if (RING_G.equals(k) && !p.contains(k)) return i(c, "rg14");
+        if (RING_WD.equals(k) && !p.contains(k)) return i(c, "rw14");
         if (k.startsWith("ew") && !p.contains(k)) return p.getInt(EXPAND_W, defInt(EXPAND_W)); // özellik kartı genişliği: yoksa genel
         if ((Y.equals(k) || X.equals(k)) && !p.contains(k)) {
             int[] a = autoPos(c, p.getInt(H, defInt(H)));
