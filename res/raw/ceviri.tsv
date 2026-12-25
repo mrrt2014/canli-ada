@@ -348,6 +348,7 @@ Yaylanma	Bounce	Federung	Rebote	Rebond
 Hareketli efektler (ekolayzır, nabız, parıltı)	Moving effects (equalizer, pulse, shimmer)	Bewegte Effekte (Equalizer, Puls, Schimmer)	Efectos en movimiento (ecualizador, pulso, brillo)	Effets animés (égaliseur, pulsation, scintillement)
 Hız ve yaylanmayı bırakınca adada deneme bildirimi çıkar, farkı hemen görürsün.	Releasing the speed or bounce slider shows a test notification on the island so you see the difference right away.	Beim Loslassen von Tempo oder Federung erscheint eine Testbenachrichtigung, so siehst du den Unterschied sofort.	Al soltar velocidad o rebote sale una notificación de prueba y ves la diferencia enseguida.	Relâcher vitesse ou rebond affiche une notification test pour voir la différence tout de suite.
 Şu anki sürüm: 	Current version: 	Aktuelle Version: 	Versión actual: 	Version actuelle : 
+Bu sürümde yeni olanlar:	New in this version:	Neu in dieser Version:	Novedades de esta versión:	Nouveau dans cette version :
 Şimdi denetle	Check now	Jetzt prüfen	Comprobar ahora	Vérifier maintenant
 Denetleniyor…	Checking…	Wird geprüft…	Comprobando…	Vérification…
 En son sürümü kullanıyorsun.	You're on the latest version.	Du hast die neueste Version.	Tienes la última versión.	Tu as la dernière version.
@@ -382,10 +383,13 @@ Erişilebilirliği açmazsan ada bununla çalışır.	If you don't turn on acces
 ✓ Açık	✓ On	✓ An	✓ Activado	✓ Activé
 Bu uygulamaların bildirimleri adada görünmesin	Don't show these apps' notifications on the island	Benachrichtigungen dieser Apps nicht auf der Insel zeigen	No mostrar en la isla las notificaciones de estas apps	Ne pas afficher les notifications de ces applis sur l'île
 Gönder	Send	Senden	Enviar	Envoyer
+Yenilikler: 	What's new: 	Neu: 	Novedades: 	Nouveautés : 
+Tamam	OK	OK	Vale	OK
 Güncelleme dosyasına ulaşılamadı (GitHub deposu herkese açık olmalı).	Couldn't reach the update file (the GitHub repo must be public).	Update-Datei nicht erreichbar (das GitHub-Repo muss öffentlich sein).	No se pudo acceder al archivo de actualización (el repositorio de GitHub debe ser público).	Fichier de mise à jour inaccessible (le dépôt GitHub doit être public).
 GitHub yanıt vermedi (	GitHub didn't respond (	GitHub hat nicht geantwortet (	GitHub no respondió (	GitHub n'a pas répondu (
 İnternete bağlanılamadı.	Couldn't connect to the internet.	Keine Internetverbindung.	No se pudo conectar a internet.	Connexion internet impossible.
 Yeni sürüm var: 	New version available: 	Neue Version verfügbar: 	Nueva versión disponible: 	Nouvelle version disponible : 
+Yenilikler:	What's new:	Neuerungen:	Novedades:	Nouveautés :
  indirilip kurulsun mu? Şu anki sürüm: 	 – download and install? Current version: 	 herunterladen und installieren? Aktuelle Version: 	 ¿descargar e instalar? Versión actual: 	 : télécharger et installer ? Version actuelle : 
 . Android kurulumu bir kez daha onaylamanı isteyecek.	. Android will ask you to confirm the install once more.	. Android fragt noch einmal nach einer Bestätigung.	. Android te pedirá confirmar la instalación una vez más.	. Android te demandera de confirmer l'installation.
 Güncelle	Update	Aktualisieren	Actualizar	Mettre à jour

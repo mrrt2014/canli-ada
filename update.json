@@ -1,6 +1,13 @@
 {
-  "versionCode": 71,
-  "versionName": "4.36",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.36.apk",
-  "notes": "Dil seçimi (Türkçe, English, Deutsch, Español, Français) ve navigasyon desteği: yol tarifinde sıradaki dönüş ve mesafe adada."
+  "versionCode": 72,
+  "versionName": "4.37",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.37.apk",
+  "notes": "• Her sürümde neyin değiştiği artık gösteriliyor: güncellemeden önce sorarken ve yeni sürümü ilk açınca.\n• Güncellemeler sayfasında bu sürümün yenilikleri var.",
+  "changes": {
+    "tr": "• Her sürümde neyin değiştiği artık gösteriliyor: güncellemeden önce sorarken ve yeni sürümü ilk açınca.\n• Güncellemeler sayfasında bu sürümün yenilikleri var.",
+    "en": "• Each version now shows what changed: in the update prompt and the first time you open the new version.\n• The Updates page shows this version's changes.",
+    "de": "• Jede Version zeigt jetzt, was sich geändert hat: im Update-Dialog und beim ersten Öffnen der neuen Version.\n• Die Seite Updates zeigt die Neuerungen dieser Version.",
+    "es": "• Cada versión muestra ahora qué ha cambiado: al ofrecer la actualización y la primera vez que abres la nueva versión.\n• La página Actualizaciones muestra las novedades de esta versión.",
+    "fr": "• Chaque version affiche maintenant ce qui a changé : dans la proposition de mise à jour et à la première ouverture de la nouvelle version.\n• La page Mises à jour montre les nouveautés de cette version."
+  }
 }

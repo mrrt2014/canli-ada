@@ -1,0 +1,16 @@
+{
+ "4.37": {
+  "tr": "• Her sürümde neyin değiştiği artık gösteriliyor: güncellemeden önce sorarken ve yeni sürümü ilk açınca.\n• Güncellemeler sayfasında bu sürümün yenilikleri var.",
+  "en": "• Each version now shows what changed: in the update prompt and the first time you open the new version.\n• The Updates page shows this version's changes.",
+  "de": "• Jede Version zeigt jetzt, was sich geändert hat: im Update-Dialog und beim ersten Öffnen der neuen Version.\n• Die Seite Updates zeigt die Neuerungen dieser Version.",
+  "es": "• Cada versión muestra ahora qué ha cambiado: al ofrecer la actualización y la primera vez que abres la nueva versión.\n• La página Actualizaciones muestra las novedades de esta versión.",
+  "fr": "• Chaque version affiche maintenant ce qui a changé : dans la proposition de mise à jour et à la première ouverture de la nouvelle version.\n• La page Mises à jour montre les nouveautés de cette version."
+ },
+ "4.36": {
+  "tr": "• İlk açılışta dil seçimi: Türkçe, English, Deutsch, Español, Français. Genel sayfasından değiştirilir.\n• Navigasyon: Google Haritalar, Waze gibi uygulamalar yol tarifi verirken adada sıradaki dönüş ve mesafe.",
+  "en": "• Language choice on first launch: Türkçe, English, Deutsch, Español, Français. Change it on the General page.\n• Navigation: while apps like Google Maps or Waze give directions, the island shows the next turn and distance.",
+  "de": "• Sprachauswahl beim ersten Start: Türkçe, English, Deutsch, Español, Français. Änderbar auf der Seite Allgemein.\n• Navigation: Während Apps wie Google Maps oder Waze navigieren, zeigt die Insel die nächste Abbiegung und Entfernung.",
+  "es": "• Elección de idioma al primer inicio: Türkçe, English, Deutsch, Español, Français. Se cambia en la página General.\n• Navegación: mientras apps como Google Maps o Waze dan indicaciones, la isla muestra el próximo giro y la distancia.",
+  "fr": "• Choix de la langue au premier lancement : Türkçe, English, Deutsch, Español, Français. Modifiable dans la page Général.\n• Navigation : pendant que des applis comme Google Maps ou Waze guident, l'île affiche le prochain virage et la distance."
+ }
+}

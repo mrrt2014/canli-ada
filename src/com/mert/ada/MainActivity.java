@@ -90,6 +90,8 @@ public class MainActivity extends Activity {
         if (stack.isEmpty()) stack.add("main");
         if (getIntent() != null && getIntent().getBooleanExtra("update", false) && !stack.contains("update")) stack.add("update");
         show(stack.get(stack.size() - 1), 0);
+        if (b == null && !askLang) Updater.showWhatsNew(this);
+        else if (askLang) Prefs.sp(this).edit().putInt("seenCode", Updater.currentCode(this)).apply();
         if (b == null && Prefs.b(this, Prefs.UPD_AUTO)) {
             Updater.check(this, new Updater.Result() {
                 @Override
@@ -1080,6 +1082,12 @@ public class MainActivity extends Activity {
         header(L.t("Güncellemeler"));
         LinearLayout c = card(null);
         c.addView(text(L.t("Şu anki sürüm: ") + Updater.currentVersion(this), 16, TXT, true));
+        String wn = Updater.localNotes(this, Updater.currentVersion(this));
+        if (!wn.isEmpty()) {
+            TextView wt = text(L.t("Bu sürümde yeni olanlar:") + "\n" + wn, 13, SUB, false);
+            wt.setPadding(0, dp(8), 0, 0);
+            c.addView(wt);
+        }
         final TextView st = text("", 14, SUB, false);
         st.setPadding(0, dp(8), 0, 0);
         c.addView(st);

@@ -71,6 +71,52 @@ final class Updater {
         throw last != null ? last : new Exception("?");
     }
 
+    /** Son denetimde gelen yenilikler (seçilen dilde, yoksa Türkçe) */
+    static volatile String remoteNotes;
+
+    /** {"tr": "...", "en": "..."} ya da düz yazı: seçilen dildeki metin */
+    static String pickLang(Object o) {
+        if (o instanceof JSONObject) {
+            JSONObject j = (JSONObject) o;
+            String v = j.optString(L.lang(), "");
+            if (v.isEmpty()) v = j.optString("tr", "");
+            return v;
+        }
+        return o instanceof String ? (String) o : "";
+    }
+
+    /** APK'nın içindeki yenilikler listesinden bir sürümün notu */
+    static String localNotes(Context c, String version) {
+        try {
+            InputStream in = c.getResources().openRawResource(R.raw.yenilikler);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            JSONObject all = new JSONObject(bo.toString("UTF-8"));
+            return pickLang(all.opt(version));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Yeni sürümün ilk açılışında bir kez yenilikleri gösterir (ilk kurulumda göstermez) */
+    static void showWhatsNew(final Activity a) {
+        int code = currentCode(a);
+        android.content.SharedPreferences sp = Prefs.sp(a);
+        int seen = sp.getInt("seenCode", 0);
+        sp.edit().putInt("seenCode", code).apply();
+        if (seen >= code) return; // ilk kurulumda dil ekranı seenCode yazar, gösterilmez
+        String v = currentVersion(a), notes = localNotes(a, v);
+        if (notes.isEmpty()) return;
+        new AlertDialog.Builder(a)
+                .setTitle(L.t("Yenilikler: ") + L.t("Canlı Ada ") + v)
+                .setMessage(notes)
+                .setPositiveButton(L.t("Tamam"), null)
+                .show();
+    }
+
     interface Result {
         /** newer: yeni sürüm adı (yoksa null), apkUrl: indirme adresi, error: hata metni (yoksa null) */
         void done(String newer, String apkUrl, String error);
@@ -134,8 +180,11 @@ final class Updater {
                     String vn = o.optString("versionName", "");
                     remoteName = vn;
                     url = o.optString("apk", null);
-                    // sadece kendi deposundan gelen APK'yı kabul et
-                    if (url != null && !url.startsWith("https://raw.githubusercontent.com/" + REPO + "/")) url = null;
+                    remoteNotes = pickLang(o.opt("changes"));
+                    if (remoteNotes.isEmpty()) remoteNotes = o.optString("notes", "");
+                    // sadece kendi deposundan (dosya ya da sürüm sayfası) gelen APK'yı kabul et
+                    if (url != null && !url.startsWith("https://raw.githubusercontent.com/" + REPO + "/")
+                            && !url.startsWith("https://github.com/" + REPO + "/releases/download/")) url = null;
                     if (url != null && vc > currentCode(app)) newer = vn;
                 } catch (Throwable t) {
                     String m = t.getMessage();
@@ -158,7 +207,8 @@ final class Updater {
     static void offer(final Activity a, final String version, final String url) {
         new AlertDialog.Builder(a)
                 .setTitle(L.t("Yeni sürüm var: ") + version)
-                .setMessage(L.t("Canlı Ada ") + version + L.t(" indirilip kurulsun mu? Şu anki sürüm: ") + currentVersion(a)
+                .setMessage((remoteNotes != null && !remoteNotes.isEmpty() ? L.t("Yenilikler:") + "\n" + remoteNotes + "\n\n" : "")
+                        + L.t("Canlı Ada ") + version + L.t(" indirilip kurulsun mu? Şu anki sürüm: ") + currentVersion(a)
                         + L.t(". Android kurulumu bir kez daha onaylamanı isteyecek."))
                 .setPositiveButton(L.t("Güncelle"), new DialogInterface.OnClickListener() {
                     @Override
