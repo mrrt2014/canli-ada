@@ -1,6 +1,6 @@
 {
-  "versionCode": 44,
-  "versionName": "4.9",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.9.apk",
-  "notes": "Kalıcı imza: bir kez eski uygulamayı kaldırıp bunu kurman gerekiyor. Tek uygulama simgesi, tuş takımı ana sayfada."
+  "versionCode": 45,
+  "versionName": "4.10",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.10.apk",
+  "notes": "Ada artık ekranın üst kenarına değmiyor; kartlar ve afişler kameranın hizasından aşağıda kalıyor."
 }

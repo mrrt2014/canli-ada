@@ -484,7 +484,22 @@ final class IslandView extends View {
     }
 
     /** w, h, r, alpha, bubble */
+    /** Ada ekranın tepesine değmesin: halkalar dışında hiçbir hâl kameranın üstünden ekranın kenarına uzanmaz */
     private float[] target(Hub.Scene s) {
+        float[] a = targetRaw(s);
+        if (s == null || s.mode == M_IDLE || ringOnlyLook(s)) return a;
+        float yTop = Math.max(0f, Prefs.px(getContext(), Prefs.Y, Prefs.YPX));
+        float maxLift = Math.max(0f, yTop - 3 * d); // ekranın üst kenarıyla arasında en az 3 dp kalsın
+        if (a[5] > maxLift) {
+            float cut = a[5] - maxLift;
+            a[5] = maxLift;
+            a[1] = Math.max(1f, a[1] - cut); // alt kenar yerinde kalır
+            a[2] = Math.min(a[2], a[1] / 2f);
+        }
+        return a;
+    }
+
+    private float[] targetRaw(Hub.Scene s) {
         float h0 = idleH;
         float w, h, a = 1f, b = 0f;
         Act m = s.main;
