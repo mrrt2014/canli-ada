@@ -1,6 +1,6 @@
 {
-  "versionCode": 31,
-  "versionName": "3.10",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.10.apk",
-  "notes": "Arama halkası rengi ve dışa açılma animasyonu düzeltildi."
+  "versionCode": 32,
+  "versionName": "3.11",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.11.apk",
+  "notes": "Aramada iki renkli halka geri geldi, dışa açılarak çıkıyor."
 }

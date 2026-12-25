@@ -214,6 +214,7 @@ final class Prefs {
             case CHARGE_SOUND:
             case CALL_VIS:
             case VINYL:
+            case CALL_SOLO:                // aramada iki renkli halka varsayılan
                 return false;
             default:
                 return true;

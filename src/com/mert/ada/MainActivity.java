@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
                 break;
             case "f_call":
                 featurePage("Aramalar", Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
-                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır ve tamamı seçtiğin renkte yanar (varsayılan yeşil), sağda arayanın fotoğrafı durur. Kim konuşursa halka hafifçe kalınlaşır. İstersen aşağıdan iki renkli halkaya (sağ yarı sen, sol yarı karşı taraf) dönebilirsin. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
+                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı), sağda arayanın fotoğrafı durur. Kim konuşursa onun yarısı hafifçe kalınlaşır. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
                 callOptions();
                 break;
             case "f_progress":
@@ -640,9 +640,9 @@ public class MainActivity extends Activity {
         o.addView(sw("Halka dışa doğru hızlıca açılsın (ada genişlemez)", Prefs.CALL_POP));
         o.addView(sw("Tek renk halka (seçilen renk)", Prefs.CALL_SOLO));
         ringCard(o, Act.CALL, true);
-        o.addView(label("Halka rengi (iki renkte senin tarafın, sağ yarı)"));
+        o.addView(label("Senin tarafın, sağ yarı (tek renkte bütün halka)"));
         o.addView(swatches("rc6", RING_COLORS));
-        o.addView(label("Karşı taraf (sol yarı, sadece iki renkte)"));
+        o.addView(label("Karşı taraf, sol yarı"));
         o.addView(swatches("ro6", RING_COLORS));
         o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
         o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));

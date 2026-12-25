@@ -62,7 +62,7 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor, sfColor;
-    private boolean ringRound = true, callSolo = true, callPop = true;
+    private boolean ringRound = true, callSolo = false, callPop = true;
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
@@ -650,10 +650,10 @@ final class IslandView extends View {
             return;
         }
         stroke.setStrokeWidth(sw * mineW);
-        stroke.setColor(withAlpha(callMine, 0.8f + 0.2f * smMine));
+        stroke.setColor(withAlpha(callMine, popA * (0.8f + 0.2f * smMine)));
         c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
         stroke.setStrokeWidth(sw * otherW);
-        stroke.setColor(withAlpha(callOther, 0.8f + 0.2f * smOther));
+        stroke.setColor(withAlpha(callOther, popA * (0.8f + 0.2f * smOther)));
         c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
         drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
     }
