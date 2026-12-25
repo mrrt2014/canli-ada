@@ -1,6 +1,6 @@
 {
-  "versionCode": 57,
-  "versionName": "4.22",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.22.apk",
-  "notes": "Aramada karşı taraf konuşunca yeşil oynamasın: yankı giderici ve sırayla konuşma."
+  "versionCode": 58,
+  "versionName": "4.23",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.23.apk",
+  "notes": "Aramada yeşil yine senin sesine tepki veriyor: seviye kendini sesine göre ayarlıyor, yankı giderici açık kalıyor."
 }

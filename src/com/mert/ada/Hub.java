@@ -721,6 +721,7 @@ final class Hub {
                         ar.startRecording();
                         mySession = ar.getAudioSessionId();
                         short[] buf = new short[800];
+                        double floorDb = 200, peakDb = 0;
                         long silentSince = SystemClock.uptimeMillis();
                         while (recording) {
                             int n = ar.read(buf, 0, buf.length);
@@ -746,7 +747,12 @@ final class Hub {
                             silentSince = SystemClock.uptimeMillis();
                             double rms = Math.sqrt(sum / n);
                             double db = 20 * Math.log10(Math.max(1, rms));
-                            float lv = (float) Math.max(0, Math.min(1, (db - 48) / 24));
+                            // kendine ayarlanan seviye: görüşme kaynağı (yankı giderici) daha kısık gelir, sabit eşik sesini hiç göstermiyordu
+                            if (db < floorDb) floorDb = db;
+                            else floorDb += (db - floorDb) * 0.003;
+                            peakDb = Math.max(db, peakDb - 0.02);
+                            double span = Math.max(12, peakDb - floorDb - 4);
+                            float lv = (float) Math.max(0, Math.min(1, (db - floorDb - 4) / span));
                             if (lv < 0.12f) lv = 0;
                             myLevel = myLevel < 0 ? lv : myLevel * 0.6f + lv * 0.4f;
                         }
