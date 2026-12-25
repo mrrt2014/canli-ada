@@ -435,7 +435,8 @@ final class Hub {
                 + "\nGörüşme modu: " + (mode == AudioManager.MODE_IN_CALL ? "telefon araması" : mode == AudioManager.MODE_IN_COMMUNICATION ? "internet araması" : "yok")
                 + "\nAdada mikrofon: " + (micActive ? "açık" : "kapalı")
                 + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "")
-                + "\n" + camDiag();
+                + "\n" + camDiag()
+                + "\nKarşı taraf sesi: " + (vis == null ? (visFailed ? "ölçülemiyor" : "ölçülmüyor (aramada açılır)") : visDiag);
     }
 
     void startMicPoll() {
@@ -570,23 +571,93 @@ final class Hub {
         return vis != null && !visFailed;
     }
 
+    // karşı tarafın sesi: genel ses çıkışı (oturum 0) ve görüşme uygulamasının kendi ses oturumu birlikte dinlenir;
+    // ölçüm modu bazı Samsung'larda hep sessiz döner, o yüzden dalga biçiminden de ölçülür
+    private final java.util.Map<Integer, android.media.audiofx.Visualizer> appVis = new java.util.HashMap<>();
+    private byte[] waveBuf;
+    private long lastSessScan;
+    volatile String visDiag = "";
+
+    private float visLevel(android.media.audiofx.Visualizer v) {
+        float lv = 0f;
+        try {
+            android.media.audiofx.Visualizer.MeasurementPeakRms m = new android.media.audiofx.Visualizer.MeasurementPeakRms();
+            v.getMeasurementPeakRms(m);
+            if (m.mRms > -9000) lv = Math.max(0f, Math.min(1f, (m.mRms + 5500f) / 4500f));
+        } catch (Throwable ignored) {
+        }
+        try {
+            int n = v.getCaptureSize();
+            if (waveBuf == null || waveBuf.length != n) waveBuf = new byte[n];
+            if (v.getWaveForm(waveBuf) == android.media.audiofx.Visualizer.SUCCESS) {
+                double sum = 0;
+                for (byte b : waveBuf) {
+                    int x = (b & 0xFF) - 128;
+                    sum += x * x;
+                }
+                double rms = Math.sqrt(sum / Math.max(1, waveBuf.length)); // 0..128
+                float wl = (float) Math.max(0, Math.min(1, (rms - 2) / 30.0));
+                lv = Math.max(lv, wl);
+            }
+        } catch (Throwable ignored) {
+        }
+        return lv;
+    }
+
+    /** Görüşme uygulamalarının ses oturumlarını bulur (Android bunu her telefonda vermeyebilir) */
+    private void scanSessions() {
+        lastSessScan = SystemClock.uptimeMillis();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        try {
+            AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            Object l = am.getClass().getMethod("getActivePlaybackConfigurations").invoke(am);
+            if (l instanceof List) for (Object cfg : (List<?>) l) {
+                int sid = -1;
+                try {
+                    sid = (Integer) cfg.getClass().getMethod("getSessionId").invoke(cfg);
+                } catch (Throwable ignored) {
+                }
+                if (sid > 0) seen.add(sid);
+            }
+        } catch (Throwable ignored) {
+        }
+        for (Integer sid : seen) {
+            if (appVis.containsKey(sid) || appVis.size() >= 4) continue;
+            try {
+                android.media.audiofx.Visualizer v = new android.media.audiofx.Visualizer(sid);
+                v.setCaptureSize(android.media.audiofx.Visualizer.getCaptureSizeRange()[0]);
+                v.setMeasurementMode(android.media.audiofx.Visualizer.MEASUREMENT_MODE_PEAK_RMS);
+                v.setEnabled(true);
+                appVis.put(sid, v);
+            } catch (Throwable ignored) {
+            }
+        }
+        java.util.Iterator<java.util.Map.Entry<Integer, android.media.audiofx.Visualizer>> it = appVis.entrySet().iterator();
+        while (it.hasNext()) {
+            java.util.Map.Entry<Integer, android.media.audiofx.Visualizer> e = it.next();
+            if (!seen.contains(e.getKey())) {
+                try {
+                    e.getValue().release();
+                } catch (Throwable ignored) {
+                }
+                it.remove();
+            }
+        }
+    }
+
     private final Runnable visPoll = new Runnable() {
         @Override
         public void run() {
             if (vis == null) return;
-            try {
-                android.media.audiofx.Visualizer.MeasurementPeakRms m = new android.media.audiofx.Visualizer.MeasurementPeakRms();
-                vis.getMeasurementPeakRms(m);
-                float lv = Math.max(0f, Math.min(1f, (m.mRms + 5500f) / 4500f));
-                if (lv < 0.12f) lv = 0f; // sessizlikte halka normale döner
-                otherLevel = otherLevel < 0 ? lv : otherLevel * 0.6f + lv * 0.4f;
-            } catch (Throwable t) {
-                visFailed = true;
-                otherLevel = -1f;
-                releaseVis();
-                return;
-            }
-            bg().postDelayed(this, 80);
+            if (SystemClock.uptimeMillis() - lastSessScan > 3000) scanSessions();
+            float lv = visLevel(vis), la = 0f;
+            for (android.media.audiofx.Visualizer v : appVis.values()) la = Math.max(la, visLevel(v));
+            float both = Math.max(lv, la);
+            visDiag = "genel çıkış " + Math.round(lv * 100) + "%, uygulama oturumu "
+                    + (appVis.isEmpty() ? "bulunamadı" : Math.round(la * 100) + "%");
+            if (both < 0.10f) both = 0f; // sessizlikte halka normale döner
+            otherLevel = otherLevel < 0 ? both : otherLevel * 0.6f + both * 0.4f;
+            bg().postDelayed(this, 60);
         }
     };
 
@@ -685,6 +756,10 @@ final class Hub {
         if (want && vis == null) {
             try {
                 vis = new android.media.audiofx.Visualizer(0);
+                try {
+                    vis.setCaptureSize(android.media.audiofx.Visualizer.getCaptureSizeRange()[0]);
+                } catch (Throwable ignored) {
+                }
                 vis.setMeasurementMode(android.media.audiofx.Visualizer.MEASUREMENT_MODE_PEAK_RMS);
                 vis.setEnabled(true);
                 bg().post(visPoll);
@@ -699,6 +774,13 @@ final class Hub {
 
     private void releaseVis() {
         if (bgH != null) bgH.removeCallbacks(visPoll);
+        for (android.media.audiofx.Visualizer v : appVis.values()) {
+            try {
+                v.release();
+            } catch (Throwable ignored) {
+            }
+        }
+        appVis.clear();
         try {
             if (vis != null) {
                 vis.setEnabled(false);
