@@ -1,6 +1,6 @@
 {
-  "versionCode": 33,
-  "versionName": "3.12",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.12.apk",
-  "notes": "Yeni gelen arama görünümü, sessiz alma simgesi düzeldi."
+  "versionCode": 34,
+  "versionName": "3.13",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-3.13.apk",
+  "notes": "Yeni gelen arama görünümü, sessiz alma simgesi, aramada adaya dokununca arama ekranı."
 }

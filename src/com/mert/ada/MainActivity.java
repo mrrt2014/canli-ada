@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
                 break;
             case "f_call":
                 featurePage("Aramalar", Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
-                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı), sağda arayanın fotoğrafı durur. Kim konuşursa onun yarısı hafifçe kalınlaşır. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Dokununca ya da basılı tutunca kart açılır: Cevapla, Reddet, Kapat gibi düğmeler. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
+                        "Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı), sağda arayanın fotoğrafı durur. Kim konuşursa onun yarısı hafifçe kalınlaşır. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı tam ekran açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).", Act.CALL);
                 callOptions();
                 break;
             case "f_progress":

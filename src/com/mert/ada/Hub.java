@@ -606,6 +606,11 @@ final class Hub {
             if (Prefs.b(app, Prefs.F_IDLE_TAP)) showInfo();
             return;
         }
+        if (a.type == Act.CALL && a.base > 0 && !a.key.equals(expandedKey) && !a.key.startsWith("demo")) {
+            // süren aramada adaya dokun: arama ekranı tam ekran açılır (basılı tutunca kart)
+            open(a);
+            return;
+        }
         if (a.type == Act.NOTIF && !a.key.equals(expandedKey)) { // bildirime dokun: doğrudan aç
             open(a);
             return;
