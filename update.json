@@ -1,6 +1,6 @@
 {
-  "versionCode": 56,
-  "versionName": "4.21",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.21.apk",
-  "notes": "Aramada kırmızı sessizken uzun durmuyor; yeşil senin sesine, kırmızı karşı tarafın sesine bağımsız ve benzer ölçüde tepki veriyor."
+  "versionCode": 57,
+  "versionName": "4.22",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.22.apk",
+  "notes": "Aramada karşı taraf konuşunca yeşil oynamasın: yankı giderici ve sırayla konuşma."
 }

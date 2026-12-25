@@ -436,6 +436,7 @@ final class Hub {
                 + "\nAdada mikrofon: " + (micActive ? "açık" : "kapalı")
                 + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "")
                 + "\n" + camDiag()
+                + "\nSenin sesin: " + (!recording ? "ölçülmüyor" : (useVoiceSrc ? "görüşme kaynağı, yankı giderici" : "düz mikrofon")) + (myLevel >= 0 ? " " + Math.round(myLevel * 100) + "%" : "")
                 + "\nKarşı taraf sesi: " + (vis == null ? (visFailed ? "ölçülemiyor" : "ölçülmüyor (aramada açılır)") : visDiag);
     }
 
@@ -679,6 +680,7 @@ final class Hub {
     private volatile float myLevel = -1f;
     private volatile boolean recFailed;
     private volatile long recFailedAt;
+    private volatile boolean useVoiceSrc = true;
     private Thread recThread;
 
     float myLevel() {
@@ -700,8 +702,22 @@ final class Hub {
                         int rate = 16000;
                         int min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO,
                                 android.media.AudioFormat.ENCODING_PCM_16BIT);
-                        ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, rate,
+                        // önce görüşme kaynağı (yankı giderici açık): hoparlörden gelen karşı tarafın sesi yeşili oynatmasın
+                        final boolean vc = useVoiceSrc;
+                        ar = new android.media.AudioRecord(vc ? android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                                : android.media.MediaRecorder.AudioSource.MIC, rate,
                                 android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096));
+                        try {
+                            if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) {
+                                android.media.audiofx.AcousticEchoCanceler ec = android.media.audiofx.AcousticEchoCanceler.create(ar.getAudioSessionId());
+                                if (ec != null) ec.setEnabled(true);
+                            }
+                            if (android.media.audiofx.NoiseSuppressor.isAvailable()) {
+                                android.media.audiofx.NoiseSuppressor ns = android.media.audiofx.NoiseSuppressor.create(ar.getAudioSessionId());
+                                if (ns != null) ns.setEnabled(true);
+                            }
+                        } catch (Throwable ignored) {
+                        }
                         ar.startRecording();
                         mySession = ar.getAudioSessionId();
                         short[] buf = new short[800];
@@ -718,7 +734,10 @@ final class Hub {
                             if (peak == 0) {
                                 // Android bizi susturuyor: ölçemiyoruz
                                 if (SystemClock.uptimeMillis() - silentSince > 2500) {
-                                    recFailedAt = SystemClock.uptimeMillis();
+                                    if (vc) { // görüşme kaynağı susturuldu: düz mikrofona geç, hemen tekrar dene
+                                        useVoiceSrc = false;
+                                        recFailedAt = 0;
+                                    } else recFailedAt = SystemClock.uptimeMillis();
                                     recFailed = true;
                                     break;
                                 }
@@ -754,7 +773,10 @@ final class Hub {
             recThread = null;
             myLevel = -1f;
         }
-        if (!want) recFailed = false; // her görüşmede yeniden dene
+        if (!want) {
+            recFailed = false; // her görüşmede yeniden dene
+            useVoiceSrc = true;
+        }
         else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 8000) recFailed = false; // susturulduysa 8 sn sonra tekrar dene
         if (recThread != null && !recording) recThread = null;
     }

@@ -757,7 +757,9 @@ final class IslandView extends View {
         boolean meMuted = m.appMuted == 1;
         if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.08f + 0.08f * (float) Math.sin(t / 380.0); // ölçülemiyor ama mikrofon açık: hafif hareket
         if (meMuted) mineT = 0f;
-        if (mineT > 0.05f) otherT *= Math.max(0f, 1f - mineT * 1.6f); // sen konuşurken kendi sesin kırmızıyı oynatmasın
+        // tek seferde bir taraf konuşur: karşı tarafın sesi baskınsa mikrofona gelen yankı yeşili oynatmasın, tersi de
+        if (otherT > 0.08f && otherT >= mineT * 0.7f) mineT = 0f;
+        else if (mineT > 0.05f) otherT *= Math.max(0f, 1f - mineT * 1.6f);
         smMine += (mineT - smMine) * 0.18f;
         smOther += (otherT - smOther) * 0.18f;
         if (callSolo) {
