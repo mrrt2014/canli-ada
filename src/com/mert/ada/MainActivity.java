@@ -332,6 +332,15 @@ public class MainActivity extends Activity {
         final TextView state = text("", 14, TXT, true);
         state.setPadding(dp(4), dp(4), 0, dp(12));
         root.addView(state);
+        // tuş takımı artık ayrı bir uygulama simgesi değil, buradan açılır
+        Button pad = button("Tuş takımı (numara çevir)", 0xFF2C2D35);
+        pad.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, DialerActivity.class));
+            }
+        });
+        root.addView(pad, fullW(dp(12)));
         refreshers.add(new Runnable() {
             @Override
             public void run() {
@@ -711,7 +720,7 @@ public class MainActivity extends Activity {
         df.addView(dfs);
         final Button dfb = button("Canlı Ada'yı varsayılan arama uygulaması yap", 0xFF2E5BFF);
         df.addView(dfb, fullW(dp(10)));
-        TextView dfn = text("Seçince aramalar Canlı Ada'dan geçer: gelen aramayı ada gösterir, adaya dokununca tam ekran arama ekranı açılır (sessiz, tuş takımı, hoparlör / ses çıkışı, beklet, arama ekle, birleştir, kapat). Numara çevirmek için \"Telefon\" tuş takımı gelir. Geri almak için Ayarlar > Uygulamalar > Varsayılan uygulamalar > Telefon uygulamasından Samsung'un uygulamasını seç. Arama kaydını Android başka uygulamalara açmıyor.", 12, SUB, false);
+        TextView dfn = text("Seçince aramalar Canlı Ada'dan geçer: gelen aramayı ada gösterir, adaya dokununca tam ekran arama ekranı açılır (sessiz, tuş takımı, hoparlör / ses çıkışı, beklet, arama ekle, birleştir, kapat). Numara çevirmek için ana sayfadaki \"Tuş takımı\" düğmesine bas. Geri almak için Ayarlar > Uygulamalar > Varsayılan uygulamalar > Telefon uygulamasından Samsung'un uygulamasını seç. Arama kaydını Android başka uygulamalara açmıyor.", 12, SUB, false);
         dfn.setPadding(0, dp(8), 0, 0);
         df.addView(dfn);
         refreshers.add(new Runnable() {
@@ -719,7 +728,7 @@ public class MainActivity extends Activity {
             public void run() {
                 boolean me = isDefaultDialer();
                 dfs.setText(me ? "Şu an varsayılan arama uygulaması Canlı Ada." : "Şu an varsayılan arama uygulaması başka bir uygulama.");
-                dfb.setText(me ? "Telefon tuş takımını aç" : "Canlı Ada'yı varsayılan arama uygulaması yap");
+                dfb.setText(me ? "Tuş takımını aç" : "Canlı Ada'yı varsayılan arama uygulaması yap");
             }
         });
         dfb.setOnClickListener(new View.OnClickListener() {

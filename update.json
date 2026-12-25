@@ -1,6 +1,6 @@
 {
-  "versionCode": 43,
-  "versionName": "4.8",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.8.apk",
-  "notes": "Takılmalar azaltıldı: animasyonlar ekran yenilemesiyle eş, kapak daha yumuşak dönüyor, arka plan işleri ana akıştan çıkarıldı."
+  "versionCode": 44,
+  "versionName": "4.9",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.9.apk",
+  "notes": "Kalıcı imza: bir kez eski uygulamayı kaldırıp bunu kurman gerekiyor. Tek uygulama simgesi, tuş takımı ana sayfada."
 }
