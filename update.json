@@ -1,6 +1,6 @@
 {
-  "versionCode": 50,
-  "versionName": "4.15",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.15.apk",
-  "notes": "Kilit açma animasyonu: metal çubuk kısaldı ve daha hızlı açılıyor."
+  "versionCode": 51,
+  "versionName": "4.16",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.16.apk",
+  "notes": "Kilit açma: çubuk önce azıcık kalkıyor, sonra sola çok az dönüyor."
 }

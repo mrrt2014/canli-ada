@@ -74,14 +74,16 @@ final class Icons {
             case LOCK: {
                 R.set(cx - h * 0.62f, cy - h * 0.1f, cx + h * 0.62f, cy + h * 0.85f);
                 c.drawRoundRect(R, h * 0.18f, h * 0.18f, f);
-                float lift = t * h * 0.16f; // metal çubuk kısa ve az kalkar
-                float ang = t * 32f;
+                // açılma: önce çubuk azıcık kalkar, sonra sağ bacağın üstünden sola doğru döner (dönen halka yok)
+                float up = Math.min(1f, t / 0.4f), sw = Math.max(0f, (t - 0.4f) / 0.6f);
+                float lift = up * h * 0.14f;
+                float ang = sw * 14f; // çok az döner
                 c.save();
-                c.rotate(-ang, cx + h * 0.38f, cy - h * 0.1f - lift);
+                c.rotate(-ang, cx + h * 0.38f, cy - h * 0.12f - lift);
                 R.set(cx - h * 0.38f, cy - h * 0.8f - lift, cx + h * 0.38f, cy + h * 0.05f - lift);
                 c.drawArc(R, 180, 180, false, st);
-                c.drawLine(cx - h * 0.38f, cy - h * 0.38f - lift, cx - h * 0.38f, cy - h * 0.12f - lift * (1 - t), st);
-                c.drawLine(cx + h * 0.38f, cy - h * 0.38f - lift, cx + h * 0.38f, cy - h * 0.12f - lift * 0.7f, st); // sağ bacak da kalkar: çubuk uzamaz
+                c.drawLine(cx - h * 0.38f, cy - h * 0.38f - lift, cx - h * 0.38f, cy - h * 0.12f - lift - sw * h * 0.08f, st); // serbest bacak
+                c.drawLine(cx + h * 0.38f, cy - h * 0.38f - lift, cx + h * 0.38f, cy - h * 0.12f - lift * 0.7f, st);
                 c.restore();
                 break;
             }
