@@ -764,7 +764,7 @@ final class Hub {
             showLowBat(level > 0 ? level : Prefs.i(app, Prefs.LOWBAT_AT));
             return;
         }
-        if (a.type == Act.NOTIF && !a.key.startsWith("demo") && canOpen(a)) { // mesaj / bildirim: dokununca uygulaması açılır
+        if (canOpen(a)) { // tek dokunuş: kaynağı olan her şeyde uygulaması doğrudan açılır (müzik, bildirim, arama...)
             smallKey = null;
             open(a);
             if (temp == a) dismissTemp();

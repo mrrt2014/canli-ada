@@ -1,6 +1,6 @@
 {
-  "versionCode": 51,
-  "versionName": "4.16",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.16.apk",
-  "notes": "Kilit açma: çubuk önce azıcık kalkıyor, sonra sola çok az dönüyor."
+  "versionCode": 52,
+  "versionName": "4.17",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.17.apk",
+  "notes": "Tek dokunuş uygulamayı doğrudan açıyor (müzik, bildirim, arama). Basılı tutunca büyük kart."
 }
