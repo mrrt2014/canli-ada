@@ -794,7 +794,7 @@ final class Hub {
                         ar = new android.media.AudioRecord(vc ? android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION
                                 : android.media.MediaRecorder.AudioSource.MIC, rate,
                                 android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096));
-                        if (vc) try {
+                        try { // 4.23'teki gibi: yankı giderici her iki kaynakta da
                             if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) {
                                 android.media.audiofx.AcousticEchoCanceler ec = android.media.audiofx.AcousticEchoCanceler.create(ar.getAudioSessionId());
                                 if (ec != null) ec.setEnabled(true);
@@ -870,7 +870,7 @@ final class Hub {
             recFailed = false; // her görüşmede yeniden dene
             useVoiceSrc = true;
         }
-        else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 3000) recFailed = false; // susturulduysa 3 sn sonra tekrar dene
+        else if (recFailed && SystemClock.uptimeMillis() - recFailedAt > 8000) recFailed = false; // susturulduysa 8 sn sonra tekrar dene (4.23'teki gibi)
         if (recThread != null && !recording) recThread = null;
     }
 

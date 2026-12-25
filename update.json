@@ -1,6 +1,6 @@
 {
-  "versionCode": 65,
-  "versionName": "4.30",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.30.apk",
-  "notes": "Aramada yankı gidericili dinleme geri açıldı; sen konuşunca iki renk birlikte hareket ediyor."
+  "versionCode": 66,
+  "versionName": "4.31",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.31.apk",
+  "notes": "Arama halkasında ses ölçümü 4.23'teki gibi; Android ölçümü susturduğunda halka yavaşça salınıyor."
 }
