@@ -577,6 +577,7 @@ final class Hub {
     private byte[] waveBuf;
     private long lastSessScan;
     volatile String visDiag = "";
+    private float otherPeak = 0.35f;
 
     private float visLevel(android.media.audiofx.Visualizer v) {
         float lv = 0f;
@@ -655,6 +656,9 @@ final class Hub {
             float both = Math.max(lv, la);
             visDiag = "genel çıkış " + Math.round(lv * 100) + "%, uygulama oturumu "
                     + (appVis.isEmpty() ? "bulunamadı" : Math.round(la * 100) + "%");
+            // otomatik kazanç: karşı tarafın sesi ne kadar yüksek gelirse gelsin, en yüksekte bile ancak orta kadar uzasın
+            otherPeak = Math.max(both, otherPeak * 0.996f);
+            both = both / Math.max(0.35f, otherPeak) * 0.6f;
             if (both < 0.10f) both = 0f; // sessizlikte halka normale döner
             otherLevel = otherLevel < 0 ? both : otherLevel * 0.6f + both * 0.4f;
             bg().postDelayed(this, 60);

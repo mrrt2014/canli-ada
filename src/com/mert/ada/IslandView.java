@@ -757,6 +757,7 @@ final class IslandView extends View {
         boolean meMuted = m.appMuted == 1;
         if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.08f + 0.08f * (float) Math.sin(t / 380.0); // ölçülemiyor ama mikrofon açık: hafif hareket
         if (meMuted) mineT = 0f;
+        if (mineT > 0.05f) otherT *= Math.max(0f, 1f - mineT * 1.6f); // sen konuşurken kendi sesin kırmızıyı oynatmasın
         smMine += (mineT - smMine) * 0.18f;
         smOther += (otherT - smOther) * 0.18f;
         if (callSolo) {
@@ -769,13 +770,21 @@ final class IslandView extends View {
         }
         // konuşan tarafın rengi kendi yanından öbür yana doğru uzar (sesi arttıkça daha çok), susunca yerine döner;
         // halka dışa doğru kalınlaşmaz
-        float ext = Math.max(-80f, Math.min(80f, 85f * (smMine - smOther)));
+        // iki taraf birbirinden bağımsız uzar (biri öbürünü götürmez); sesi yüksek olan üstte çizilir
+        float extM = Math.min(70f, 90f * smMine), extO = Math.min(55f, 80f * smOther); // karşı taraf daha ölçülü
         int mineCol = meMuted ? darken(callMine, 0.45f) : callMine;
         stroke.setStrokeWidth(sw);
-        stroke.setColor(withAlpha(mineCol, popA));
-        c.drawArc(tmp, -90 - ext, 180 + 2 * ext, false, stroke);   // sağ taraf (sen)
-        stroke.setColor(withAlpha(callOther, popA));
-        c.drawArc(tmp, 90 + ext, 180 - 2 * ext, false, stroke);    // sol taraf (karşı taraf)
+        boolean mineTop = smMine >= smOther;
+        for (int pass = 0; pass < 2; pass++) {
+            boolean drawMine = (pass == 0) != mineTop;
+            if (drawMine) {
+                stroke.setColor(withAlpha(mineCol, popA));
+                c.drawArc(tmp, -90 - extM, 180 + 2 * extM, false, stroke);   // sağ taraf (sen)
+            } else {
+                stroke.setColor(withAlpha(callOther, popA));
+                c.drawArc(tmp, 90 - extO, 180 + 2 * extO, false, stroke);    // sol taraf (karşı taraf)
+            }
+        }
         drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
     }
 
