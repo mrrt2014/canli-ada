@@ -62,7 +62,7 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private int chargeColor, sfColor;
-    private boolean ringRound = true;
+    private boolean ringRound = true, callSolo = true, callPop = true;
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
@@ -164,6 +164,10 @@ final class IslandView extends View {
                         hub.tap(m);
                         return true;
                     }
+                } else if (m != null && m.type == Act.NOTIF && vx < -700) {
+                    buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+                    hub.swipeLeft(m); // sola kaydır: bildirimi sil
+                    return true;
                 } else if (m != null && m.type == Act.MEDIA && Math.abs(vx) > 700) {
                     buzz(HapticFeedbackConstants.VIRTUAL_KEY);
                     hub.mediaCmd(vx < 0 ? 1 : -1);
@@ -219,6 +223,8 @@ final class IslandView extends View {
         chargeColor = Prefs.i(c, Prefs.CHARGE_COLOR);
         sfAuto = Prefs.b(c, Prefs.SF_AUTO);
         ringRound = Prefs.b(c, Prefs.RING_ROUND);
+        callSolo = Prefs.b(c, Prefs.CALL_SOLO);
+        callPop = Prefs.b(c, Prefs.CALL_POP);
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
@@ -591,6 +597,17 @@ final class IslandView extends View {
         float ccy = r.centerY();
         float sw = ringW(m.type);
         float rad = ringRad(m.type, r.height());
+        float popA = 1f;
+        if (m.type == Act.CALL && callPop) {
+            // arama başlayınca halka kameradan dışa doğru hızla açılır, biraz taşıp yerine oturur
+            long age = t - m.since;
+            if (age < 420) {
+                float k = age / 420f;
+                float sc = k < 0.55f ? 0.55f + (k / 0.55f) * 0.65f : 1.2f - ((k - 0.55f) / 0.45f) * 0.2f;
+                rad = Math.max(sw / 2f, rad * sc);
+                popA = Math.min(1f, k * 3f);
+            }
+        }
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
         if (m.type == Act.MIC) {
             float a = micPulse ? 0.65f + 0.35f * (float) Math.sin(t / 300.0) : 1f;
@@ -606,13 +623,26 @@ final class IslandView extends View {
         float wob = 0.5f + 0.5f * (float) Math.sin(t / 90.0);
         float mineW = 1f + 0.45f * smMine * (0.7f + 0.3f * wob);
         float otherW = 1f + 0.45f * smOther * (0.7f + 0.3f * (1 - wob));
+        if (callSolo) {
+            // tek renk: halkanın tamamı seçilen renkte; kim konuşursa halka hafifçe kalınlaşır
+            float lv = Math.max(smMine, smOther);
+            stroke.setStrokeWidth(sw * (1f + 0.45f * lv * (0.7f + 0.3f * wob)));
+            stroke.setColor(withAlpha(callMine, popA * (0.85f + 0.15f * lv)));
+            c.drawCircle(ccx, ccy, rad, stroke);
+            drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
+            return;
+        }
         stroke.setStrokeWidth(sw * mineW);
         stroke.setColor(withAlpha(callMine, 0.8f + 0.2f * smMine));
         c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
         stroke.setStrokeWidth(sw * otherW);
         stroke.setColor(withAlpha(callOther, 0.8f + 0.2f * smOther));
         c.drawArc(tmp, 90, 180, false, stroke);            // sol yarı (karşı taraf)
-        // sağda arayanın fotoğrafı
+        drawCallPhoto(c, m, r, ccx, ccy, rad, dia);
+    }
+
+    /** Aramada sağda arayanın fotoğrafı */
+    private void drawCallPhoto(Canvas c, Act m, RectF r, float ccx, float ccy, float rad, float dia) {
         float photo = dia * 0.86f * cPhotoS;
         float px = r.right - 2 * d - photo / 2f;
         if (callPhoto && px - photo / 2f > ccx + rad + 2 * d) {
@@ -626,7 +656,7 @@ final class IslandView extends View {
         if (s == null || s.mode != M_COMPACT || s.main == null) return 0;
         Act m = s.main;
         if (m.type == Act.MIC && !hub.intro(m)) return 1;
-        if (m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && !hub.intro(m)) return 1;
+        if (m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && (callPop || !hub.intro(m))) return 1;
         if (ringMode(s) && hub.ringOnly(m)) return 2;
         return 0;
     }

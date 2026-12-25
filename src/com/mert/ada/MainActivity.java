@@ -607,7 +607,7 @@ public class MainActivity extends Activity {
             case Prefs.F_MEDIA:
                 return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP, Prefs.MEDIA_OPEN};
             case Prefs.F_CALL:
-                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S};
+                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP};
             case Prefs.F_UNLOCK:
                 return new String[]{Prefs.UNLOCK_W};
             case Prefs.F_NOTIF:
@@ -636,11 +636,13 @@ public class MainActivity extends Activity {
 
     private void callOptions() {
         LinearLayout o = card("Görünüm");
-        o.addView(sw("Kamerada yeşil / kırmızı halka", Prefs.CALL_RING));
+        o.addView(sw("Kamerada halka", Prefs.CALL_RING));
+        o.addView(sw("Halka dışa doğru hızlıca açılsın (ada genişlemez)", Prefs.CALL_POP));
+        o.addView(sw("Tek renk halka (seçilen renk)", Prefs.CALL_SOLO));
         ringCard(o, Act.CALL, true);
-        o.addView(label("Senin tarafın (sağ yarı)"));
+        o.addView(label("Halka rengi (iki renkte senin tarafın, sağ yarı)"));
         o.addView(swatches("rc6", RING_COLORS));
-        o.addView(label("Karşı taraf (sol yarı)"));
+        o.addView(label("Karşı taraf (sol yarı, sadece iki renkte)"));
         o.addView(swatches("ro6", RING_COLORS));
         o.addView(sw("Sağda arayanın fotoğrafı", Prefs.C_PHOTO));
         o.addView(slider("Fotoğraf boyutu", Prefs.C_PHOTO_S, 60, 140, "%"));
@@ -782,7 +784,7 @@ public class MainActivity extends Activity {
 
     private void notifPage() {
         featurePage("Bildirimler", Icons.BELL, 0xFFFF5A4E, Prefs.F_NOTIF,
-                "Yeni bildirim gelince ada genişleyip uygulama simgesi, başlık ve yazıyla afiş olur. Dokununca büyür (Aç / Kapat), basılı tutunca uygulamayı açar, yukarı kaydırınca kapanır.",
+                "Yeni bildirim gelince ada genişleyip uygulama simgesi, başlık ve yazıyla afiş olur. Dokununca bildirim doğrudan açılır, basılı tutunca büyük kart açılır (yanıt ve düğmeler), yukarı kaydırınca gizlenir, sola kaydırınca silinir.",
                 Act.NOTIF);
         LinearLayout o = card("Seçenekler");
         o.addView(slider("Görünme süresi", Prefs.NOTIF_SEC, 2, 12, " sn"));
@@ -792,7 +794,7 @@ public class MainActivity extends Activity {
         o.addView(hh);
         o.addView(sw("Kilitliyken içeriği gizle", Prefs.F_PRIVATE));
         o.addView(sw("Kalıcı bildirimleri de göster", Prefs.F_ONGOING));
-        o.addView(sw("Yukarı kaydırınca bildirimi sil", Prefs.F_SWIPE_CLEAR));
+        o.addView(sw("Sola kaydırınca bildirimi sil (yukarı kaydırmak sadece gizler)", Prefs.F_SWIPE_CLEAR));
         Button ig = button("Yok sayılan uygulamalar", 0xFF2C2D35);
         ig.setOnClickListener(new View.OnClickListener() {
             @Override

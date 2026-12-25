@@ -594,6 +594,10 @@ final class Hub {
             if (Prefs.b(app, Prefs.F_IDLE_TAP)) showInfo();
             return;
         }
+        if (a.type == Act.NOTIF && !a.key.equals(expandedKey)) { // bildirime dokun: doğrudan aç
+            open(a);
+            return;
+        }
         if (a.type == Act.LOWBAT) { // karta dokun: düşük güç modu
             lowPower();
             return;
@@ -653,6 +657,13 @@ final class Hub {
 
     /** Yukarı kaydırma: geçici olayı kapatır, istenirse bildirimi de siler. */
     void swipeUp(Act a) {
+        // yukarı kaydır: sadece gizler, bildirim panelde kalır
+        if (temp != null) dismissTemp();
+        else collapse();
+    }
+
+    /** Sola kaydır: bildirimi siler (ayardan kapatılabilir) */
+    void swipeLeft(Act a) {
         if (a != null && a.type == Act.NOTIF && Prefs.b(app, Prefs.F_SWIPE_CLEAR) && a.key != null) {
             cancelCopy(a.key);
             if (notifService != null) {
@@ -2090,7 +2101,7 @@ final class Hub {
                 a.pkg = app.getPackageName();
                 a.appIcon = appIcon(a.pkg);
                 a.title = "Canlı Ada";
-                a.text = "Bu bir deneme bildirimi. Dokun: büyüt, basılı tut: aç, yukarı kaydır: kapat.";
+                a.text = "Bu bir deneme bildirimi. Dokun: aç, basılı tut: büyük kart, yukarı kaydır: gizle, sola kaydır: sil.";
                 a.side = "Canlı Ada";
                 a.color = Prefs.i(app, Prefs.ACCENT);
                 showTemp(a, Prefs.i(app, Prefs.NOTIF_SEC) * 1000L);
