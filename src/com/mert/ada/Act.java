@@ -21,7 +21,9 @@ final class Act {
     String title = "", text = "", side = "";
     int color;             // vurgu rengi
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
-    boolean lowRing;       // LOWBAT türünde: karta dokunulmadı, kamerada nabız gibi kırmızı halka
+    boolean lowRing;
+    boolean micNote;       // uygulamanın "mikrofon açık" bildirimi (ör. Claude sesli görüşme)
+    int appMuted = -1;     // o bildirimin düğmesine göre: 1 sessizde, 0 açık, -1 bilinmiyor       // LOWBAT türünde: karta dokunulmadı, kamerada nabız gibi kırmızı halka
     float progress = -1f;  // 0..1, yoksa -1
     long base;             // kronometre tabanı (ms, System.currentTimeMillis)
     boolean countDown;

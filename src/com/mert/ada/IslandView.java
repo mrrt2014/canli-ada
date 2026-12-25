@@ -705,6 +705,9 @@ final class IslandView extends View {
         }
         // konuşan taraf hafifçe kalınlaşıp incelir, susunca normale döner; ölçülemeyen taraf sabit durur
         float mineT = Math.max(0f, hub.myLevel()), otherT = Math.max(0f, hub.otherLevel());
+        boolean meMuted = m.appMuted == 1;
+        if (hub.myLevel() < 0 && m.micNote && !meMuted) mineT = 0.18f + 0.18f * (float) Math.sin(t / 380.0); // ölçülemiyor ama mikrofon açık: yumuşak nabız
+        if (meMuted) mineT = 0f;
         smMine += (mineT - smMine) * 0.3f;
         smOther += (otherT - smOther) * 0.3f;
         float wob = 0.5f + 0.5f * (float) Math.sin(t / 90.0);
@@ -720,7 +723,7 @@ final class IslandView extends View {
             return;
         }
         stroke.setStrokeWidth(sw * mineW);
-        stroke.setColor(withAlpha(callMine, popA * (0.8f + 0.2f * smMine)));
+        stroke.setColor(withAlpha(callMine, popA * (meMuted ? 0.35f : 0.8f + 0.2f * smMine))); // sessizdeyken senin yarın soluk
         c.drawArc(tmp, -90, 180, false, stroke);           // sağ yarı (sen)
         stroke.setStrokeWidth(sw * otherW);
         stroke.setColor(withAlpha(callOther, popA * (0.8f + 0.2f * smOther)));
@@ -982,12 +985,13 @@ final class IslandView extends View {
         if (isMediaPlaying(cur.main) || isMediaPlaying(cur.second)) artAngle = (artAngle + dtA * 0.06f) % 360f;
         r.set(cx - w / 2f, top, cx + w / 2f, top + h);
         island.set(r);
+        // halka hâllerinde siyah zemin söner; ada görünmezken de güncellenir (takılı kalmasın)
+        float bgTarget = ringOnlyLook(cur) ? 0f : 1f;
+        if (Math.abs(bgK - bgTarget) < 0.02f) bgK = bgTarget;
+        else bgK += (bgTarget - bgK) * 0.22f;
 
         if (alpha > 0.005f && w > 1 && h > 1) {
             int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 16 ? Math.round(eO[cur.main.type]) : opacity;
-            float bgTarget = ringOnlyLook(cur) ? 0f : 1f; // halkalarda arka plan yok, sadece halka
-            if (Math.abs(bgK - bgTarget) < 0.02f) bgK = bgTarget;
-            else bgK += (bgTarget - bgK) * 0.22f;
             int bgc = withAlpha(bg, op / 100f * alpha * bgK);
             Act m = cur.main;
             int ac = m != null ? colorOf(m) : accent;
@@ -1007,6 +1011,15 @@ final class IslandView extends View {
 
             fill.setColor(bgc);
             c.drawRoundRect(r, rad, rad, fill);
+            if (bgK < 0.99f && ringOnlyLook(cur) && r.width() > r.height() + 2 * d) {
+                // halkanın yanında bir şey varsa (yüzde, fotoğraf): siyah zemin halkanın ortasından başlar,
+                // halkanın dış kenarının dışında siyah kalmaz
+                float rcx = r.left + r.height() / 2f;
+                fill.setColor(withAlpha(bg, op / 100f * alpha * (1f - bgK)));
+                tmp.set(rcx, r.top, r.right, r.bottom);
+                c.drawRoundRect(tmp, rad, rad, fill);
+                c.drawRect(rcx, r.top, Math.min(r.right, rcx + rad), r.bottom, fill);
+            }
             if (Hub.calibrating && host != null) {
                 stroke.setStrokeWidth(1f);
                 stroke.setColor(0xFF00E5FF);
@@ -1534,7 +1547,7 @@ final class IslandView extends View {
             codes = new int[]{decline >= 0 ? decline : (hang >= 0 ? hang : -92), answer};
             colors = new int[]{0xFFE5483D, 0xFF2FB862};
         } else {
-            boolean muted = hub.micMuted(), spk = hub.speakerOn();
+            boolean muted = m.appMuted >= 0 ? m.appMuted == 1 : hub.micMuted(), spk = hub.speakerOn();
             icons = new int[]{Icons.MIC, Icons.SPEAKER, Icons.PHONE_DOWN};
             codes = new int[]{mute >= 0 ? mute : -90, speaker >= 0 ? speaker : -91, hang >= 0 ? hang : (decline >= 0 ? decline : -92)};
             colors = new int[]{0xFF000000, 0xFF000000, 0xFFE5483D};

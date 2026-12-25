@@ -359,6 +359,7 @@ final class Hub {
             } catch (Throwable ignored) {
             }
             // kapanış gecikmesi: mikrofon bir anlığına kaybolunca ada yanıp sönmesin (4 sn üst üste kapalıysa kapat)
+            if (micNoteActive()) on = true; // uygulama "mikrofon açık" diyorsa (liste boş görünse de)
             if (on) micOffPolls = 0;
             else if (micActive && ++micOffPolls < 4) on = true;
             if (on != micActive) {
@@ -1405,6 +1406,24 @@ final class Hub {
     /** Sessiz alma: kendi düğmemizle ya da uygulamanın sessiz düğmesiyle değiştirilen durum da sayılır */
     private boolean mutedLocal;
 
+    /** Bildirimin Mute / Unmute düğmesinden uygulamanın kendi sessiz durumu */
+    private static int appMuteState(Notification n) {
+        if (n.actions == null) return -1;
+        for (Notification.Action ac : n.actions) {
+            if (ac == null || ac.title == null) continue;
+            String l = ac.title.toString().toLowerCase(new java.util.Locale("tr"));
+            if (l.contains("unmute") || l.contains("sesi aç") || l.contains("mikrofonu aç") || l.contains("sessizden çık")) return 1;
+            if (l.contains("mute") || l.contains("sessiz")) return 0;
+        }
+        return -1;
+    }
+
+    /** Uygulamanın mikrofon bildirimi sürüyor mu */
+    boolean micNoteActive() {
+        for (Act a : live.values()) if (a.type == Act.CALL && a.micNote) return true;
+        return false;
+    }
+
     boolean micMuted() {
         if (CallService.active()) return CallService.muted();
         if (!hasVisibleCall()) mutedLocal = false; // arama bitince sıfırla
@@ -2007,9 +2026,20 @@ final class Hub {
         boolean clockLike = Notification.CATEGORY_ALARM.equals(n.category) || "stopwatch".equals(n.category)
                 || "timer".equals(n.category) || pkg.contains("clock") || pkg.contains("timer") || pkg.contains("alarm");
         boolean voip = chrono && ongoing && !clockLike && !callStyle && !Notification.CATEGORY_CALL.equals(n.category);
+        // "Microphone on" gibi süren mikrofon bildirimi (ör. Claude sesli görüşme): mikrofon halkasına bağlanır
+        String tl = (title + " " + text).toLowerCase(new java.util.Locale("tr"));
+        boolean micNote = ongoing && !clockLike && !callStyle && (tl.contains("microphone on") || tl.contains("mic on")
+                || tl.contains("mikrofon açık") || tl.contains("mikrofon kullanımda") || tl.contains("listening") || tl.contains("dinliyor"));
+        if (micNote) voip = true;
         if ((Notification.CATEGORY_CALL.equals(n.category) || callStyle || voip) && (ongoing || ringing)) {
             Act a = liveAct(key, Act.CALL, sbn, title, text);
             a.voip = voip;
+            a.micNote = micNote;
+            a.appMuted = appMuteState(n);
+            if (micNote && !micActive) { // bildirim varsa mikrofon kullanımda say
+                micActive = true;
+                micOffPolls = 0;
+            }
             a.bigIcon = callPhoto(n);
             a.icon = Icons.PHONE;
             a.color = 0xFF5BE38C;

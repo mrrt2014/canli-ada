@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "4.6",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.6.apk",
-  "notes": "Mesaj ve bildirimlere dokununca uygulaması doğrudan açılıyor."
+  "versionCode": 42,
+  "versionName": "4.7",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.7.apk",
+  "notes": "Siyah arka plan geri geldi; halkanın yanında bir şey varsa siyah halkanın ortasından başlıyor. Claude'un mikrofon bildirimi halkaya bağlandı, Mute ve Kapat kartta."
 }
