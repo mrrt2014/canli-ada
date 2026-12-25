@@ -76,6 +76,23 @@ final class Updater {
         void done(String newer, String apkUrl, String error);
     }
 
+    /** Güncelleme kurulduktan sonra indirilen APK'ları siler (sadece Canlı Ada'nın kendi indirme klasörü) */
+    static void cleanup(Context c) {
+        try {
+            java.io.File dir = c.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            java.io.File[] fs = dir != null ? dir.listFiles() : null;
+            if (fs == null) return;
+            String cur = currentVersion(c);
+            for (java.io.File f : fs) {
+                String n = f.getName();
+                if (!n.startsWith("CanliAda-") || !n.endsWith(".apk")) continue;
+                String v = n.substring(9, n.length() - 4);
+                if (compare(v, cur) <= 0) f.delete(); // kurulu sürüm ya da eskisi
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     static int currentCode(Context c) {
         try {
             return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;

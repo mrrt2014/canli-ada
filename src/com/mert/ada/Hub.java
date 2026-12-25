@@ -99,6 +99,7 @@ final class Hub {
         };
         Prefs.sp(c).registerOnSharedPreferenceChangeListener(prefListener);
         startMicPoll();
+        Updater.cleanup(app);
     }
 
     // ---------------------------------------------------------------- görünümler / pencere
@@ -385,6 +386,24 @@ final class Hub {
             if (screenOn) h.postDelayed(this, 1000);
         }
     };
+
+    /** Mikrofon sayfası için: Android'in bildirdiği kayıtlar ve adanın kararı */
+    String micDiag() {
+        int n = -1;
+        int mode = -1;
+        try {
+            AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            Object l = am.getClass().getMethod("getActiveRecordingConfigurations").invoke(am);
+            if (l instanceof List) n = ((List<?>) l).size();
+            mode = am.getMode();
+        } catch (Throwable ignored) {
+        }
+        return "Ölçüm\nKayıt yapan: " + (n < 0 ? "okunamadı" : String.valueOf(n))
+                + (recording ? " (biri Canlı Ada'nın ses ölçümü)" : "")
+                + "\nGörüşme modu: " + (mode == AudioManager.MODE_IN_CALL ? "telefon araması" : mode == AudioManager.MODE_IN_COMMUNICATION ? "internet araması" : "yok")
+                + "\nAdada mikrofon: " + (micActive ? "açık" : "kapalı")
+                + (micActive && hasVisibleCall() ? " (arama halkası gösteriliyor)" : "");
+    }
 
     void startMicPoll() {
         h.post(micPoll);
@@ -756,6 +775,11 @@ final class Hub {
     void action(Act a, int index) {
         if (a == null || a.btns == null || index < 0 || index >= a.btns.size()) return;
         Act.Btn b = a.btns.get(index);
+        if (a.tc != null && b.pi == null) {
+            String l = b.label.toLowerCase(new java.util.Locale("tr"));
+            telecomAction(a, l.contains("cevap") ? "answer" : l.contains("reddet") ? "reject" : "end");
+            return;
+        }
         if (a.type == Act.CALL && b.label != null) {
             String l = b.label.toLowerCase(new java.util.Locale("tr"));
             if (l.contains("sessiz") || l.contains("mute")) { // uygulamanın kendi sessiz düğmesi: simge de değişsin
@@ -1135,6 +1159,9 @@ final class Hub {
                 return;
             } else if (code == -50) {
                 startSettings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
+            } else if (a != null && a.tc != null && code <= -90 && code >= -93) {
+                telecomAction(a, code == -90 ? "mute" : code == -91 ? "speaker" : code == -92 ? "reject" : "answer");
+                return;
             } else if (a != null && a.key != null && a.key.startsWith("demo") && code <= -90 && code >= -93) {
                 // deneme araması: gerçek aramaya dokunma
                 if (code == -90) mutedLocal = !mutedLocal;
@@ -1215,14 +1242,106 @@ final class Hub {
     private boolean mutedLocal;
 
     boolean micMuted() {
+        if (CallService.active()) return CallService.muted();
         if (!hasVisibleCall()) mutedLocal = false; // arama bitince sıfırla
         AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
         return mutedLocal || (am != null && am.isMicrophoneMute());
     }
 
     boolean speakerOn() {
+        if (CallService.active()) return CallService.route() == android.telecom.CallAudioState.ROUTE_SPEAKER;
         AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
         return am != null && am.isSpeakerphoneOn();
+    }
+
+    // ---------------------------------------------------------------- Canlı Ada'nın kendi aramaları (varsayılan arama uygulaması)
+
+    /** CallService'teki aramalardan adadaki arama etkinliklerini yeniden kurar */
+    void telecomChanged() {
+        java.util.Iterator<java.util.Map.Entry<String, Act>> it = live.entrySet().iterator();
+        while (it.hasNext()) if (it.next().getKey().startsWith("tc:")) it.remove();
+        android.telecom.Call p = CallService.primary();
+        if (p != null) {
+            int st = p.getState();
+            String key = "tc:" + System.identityHashCode(p);
+            Act old = null;
+            for (Act x : tcCache) if (x.key.equals(key)) old = x;
+            Act a = old != null ? old : new Act(Act.CALL);
+            a.key = key;
+            a.tc = p;
+            a.pkg = app.getPackageName();
+            if (a.appIcon == null) a.appIcon = appIcon(a.pkg);
+            if (old == null) {
+                a.since = SystemClock.uptimeMillis();
+                a.title = CallService.name(app, p);
+                a.bigIcon = CallService.photo(app, p);
+            }
+            a.icon = Icons.PHONE;
+            a.color = 0xFF5BE38C;
+            a.intent = CallService.screenIntent(app);
+            a.priority = 40;
+            a.btns.clear();
+            long ct = 0;
+            try {
+                ct = p.getDetails().getConnectTimeMillis();
+            } catch (Throwable ignored) {
+            }
+            if (st == android.telecom.Call.STATE_RINGING) {
+                a.base = 0;
+                a.text = "Gelen arama";
+                a.btns.add(new Act.Btn("Reddet", null, null, 0xFFE5483D));
+                a.btns.add(new Act.Btn("Cevapla", null, null, 0xFF2FB862));
+                if (old == null || old.base != 0) expandedKey = key; // gelen aramada ada kendiliğinden açılır
+            } else {
+                boolean wasRinging = old != null && old.base == 0;
+                a.base = st == android.telecom.Call.STATE_ACTIVE || st == android.telecom.Call.STATE_HOLDING ? (ct > 0 ? ct : System.currentTimeMillis()) : 0;
+                a.text = st == android.telecom.Call.STATE_HOLDING ? "Beklemede" : a.base > 0 ? "Arama sürüyor" : "Aranıyor…";
+                a.btns.add(new Act.Btn("Kapat", null, null, 0xFFE5483D));
+                if (wasRinging && key.equals(expandedKey)) expandedKey = null; // cevaplanınca kameraya küçülür
+                if (wasRinging) a.since = SystemClock.uptimeMillis();
+            }
+            live.put(key, a);
+            tcCache.clear();
+            tcCache.add(a);
+            scheduleIntro();
+        } else {
+            if (expandedKey != null && expandedKey.startsWith("tc:")) expandedKey = null;
+            tcCache.clear();
+        }
+        refresh();
+    }
+
+    private final List<Act> tcCache = new ArrayList<>();
+
+    /** Kendi aramalarımızda düğmeler: cevapla, reddet, kapat, sessiz, hoparlör */
+    private boolean telecomAction(Act a, String what) {
+        if (a == null || !(a.tc instanceof android.telecom.Call)) return false;
+        android.telecom.Call c = (android.telecom.Call) a.tc;
+        try {
+            switch (what) {
+                case "answer":
+                    c.answer(0);
+                    break;
+                case "reject":
+                    if (c.getState() == android.telecom.Call.STATE_RINGING) c.reject(false, null);
+                    else c.disconnect();
+                    break;
+                case "end":
+                    c.disconnect();
+                    break;
+                case "mute":
+                    CallService.setMute(!CallService.muted());
+                    break;
+                case "speaker":
+                    CallService.toggleSpeaker();
+                    break;
+                default:
+                    return false;
+            }
+        } catch (Throwable ignored) {
+        }
+        refresh();
+        return true;
     }
 
     /** Ses kartı için şu anki müzik sesi */
@@ -2365,6 +2484,17 @@ final class Hub {
                 refresh();
                 break;
             }
+        }
+    }
+
+    /** Gelen arama genişliği değişince: deneme gelen arama açıksa yeniden çiz, değilse aç */
+    void demoIncomingShow() {
+        Act a = live.get("demoCall");
+        if (a != null && a.base == 0) {
+            expandedKey = a.key;
+            refresh();
+        } else {
+            demoIncoming();
         }
     }
 

@@ -197,7 +197,7 @@ final class Icons {
                 break;
             case PHONE_DOWN:
                 c.save();
-                c.rotate(135, cx, cy);
+                c.rotate(45, cx, cy); // kapatma: ahize yatay, uçları aşağıda
                 draw(c, PHONE, cx, cy, s, color, 0);
                 c.restore();
                 break;

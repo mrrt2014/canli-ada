@@ -502,11 +502,18 @@ final class IslandView extends View {
             case M_EXPANDED:
                 if (inNew && ringingCall(m)) {
                     // gelen arama: üst sıra kameranın hizasında (düğmeler + halka), altında fotoğraf ve ad
+                    // ada ekranın en üstünden başlar: düğmeler ekranın dışına taşmaz
                     float bz = inBtn() * 1.2f;
-                    float covIn = Math.max(0f, bz / 2f + 10 * d - h0 / 2f);
-                    float hIn = covIn + h0 / 2f + bz / 2f + 10 * d + 36 * d + 14 * d;
-                    float wIn = Math.max(200 * d, screenW() * inW);
-                    return new float[]{wIn, hIn, Math.min(hIn / 2f, 34 * d) * radiusPct / 100f, 1f, 0f, covIn, 0f};
+                    float yTop = Math.max(0f, Prefs.px(getContext(), Prefs.Y, Prefs.YPX));
+                    float covIn = yTop;
+                    float rowC = Math.max(covIn + h0 / 2f, bz / 2f + 10 * d);
+                    float hIn = rowC + bz / 2f + 10 * d + 36 * d + 14 * d;
+                    float sw0 = screenW();
+                    float wIn = Math.min(sw0 - 12 * d, Math.max(180 * d, sw0 * inW));
+                    float xOff = Prefs.px(getContext(), Prefs.X, Prefs.XPX);
+                    float lim = (sw0 - wIn) / 2f;
+                    float shift = Math.max(-lim - xOff, Math.min(lim - xOff, 0f)); // kamera kenardaysa ada ekranda kalsın
+                    return new float[]{wIn, hIn, Math.min(hIn / 2f, 34 * d) * radiusPct / 100f, 1f, 0f, covIn, host != null ? shift : 0f};
                 }
                 w = expandW(m);
                 h = expandedHeight(m, w) * expandH * (m != null && m.type < 16 ? eH[m.type] : 1f);
@@ -716,7 +723,7 @@ final class IslandView extends View {
         // düğmeler
         int ans = btnIndex(m, "cevap", "answer", "yanıtla", "aç");
         int dec = btnIndex(m, "reddet", "decline", "kapat", "hang", "bitir", "end");
-        float ly = cy;
+        float ly = Math.max(cy, r.top + bz * 0.6f + 10 * d); // düğmeler ekranın üstünden taşmasın
         float lx = r.left + p + bz / 2f, rxx = r.right - p - bz * 0.6f;
         fill.setColor(0xFFE5483D);
         c.drawCircle(lx, ly, bz / 2f, fill);
@@ -1463,7 +1470,7 @@ final class IslandView extends View {
             boolean muted = hub.micMuted(), spk = hub.speakerOn();
             icons = new int[]{Icons.MIC, Icons.SPEAKER, Icons.PHONE_DOWN};
             codes = new int[]{mute >= 0 ? mute : -90, speaker >= 0 ? speaker : -91, hang >= 0 ? hang : (decline >= 0 ? decline : -92)};
-            colors = new int[]{0xFF000000, spk ? 0xFFFFFFFF : 0xFF2C2D35, 0xFFE5483D};
+            colors = new int[]{0xFF000000, 0xFF000000, 0xFFE5483D};
         }
         int n = icons.length;
         float bd = 52 * d;
@@ -1489,6 +1496,13 @@ final class IslandView extends View {
                     stroke.setColor(Color.WHITE);
                     c.drawLine(bx - k, by - k, bx + k, by + k, stroke);
                 }
+            } else if (answer < 0 && i == 1) {
+                // hoparlör: mikrofonla aynı tarz; kapalıyken beyaz, açıkken renkli simge
+                boolean spkOn = hub.speakerOn();
+                stroke.setStrokeWidth(1.2f * d);
+                stroke.setColor(0x55FFFFFF);
+                c.drawCircle(bx, by, bd / 2f - 0.6f * d, stroke);
+                Icons.draw(c, Icons.SPEAKER, bx, by, bd * 0.42f, spkOn ? 0xFF4FC3FF : Color.WHITE, 0);
             } else {
                 Icons.draw(c, icons[i], bx, by, bd * 0.42f, colors[i] == 0xFFFFFFFF ? Color.BLACK : Color.WHITE, 0);
             }

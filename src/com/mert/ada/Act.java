@@ -55,6 +55,7 @@ final class Act {
     int priority;
     int mode;              // zil modu gibi ek bilgi
     long since;
+    Object tc;             // Canlı Ada varsayılan arama uygulamasıyken Android'in arama nesnesi (android.telecom.Call)
     boolean voip;          // sesli görüşme bildirimi (kronometreli, saat uygulaması değil)            // indirme: yan parçaların görünmeye başladığı an (uptime ms)          // büyük olan önde
 
     Act(int type) {

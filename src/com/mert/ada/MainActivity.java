@@ -273,6 +273,19 @@ public class MainActivity extends Activity {
                 mr.addView(label("Renk"));
                 mr.addView(swatches("rc14", RING_COLORS));
                 mr.addView(sw("Halka nabız gibi atsın", Prefs.MIC_PULSE));
+                final TextView md = text("", 12, TXT, false);
+                md.setTypeface(android.graphics.Typeface.MONOSPACE);
+                md.setPadding(0, dp(8), 0, 0);
+                mr.addView(md);
+                final String micPage = currentId;
+                ui.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!micPage.equals(currentId) || isFinishing()) return;
+                        md.setText(hub.micDiag());
+                        ui.postDelayed(this, 1000);
+                    }
+                });
                 break;
             case "f_idletap":
                 featurePage("Boştayken dokunma", Icons.CLOCK, 0xFF9A9DA8, Prefs.F_IDLE_TAP,
@@ -634,8 +647,63 @@ public class MainActivity extends Activity {
 
     private static final int[] RING_COLORS = {0xFFFF453A, 0xFF34C759, 0xFF4FC3FF, 0xFF2E8BFF, 0xFFFFD60A, 0xFFFFA43A, 0xFFFF5A8A, 0xFFB46CFF, 0xFFFFFFFF};
 
+    private boolean isDefaultDialer() {
+        try {
+            android.telecom.TelecomManager tm = (android.telecom.TelecomManager) getSystemService(TELECOM_SERVICE);
+            return getPackageName().equals(tm.getDefaultDialerPackage());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Android'in "varsayılan arama uygulaması" sorusunu açar; seçim kullanıcının */
+    private void askDialerRole() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                Object rm = getSystemService("role");
+                Intent i = (Intent) rm.getClass().getMethod("createRequestRoleIntent", String.class).invoke(rm, "android.app.role.DIALER");
+                startActivityForResult(i, 5);
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Intent i = new Intent(android.telecom.TelecomManager.ACTION_CHANGE_DEFAULT_DIALER);
+            i.putExtra(android.telecom.TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, getPackageName());
+            startActivityForResult(i, 5);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void callOptions() {
         LinearLayout o = card("Görünüm");
+        LinearLayout df = card("Varsayılan arama uygulaması");
+        final TextView dfs = text("", 14, TXT, false);
+        df.addView(dfs);
+        final Button dfb = button("Canlı Ada'yı varsayılan arama uygulaması yap", 0xFF2E5BFF);
+        df.addView(dfb, fullW(dp(10)));
+        TextView dfn = text("Seçince aramalar Canlı Ada'dan geçer: gelen aramayı ada gösterir, adaya dokununca tam ekran arama ekranı açılır (sessiz, tuş takımı, hoparlör / ses çıkışı, beklet, arama ekle, birleştir, kapat). Numara çevirmek için \"Telefon\" tuş takımı gelir. Geri almak için Ayarlar > Uygulamalar > Varsayılan uygulamalar > Telefon uygulamasından Samsung'un uygulamasını seç. Arama kaydını Android başka uygulamalara açmıyor.", 12, SUB, false);
+        dfn.setPadding(0, dp(8), 0, 0);
+        df.addView(dfn);
+        refreshers.add(new Runnable() {
+            @Override
+            public void run() {
+                boolean me = isDefaultDialer();
+                dfs.setText(me ? "Şu an varsayılan arama uygulaması Canlı Ada." : "Şu an varsayılan arama uygulaması başka bir uygulama.");
+                dfb.setText(me ? "Telefon tuş takımını aç" : "Canlı Ada'yı varsayılan arama uygulaması yap");
+            }
+        });
+        dfb.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (isDefaultDialer()) {
+                    startActivity(new Intent(MainActivity.this, DialerActivity.class));
+                    return;
+                }
+                requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE}, 4);
+                askDialerRole();
+            }
+        });
         o.addView(sw("Kamerada halka", Prefs.CALL_RING));
         o.addView(sw("Halka dışa doğru hızlıca açılsın (ada genişlemez)", Prefs.CALL_POP));
         o.addView(sw("Tek renk halka (seçilen renk)", Prefs.CALL_SOLO));
@@ -1294,6 +1362,7 @@ public class MainActivity extends Activity {
                 // ayar değişince o özelliği adada hemen göster
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.SMALL_W.equals(key) || Prefs.SMALL_H.equals(key)) hub.demoShow(Act.MIC);
+                else if (Prefs.IN_W.equals(key)) hub.demoIncomingShow(); // gelen arama görünümünde göster
                 else changed();
             }
         });
