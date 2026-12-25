@@ -74,14 +74,14 @@ final class Icons {
             case LOCK: {
                 R.set(cx - h * 0.62f, cy - h * 0.1f, cx + h * 0.62f, cy + h * 0.85f);
                 c.drawRoundRect(R, h * 0.18f, h * 0.18f, f);
-                float lift = t * h * 0.35f;
-                float ang = t * 40f;
+                float lift = t * h * 0.16f; // metal çubuk kısa ve az kalkar
+                float ang = t * 32f;
                 c.save();
                 c.rotate(-ang, cx + h * 0.38f, cy - h * 0.1f - lift);
                 R.set(cx - h * 0.38f, cy - h * 0.8f - lift, cx + h * 0.38f, cy + h * 0.05f - lift);
                 c.drawArc(R, 180, 180, false, st);
                 c.drawLine(cx - h * 0.38f, cy - h * 0.38f - lift, cx - h * 0.38f, cy - h * 0.12f - lift * (1 - t), st);
-                c.drawLine(cx + h * 0.38f, cy - h * 0.38f - lift, cx + h * 0.38f, cy - h * 0.12f, st);
+                c.drawLine(cx + h * 0.38f, cy - h * 0.38f - lift, cx + h * 0.38f, cy - h * 0.12f - lift * 0.7f, st); // sağ bacak da kalkar: çubuk uzamaz
                 c.restore();
                 break;
             }

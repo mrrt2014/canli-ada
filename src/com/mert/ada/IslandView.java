@@ -1355,7 +1355,7 @@ final class IslandView extends View {
                 if (drop < 6 * d) break;
                 float ly = r.top + idleH + drop / 2f - 2 * d;
                 float ls = Math.min(drop * 0.72f, r.width() * 0.55f);
-                Icons.draw(c, Icons.LOCK, r.centerX(), ly, ls, Color.WHITE, ease(Math.max(0f, Math.min(1f, (at - 0.15f) * 1.8f))));
+                Icons.draw(c, Icons.LOCK, r.centerX(), ly, ls, Color.WHITE, ease(Math.max(0f, Math.min(1f, (at - 0.05f) * 4f)))); // kilit hızlı açılır
                 break;
             }
             case Act.MIC:

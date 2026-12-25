@@ -1,6 +1,6 @@
 {
-  "versionCode": 49,
-  "versionName": "4.14",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.14.apk",
-  "notes": "Halkalar tamamen opak ve hepsi aynı boyutta (tek ayar). Ekran boyutu kalibrasyonu Boyut ve konum sayfasının en üstünde."
+  "versionCode": 50,
+  "versionName": "4.15",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.15.apk",
+  "notes": "Kilit açma animasyonu: metal çubuk kısaldı ve daha hızlı açılıyor."
 }
