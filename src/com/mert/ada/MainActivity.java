@@ -186,7 +186,6 @@ public class MainActivity extends Activity {
                         Act.MEDIA);
                 LinearLayout mg = card("Görünüm");
                 mg.addView(sw("Kameraya sığan küçük görünüm", Prefs.MUSIC_TINY));
-                mg.addView(sw("Dokununca çalan uygulamayı aç", Prefs.MEDIA_OPEN));
                 mg.addView(sw("Kapakta plak deliği", Prefs.VINYL));
                 mg.addView(sw("Kapak rengini vurgu olarak kullan", Prefs.ART_COLOR));
                 mg.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));

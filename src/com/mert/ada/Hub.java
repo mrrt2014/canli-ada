@@ -744,23 +744,12 @@ final class Hub {
             restartCollapseTimer();
             return;
         }
-        // kart açıkken dokunuş: ilgili uygulama açılır
-        if (a.type == Act.LOWBAT) { // düşük pil kartı: düşük güç modu
+        // kart açıkken dokunuş: kart kapanır (uygulama açılmaz)
+        if (a.type == Act.LOWBAT && !smallCard(a)) { // düşük pilin büyük kartı: düşük güç modu
             lowPower();
             return;
         }
-        if (canOpen(a)) {
-            open(a);
-            collapse();
-            return;
-        }
-        if (smallCard(a)) { // açılacak uygulama yoksa küçük karttan büyük karta geç
-            smallKey = null;
-            if (temp == a) temp.until = SystemClock.uptimeMillis() + 9000;
-            refresh();
-            restartCollapseTimer();
-            return;
-        }
+        smallKey = null;
         if (temp == a) dismissTemp();
         else collapse();
         restartCollapseTimer();
@@ -868,7 +857,10 @@ final class Hub {
     }
 
     /** Basılı tutma: her özellikte büyük karta aç, zaten açıksa uygulamayı aç. Boşta: saat kartı. */
+    private String wasSmall;
+
     void longPress(Act a) {
+        wasSmall = smallKey; // küçük kart açıkken basılı tut: büyük karta geçer
         smallKey = null; // basılı tutma: büyük kart
         if (a == null) {
             Act in = infoAct();
@@ -878,9 +870,8 @@ final class Hub {
             restartCollapseTimer();
             return;
         }
-        if (a.key != null && a.key.equals(expandedKey)) {
-            if (a.intent != null || (a.pkg != null && !"demo".equals(a.pkg) && !app.getPackageName().equals(a.pkg))) open(a);
-            else collapse();
+        if (a.key != null && a.key.equals(expandedKey) && !a.key.equals(wasSmall)) {
+            collapse(); // büyük kart açıkken basılı tut: kapanır
             return;
         }
         expandedKey = a.key;

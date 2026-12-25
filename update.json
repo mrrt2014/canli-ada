@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "4.3",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.3.apk",
-  "notes": "Dokununca küçük kart, tekrar dokununca uygulama; hafif titreşim; düşük pilde nabız gibi kırmızı halka; kamera+mikrofon karışık dönen halka; kamera halkasına halka ayarları."
+  "versionCode": 39,
+  "versionName": "4.4",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.4.apk",
+  "notes": "Dokununca küçük kart, basılı tutunca büyük kart. Dokununca uygulama açılması kaldırıldı."
 }
