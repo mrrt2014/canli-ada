@@ -71,7 +71,7 @@ final class IslandView extends View {
             cW = new float[16], cH = new float[16]; // cW/cH: özelliğin küçük hâli (%)
     private int micColor, camColor, callMine, callOther;
     private boolean micPulse, camPulse, callPhoto;
-    private int camSpin = 90, camSeg = 10;
+    private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
     private float mArt = 1f, mPlay = 1f, mGap, cPhotoS = 1f;
     private float camR;
     private boolean callRing;
@@ -246,6 +246,8 @@ final class IslandView extends View {
         }
         camPulse = Prefs.b(c, "rp16");
         camSpin = Prefs.i(c, Prefs.CAM_SPIN);
+        edgeSide = Prefs.i(c, Prefs.EDGE_SIDE);
+        edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = Math.max(1, Prefs.i(c, Prefs.CAM_SEG));
         for (int k = 1; k < 16; k++) {
             rGap[k] = Prefs.i(c, "rg" + k) / 10f * d;
@@ -502,18 +504,18 @@ final class IslandView extends View {
         // ekranın yanlarından taşmasın: genişlik ekrana sığar, ada ekranın içinde kalacak kadar kayar
         float sw0 = screenW();
         if (sw0 > 0) {
-            float maxW = sw0 - 8 * d;
+            float maxW = sw0 - 2 * edgeSide * d;
             if (a[0] > maxW) {
                 a[0] = maxW;
                 a[2] = Math.min(a[2], a[1] / 2f);
             }
             float xOff = Prefs.px(getContext(), Prefs.X, Prefs.XPX);
-            float lim = Math.max(0f, (sw0 - a[0]) / 2f - 4 * d);
+            float lim = Math.max(0f, (sw0 - a[0]) / 2f - edgeSide * d);
             float co = Math.max(-lim, Math.min(lim, xOff + a[6]));
             if (host != null) a[6] = co - xOff;
         }
         float yTop = Math.max(0f, Prefs.px(getContext(), Prefs.Y, Prefs.YPX));
-        float maxLift = Math.max(0f, yTop - 3 * d); // ekranın üst kenarıyla arasında en az 3 dp kalsın
+        float maxLift = Math.max(0f, yTop - edgeTop * d); // ekranın üst kenarıyla arasında ayarlanan pay kalsın
         if (a[5] > maxLift) {
             float cut = a[5] - maxLift;
             a[5] = maxLift;

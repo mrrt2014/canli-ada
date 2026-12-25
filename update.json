@@ -1,6 +1,6 @@
 {
-  "versionCode": 47,
-  "versionName": "4.12",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.12.apk",
-  "notes": "Halkalar kamera merkezine kilitli, kayma yok. Ada ve kartlar ekranın yanlarından ve tepesinden taşmıyor."
+  "versionCode": 48,
+  "versionName": "4.13",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.13.apk",
+  "notes": "Halkalar kamera merkezine kilitli. Ada ekranın dışına taşmıyor; Boyut ve konum sayfasında Ekran kenarı ayarı var."
 }

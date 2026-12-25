@@ -969,6 +969,12 @@ public class MainActivity extends Activity {
         s.addView(slider("Müzik kartı yüksekliği", Prefs.MEDIA_H, 180, 300, "dp"));
         s.addView(slider("Açılınca kart genişliği (genel)", Prefs.EXPAND_W, 50, 100, "%"));
         s.addView(slider("Açılınca kart yüksekliği (genel)", Prefs.EXPAND_H, 70, 160, "%"));
+        LinearLayout eg = card("Ekran kenarı");
+        eg.addView(slider("Yanlardan en az boşluk", Prefs.EDGE_SIDE, 0, 40, "dp"));
+        eg.addView(slider("Tepeden en az boşluk", Prefs.EDGE_TOP, 0, 30, "dp"));
+        TextView egt = text("Kartlar, afişler ve ada ekranın yanlarından ve tepesinden bu kadar içeride kalır, taşmaz. Halkalar her zaman kamerada durur. Kaydırıcıyı bırakınca adada denenir.", 12, SUB, false);
+        egt.setPadding(0, dp(6), 0, 0);
+        eg.addView(egt);
         LinearLayout sm = card("Küçük ada (kamera boyutundaki görünüm)");
         sm.addView(slider("Genişlik", Prefs.SMALL_W, 60, 200, "%"));
         sm.addView(slider("Yükseklik", Prefs.SMALL_H, 60, 160, "%"));
@@ -1402,6 +1408,7 @@ public class MainActivity extends Activity {
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.SMALL_W.equals(key) || Prefs.SMALL_H.equals(key)) hub.demoShow(Act.MIC);
                 else if (Prefs.IN_W.equals(key) || Prefs.IN_H.equals(key)) hub.demoIncomingShow();
+                else if (Prefs.EDGE_SIDE.equals(key) || Prefs.EDGE_TOP.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.CAM_SPIN.equals(key) || Prefs.CAM_SEG.equals(key)) { if (!hub.demoBothRunning()) hub.demoCam(true); else changed(); } // gelen arama görünümünde göster
                 else changed();
             }
