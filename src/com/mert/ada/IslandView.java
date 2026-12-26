@@ -64,9 +64,12 @@ final class IslandView extends View {
     private int cover, chargeStyle, progStyle, progMargin, progColor, cRingColor;
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
+    private boolean nav3d = true;
+    private int navCar, navCarColor = 0xFFE53935, navEnv, navRoad = 0xFF3A3D46;
     private int chargeColor, sfColor;
     private boolean ringRound = true, callSolo = false, callPop = true, inNew = true;
-    private float inW = 0.88f, inH = 1f;
+    private float inW = 0.88f, inH = 1f, inPulse = 0.06f, inPulseSpd = 1f;
+    private int inSpin = 120;
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
@@ -190,6 +193,7 @@ final class IslandView extends View {
                     return true;
                 } else if (m != null && m.type == Act.MEDIA && Math.abs(vx) > 700) {
                     buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+                    startSlide(vx < 0 ? -1 : 1);
                     hub.mediaCmd(vx < 0 ? 1 : -1);
                     return true;
                 }
@@ -249,6 +253,9 @@ final class IslandView extends View {
         inNew = Prefs.b(c, Prefs.IN_NEW);
         inW = Prefs.i(c, Prefs.IN_W) / 100f;
         inH = Prefs.i(c, Prefs.IN_H) / 100f;
+        inPulse = Prefs.i(c, Prefs.IN_PULSE) / 100f;
+        inPulseSpd = Math.max(0.1f, Prefs.i(c, Prefs.IN_PULSE_SPD) / 100f);
+        inSpin = Prefs.i(c, Prefs.IN_SPIN);
         sfColor = Prefs.i(c, Prefs.SF_COLOR);
         // bütün halkalar aynı boyutta: tek uzaklık ve kalınlık ayarı
         float allGap = Prefs.i(c, Prefs.RING_G) / 10f * d;
@@ -288,6 +295,11 @@ final class IslandView extends View {
         cRingColor = Prefs.i(c, Prefs.CRING_COLOR);
         cRingW = Math.max(1f, Prefs.i(c, Prefs.CRING_W) / 10f) * d;
         cRingGlow = Prefs.b(c, Prefs.CRING_GLOW);
+        nav3d = Prefs.b(c, Prefs.NAV_3D);
+        navCar = Prefs.i(c, Prefs.NAV_CAR);
+        navCarColor = Prefs.i(c, Prefs.NAV_CAR_COLOR);
+        navEnv = Prefs.i(c, Prefs.NAV_ENV);
+        navRoad = Prefs.i(c, Prefs.NAV_ROAD);
         cRingPct = Prefs.b(c, Prefs.CRING_PCT);
     }
 
@@ -838,6 +850,10 @@ final class IslandView extends View {
     }
 
     /** Gelen arama: kameranın etrafında büyüyen halka, solda kırmızı reddet, sağda büyük yeşil cevapla, altta arayanın fotoğrafı ve adı */
+    private boolean ringingNow(Act m) {
+        return m != null && m.type == Act.CALL && m.base == 0 && btnIndex(m, "cevap", "answer", "yanıtla", "aç") >= 0;
+    }
+
     private void drawIncoming(Canvas c, Act m, RectF r, long t, boolean hits) {
         float p = 14 * d;
         float bz = inBtn();
@@ -846,14 +862,15 @@ final class IslandView extends View {
         // halka: kameradan büyüyüp nabız gibi atar
         float sw = ringW(Act.CALL) * 1.2f;
         float base = camR + ringGap(Act.CALL) + sw / 2f;
-        float pulse = 1f + 0.12f * (0.5f + 0.5f * (float) Math.sin(t / 260.0));
+        float pulse = 1f + 0.12f * (0.5f + 0.5f * (float) Math.sin(t / 1000.0 * Math.PI * 2 * 0.9 * inPulseSpd));
         float grow = Math.min(1f, (t - contentStart) / 380f);
         float rad = base * (0.7f + 0.3f * grow) * pulse;
+        float rot = inSpin > 0 ? (t / 1000f * inSpin) % 360f : 0f; // gelen aramada halka döner
         stroke.setStrokeWidth(sw);
         stroke.setColor(callMine | 0xFF000000);
-        c.drawArc(tmp2(ccx, cy, rad), -90, 180, false, stroke);
+        c.drawArc(tmp2(ccx, cy, rad), -90 + rot, 180, false, stroke);
         stroke.setColor(callOther | 0xFF000000);
-        c.drawArc(tmp2(ccx, cy, rad), 90, 180, false, stroke);
+        c.drawArc(tmp2(ccx, cy, rad), 90 + rot, 180, false, stroke);
         // düğmeler
         int ans = btnIndex(m, "cevap", "answer", "yanıtla", "aç");
         int dec = btnIndex(m, "reddet", "decline", "kapat", "hang", "bitir", "end");
@@ -969,6 +986,8 @@ final class IslandView extends View {
         switch (m.type) {
             case Act.MEDIA:
                 return mediaH;
+            case Act.NAV:
+                return p + 46 * d + 16 * d + (nav3d ? 128 * d : 0) + extraRow(m) + p;
             case Act.NOTIF: {
                 StaticLayout l = notifLayout(m, (int) (w - 2 * p));
                 return p + 44 * d + 12 * d + (l != null ? l.getHeight() : 0) + 14 * d + 36 * d + p + extraRow(m);
@@ -976,11 +995,11 @@ final class IslandView extends View {
             case Act.CHARGE:
                 return p + 50 * d + 16 * d + 8 * d + 16 * d + 36 * d + p;
             case Act.PROGRESS:
-                return p + 46 * d + 16 * d + 6 * d + 14 * d + 36 * d + p + extraRow(m);
+                return p + 46 * d + 16 * d + 6 * d + 14 * d + p + extraRow(m);
             case Act.CALL:
                 return p + 46 * d + 16 * d + 56 * d + p;
             case Act.TIMER:
-                return p + 46 * d + 16 * d + 36 * d + p + (isOwn(m) ? 0 : extraRow(m));
+                return p + 46 * d + 16 * d + p + (isOwn(m) ? 36 * d : extraRow(m));
             case Act.VOLUME:
                 return p + 46 * d + 16 * d + 8 * d + 16 * d + 36 * d + p;
             case Act.INFO:
@@ -1084,6 +1103,10 @@ final class IslandView extends View {
             float pt = (t - pulseStart) / (280f * 100f / speed);
             if (pt >= 1) pulseStart = 0;
             else pulse = 1f + 0.035f * (float) Math.sin(pt * Math.PI);
+        }
+        if (cur.mode != M_IDLE && ringingNow(cur.main) && inPulse > 0) {
+            // gelen arama: ada nabız gibi büyüyüp küçülür
+            pulse *= 1f + inPulse * (0.5f + 0.5f * (float) Math.sin(t / 1000.0 * Math.PI * 2 * 0.9 * inPulseSpd));
         }
         float sc = press * pulse;
         float w = now[0] * sc, h = now[1] * (1f - (1f - sc) * 0.4f), rad = Math.min(now[2] * sc, h / 2f);
@@ -1221,6 +1244,8 @@ final class IslandView extends View {
         if (t - contentStart < 1500) return true;
         if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true; // dönen kapak
         if (m != null && (m.type == Act.MIC || m.type == Act.CALL || m.lowRing)) return true; // nabız / ses halkası
+        if (m != null && m.type == Act.NAV && nav3d && cur.mode == M_EXPANDED) return true; // 3B yol akar
+        if (sliding(t)) return true; // müzik kaydırma animasyonu
         if (m != null && m.type == Act.CHARGE && cRing && cRingGlow) return true; // şarj halkası parıltısı
         if (!fx) return false;
         if (glow) return true;
@@ -1260,6 +1285,16 @@ final class IslandView extends View {
         }
         int sv = a >= 0.995f ? c.save() : c.saveLayerAlpha(lL, lT, lR, lB, Math.round(a * 255));
         Act m = s.main;
+        if (m != null && m.type == Act.MEDIA && (s.mode == M_COMPACT || s.mode == M_EXPANDED)) {
+            // müzikte kaydırma: içerik parmakla gelir, şarkı değişince bir yana kayıp öbür yandan girer
+            float[] so = slideNow(t, r.width());
+            if (so[0] != 0f || so[1] < 1f) {
+                c.clipRect(r);
+                c.translate(so[0], 0);
+                if (so[1] < 0.99f) c.saveLayerAlpha(r.left - Math.abs(so[0]), r.top, r.right + Math.abs(so[0]), r.bottom,
+                        Math.round(Math.max(0f, so[1]) * 255));
+            }
+        }
         switch (s.mode) {
             case M_COMPACT:
                 drawCompact(c, m, r, t, look(s));
@@ -1648,6 +1683,12 @@ final class IslandView extends View {
             callRow(c, m, r, y, hits);
             return;
         }
+        if (m.type == Act.NAV && nav3d) {
+            tmp.set(r.left + p, y, r.right - p, y + 118 * d);
+            NavScene.draw(c, tmp, 14 * d, t, NavScene.direction(m.title, m.text), NavScene.meters(m.side),
+                    navCarColor, navCar, navEnv, navRoad, col, d);
+            y += 128 * d;
+        }
         actionRow(c, m, r, y, col, hits, false);
     }
 
@@ -1775,19 +1816,17 @@ final class IslandView extends View {
             }
             y += bh + gap;
         }
-        int n2 = withClose ? 2 : 1;
-        float w2 = (r.width() - 2 * p - gap * (n2 - 1)) / n2;
-        for (int i = 0; i < n2; i++) {
-            float x = r.left + p + i * (w2 + gap);
-            tmp.set(x, y, x + w2, y + bh);
-            fill.setColor(i == 0 ? withAlpha(col, 0.9f) : 0xFF2C2D35);
+        // "Aç" düğmesi yok: karta dokununca uygulama zaten açılıyor. Bildirim kartında sadece Kapat kalır.
+        if (withClose) {
+            tmp.set(r.left + p, y, r.right - p, y + bh);
+            fill.setColor(0xFF2C2D35);
             c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
-            bt.setColor(i == 0 && Hub.bright(col) && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
-            String l = i == 0 ? L.t("Aç") : L.t("Kapat");
+            bt.setColor(Color.WHITE);
+            String l = L.t("Kapat");
             c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
             if (hits && k < hitBtns.length) {
                 hitBtns[k].set(tmp);
-                btnCodes[k++] = i == 0 ? -1 : -2;
+                btnCodes[k++] = -2;
             }
         }
         if (hits) {
@@ -2382,6 +2421,53 @@ final class IslandView extends View {
         return touching;
     }
 
+    // müzik kaydırma animasyonu
+    private float mDrag, mDragFrom, downX, downY;
+    private long mDragRelT, slideT0;
+    private int slideDir;
+    private boolean hDrag;
+    private static final long SLIDE_OUT = 170, SLIDE_IN = 240, DRAG_BACK = 220;
+
+    private void startSlide(int dir) {
+        slideDir = dir;
+        slideT0 = SystemClock.uptimeMillis();
+        mDragFrom = mDrag;
+        mDrag = 0;
+        mDragRelT = 0;
+        invalidate();
+    }
+
+    private boolean sliding(long t) {
+        return hDrag || (slideT0 > 0 && t - slideT0 < SLIDE_OUT + SLIDE_IN) || (mDragRelT > 0 && t - mDragRelT < DRAG_BACK);
+    }
+
+    /** {kayma (px), görünürlük 0..1} */
+    private float[] slideNow(long t, float w) {
+        if (slideT0 > 0) {
+            long e = t - slideT0;
+            if (e < SLIDE_OUT) {
+                float p = smooth(e / (float) SLIDE_OUT);
+                return new float[]{mDragFrom + (slideDir * w * 0.6f - mDragFrom) * p, 1f - p};
+            }
+            if (e < SLIDE_OUT + SLIDE_IN) {
+                float q = (e - SLIDE_OUT) / (float) SLIDE_IN;
+                float ease = 1f - (1f - q) * (1f - q) * (1f - q);
+                return new float[]{-slideDir * w * 0.45f * (1f - ease), ease};
+            }
+            slideT0 = 0;
+        }
+        if (hDrag) return new float[]{mDrag, 1f - Math.min(0.5f, Math.abs(mDrag) / Math.max(1f, w))};
+        if (mDragRelT > 0) {
+            long e = t - mDragRelT;
+            if (e < DRAG_BACK) {
+                float p = smooth(e / (float) DRAG_BACK);
+                return new float[]{mDragFrom * (1f - p), 1f};
+            }
+            mDragRelT = 0;
+        }
+        return new float[]{0f, 1f};
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int a = e.getActionMasked();
@@ -2394,6 +2480,10 @@ final class IslandView extends View {
             moved = false;
             downRawX = e.getRawX();
             downRawY = e.getRawY();
+            downX = e.getX();
+            downY = e.getY();
+            hDrag = false;
+            mDrag = 0;
             removeCallbacks(longRun);
             postDelayed(longRun, LONG_MS);
             pressTo = cur != null && cur.mode == M_EXPANDED ? 0.985f : 0.94f;
@@ -2403,9 +2493,24 @@ final class IslandView extends View {
                 moved = true;
                 removeCallbacks(longRun);
             }
+            float dx = e.getRawX() - downRawX, dy = e.getRawY() - downRawY;
+            Act mm = cur != null ? cur.main : null;
+            if (!longFired && mm != null && mm.type == Act.MEDIA && (cur.mode == M_COMPACT || cur.mode == M_EXPANDED)
+                    && !hitBar.contains(downX, downY) && (hDrag || (Math.abs(dx) > 10 * d && Math.abs(dx) > Math.abs(dy) * 1.3f))) {
+                hDrag = true;
+                mDrag = dx * 0.55f;
+                invalidate();
+            }
         } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
             touching = false;
             removeCallbacks(longRun);
+            if (hDrag) {
+                hDrag = false;
+                // hızlı kaydırma değilse içerik yerine döner; şarkı değişirse onFling startSlide çağırır
+                mDragFrom = mDrag;
+                mDragRelT = SystemClock.uptimeMillis();
+                invalidate();
+            }
             pressTo = 1f;
             invalidate();
             if (host != null) host.touchEnded();

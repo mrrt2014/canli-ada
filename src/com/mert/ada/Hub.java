@@ -233,9 +233,27 @@ final class Hub {
         return s;
     }
 
+    /** Önde açık uygulama: o uygulamanın etkinliği adada gösterilmez (iOS gibi) */
+    private volatile String fgPkg;
+
+    void setForeground(String pkg) {
+        if (pkg == null || pkg.equals("com.android.systemui")) return; // panel ya da bilinmeyen: önceki geçerli
+        if (pkg.equals(fgPkg)) return;
+        fgPkg = pkg;
+        if (Prefs.b(app, Prefs.F_HIDE_FG)) refresh();
+    }
+
+    private boolean hiddenByForeground(Act a) {
+        if (a == null || a.pkg == null || fgPkg == null || !Prefs.b(app, Prefs.F_HIDE_FG)) return false;
+        if (a.pkg.equals(app.getPackageName())) return false; // denemeler ve kendi kartlarımız
+        if (a.type == Act.CALL && a.base == 0) return false; // gelen arama her zaman görünür
+        return a.pkg.equals(fgPkg);
+    }
+
     private List<Act> liveSorted() {
         List<Act> l = new ArrayList<>();
         for (Act a : live.values()) {
+            if (hiddenByForeground(a)) continue;
             if (a.type == Act.CALL && !Prefs.b(app, Prefs.F_CALL)) continue;
             if (a.type == Act.CALL && a.voip && !micActive) continue; // sesli görüşme: mikrofon açıkken
             if (a.type == Act.MIC && a.cam && (!Prefs.b(app, Prefs.F_CAM) || hasVisibleCall())) continue;
@@ -250,7 +268,7 @@ final class Hub {
         if (mediaAct != null) {
             for (Act c : l) if (c.type == Act.CALL && c.pkg != null && c.pkg.equals(mediaAct.pkg)) callFromMediaApp = true;
         }
-        if (mediaAct != null && Prefs.b(app, Prefs.F_MEDIA) && !callFromMediaApp) l.add(mediaAct);
+        if (mediaAct != null && Prefs.b(app, Prefs.F_MEDIA) && !callFromMediaApp && !hiddenByForeground(mediaAct)) l.add(mediaAct);
         if (charge != null) l.add(charge);
         java.util.Collections.sort(l, new java.util.Comparator<Act>() {
             @Override
@@ -1055,6 +1073,7 @@ final class Hub {
         else if (temp != null && expandedKey.equals(temp.key)) type = temp.type;
         else if (live.get(expandedKey) != null) type = live.get(expandedKey).type;
         else if (charge != null && expandedKey.equals(charge.key)) type = Act.CHARGE;
+        if (type == Act.NAV && Prefs.b(app, Prefs.NAV_PIN)) return; // navigasyon kartı yukarı kaydırana kadar açık kalır
         long ms = type > 0 && type < 17 ? Prefs.i(app, "xt" + type) * 100L : 8000;
         h.postDelayed(autoCollapse, Math.max(1500, ms));
     }

@@ -1,5 +1,14 @@
 # Canlı Ada changelog
 
+## 4.40
+
+• 3D view on the navigation card: car, road and the next turn. Pick the car shape and color, the scene and the road color.
+• The navigation card stays open after a long press and closes when you swipe up.
+• The Open button is gone from big cards: tap the card to open the app.
+• Swiping in music slides the cover and song across (small and big card).
+• An app's activity hides from the island while that app is open (e.g. music while Spotify is open).
+• On incoming calls the ring spins and the island pulses; both are adjustable.
+
 ## 4.39
 
 • In-app updates now install through Android's install session, so restricted settings and accessibility shouldn't reset with later updates.

@@ -243,6 +243,17 @@ public class MainActivity extends Activity {
                 featurePage(L.t("Navigasyon"), Icons.NAV, 0xFF4C8DFF, Prefs.F_NAV,
                         L.t("Google Haritalar, Waze, Yandex gibi bir uygulama yol tarifi verirken ada sıradaki dönüşün okunu ve mesafeyi gösterir. Dokununca navigasyon uygulaması açılır, basılı tutunca büyük kart açılır: dönüş, sokak adı ve varış bilgisi. Bilgiyi uygulamanın bildiriminden okur, bu yüzden bildirim erişimi açık olmalı."),
                         Act.NAV);
+                LinearLayout nv = card(L.t("Navigasyon kartı"));
+                nv.addView(sw(L.t("Basılı tutunca açık kalsın (yukarı kaydırınca kapanır)"), Prefs.NAV_PIN));
+                nv.addView(sw(L.t("3B görünüm"), Prefs.NAV_3D));
+                nv.addView(label(L.t("Araba")));
+                nv.addView(segment(Prefs.NAV_CAR, new String[]{L.t("Sedan"), L.t("SUV"), L.t("Spor"), L.t("Ok")}));
+                nv.addView(label(L.t("Araba rengi")));
+                nv.addView(swatches(Prefs.NAV_CAR_COLOR, new int[]{0xFFE53935, 0xFFFFFFFF, 0xFF1E1F24, 0xFF2E8BFF, 0xFFFFD23F, 0xFF34C759, 0xFFFF8A3D, 0xFF9C6BFF}));
+                nv.addView(label(L.t("Ortam")));
+                nv.addView(segment(Prefs.NAV_ENV, new String[]{L.t("Gece"), L.t("Gündüz"), L.t("Gün batımı"), L.t("Şehir")}));
+                nv.addView(label(L.t("Yol rengi")));
+                nv.addView(swatches(Prefs.NAV_ROAD, new int[]{0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}));
                 break;
             case "f_call":
                 featurePage(L.t("Aramalar"), Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
@@ -681,13 +692,15 @@ public class MainActivity extends Activity {
             case Prefs.F_MEDIA:
                 return new String[]{Prefs.MUSIC_TINY, Prefs.VINYL, Prefs.ART_COLOR, Prefs.MEDIA_H, Prefs.M_ART, Prefs.M_PLAY, Prefs.M_GAP, Prefs.MEDIA_OPEN};
             case Prefs.F_CALL:
-                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP, Prefs.IN_NEW, Prefs.IN_W, Prefs.IN_H};
+                return new String[]{Prefs.CALL_RING, Prefs.CALL_VIS, Prefs.C_PHOTO, Prefs.C_PHOTO_S, Prefs.CALL_SOLO, Prefs.CALL_POP, Prefs.IN_NEW, Prefs.IN_W, Prefs.IN_H, Prefs.IN_PULSE, Prefs.IN_PULSE_SPD, Prefs.IN_SPIN};
             case Prefs.F_UNLOCK:
                 return new String[]{Prefs.UNLOCK_W};
             case Prefs.F_NOTIF:
                 return new String[]{Prefs.NOTIF_SEC, Prefs.F_HIDE_HEADSUP};
             case Prefs.F_LOWBAT:
                 return new String[]{Prefs.LOWBAT_AT};
+            case Prefs.F_NAV:
+                return new String[]{Prefs.NAV_PIN, Prefs.NAV_3D, Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD};
             case Prefs.F_MIC:
                 return new String[]{Prefs.MIC_PULSE};
             case Prefs.F_RINGER:
@@ -771,6 +784,9 @@ public class MainActivity extends Activity {
         o.addView(sw(L.t("Gelen aramada yeni görünüm (solda reddet, sağda cevapla)"), Prefs.IN_NEW));
         o.addView(slider(L.t("Gelen arama genişliği"), Prefs.IN_W, 50, 100, "%"));
         o.addView(slider(L.t("Gelen arama yüksekliği"), Prefs.IN_H, 60, 200, "%"));
+        o.addView(slider(L.t("Gelen aramada büyüyüp küçülme"), Prefs.IN_PULSE, 0, 20, "%"));
+        o.addView(slider(L.t("Büyüyüp küçülme hızı"), Prefs.IN_PULSE_SPD, 25, 300, "%"));
+        o.addView(slider(L.t("Gelen aramada halkanın dönme hızı"), Prefs.IN_SPIN, 0, 360, "°/sn"));
         Button inDemo = button(L.t("Gelen aramayı dene"), 0xFF2C2D35);
         inDemo.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -943,6 +959,10 @@ public class MainActivity extends Activity {
         c.addView(sw(L.t("Yatay ekranda göster"), Prefs.F_LANDSCAPE));
         c.addView(sw(L.t("Bildirim paneli açılınca adayı gizle"), Prefs.F_HIDE_SHADE));
         c.addView(sw(L.t("Dokunmatik titreşim"), Prefs.HAPTIC));
+        c.addView(sw(L.t("Uygulama açıkken onun etkinliğini adada gizle"), Prefs.F_HIDE_FG));
+        TextView fgn = text(L.t("Örneğin Spotify açıkken müzik, Haritalar açıkken navigasyon adada görünmez. Erişilebilirlik açık olmalı."), 12, SUB, false);
+        fgn.setPadding(0, dp(4), 0, 0);
+        c.addView(fgn);
         LinearLayout lc = card("Dil / Language");
         Button lb = button(L.NAMES[langIndex()], 0xFF2C2D35);
         lb.setOnClickListener(new View.OnClickListener() {
@@ -1471,7 +1491,8 @@ public class MainActivity extends Activity {
                 // ayar değişince o özelliği adada hemen göster
                 if (Prefs.SPEED.equals(key) || Prefs.BOUNCE.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.SMALL_W.equals(key) || Prefs.SMALL_H.equals(key)) hub.demoShow(Act.MIC);
-                else if (Prefs.IN_W.equals(key) || Prefs.IN_H.equals(key)) hub.demoIncomingShow();
+                else if (Prefs.IN_W.equals(key) || Prefs.IN_H.equals(key) || Prefs.IN_PULSE.equals(key)
+                        || Prefs.IN_PULSE_SPD.equals(key) || Prefs.IN_SPIN.equals(key)) hub.demoIncomingShow();
                 else if (Prefs.EDGE_SIDE.equals(key) || Prefs.EDGE_TOP.equals(key)) hub.demo(Act.NOTIF);
                 else if (Prefs.CAM_SPIN.equals(key) || Prefs.CAM_SEG.equals(key)) { if (!hub.demoBothRunning()) hub.demoCam(true); else changed(); } // gelen arama görünümünde göster
                 else changed();

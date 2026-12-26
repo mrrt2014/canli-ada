@@ -25,7 +25,7 @@ final class Prefs {
     static final String NOTIF_SEC = "notifSec";
     // Özellikler
     static final String F_NOTIF = "fNotif", F_MEDIA = "fMedia", F_CHARGE = "fCharge", F_CHARGE_STAY = "fChargeStay",
-            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_NAV = "fNav", F_CALL = "fCall", F_PROGRESS = "fProgress",
+            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_HIDE_FG = "fHideFg", F_NAV = "fNav", NAV_PIN = "navPin", NAV_3D = "nav3d", NAV_CAR = "navCar", NAV_CAR_COLOR = "navCarColor", NAV_ENV = "navEnv", NAV_ROAD = "navRoad", F_CALL = "fCall", F_PROGRESS = "fProgress",
             F_AUDIO = "fAudio", F_UNLOCK = "fUnlock", F_VOLUME = "fVolume", F_IDLE_TAP = "fIdleTap",
             F_LOCK = "fLock", F_LANDSCAPE = "fLandscape", F_SWIPE_CLEAR = "fSwipeClear", F_ONGOING = "fOngoing",
             F_PRIVATE = "fPrivate", ENABLED = "enabled",
@@ -36,7 +36,7 @@ final class Prefs {
             F_MIC = "fMic", CALL_RING = "callRing", CALL_VIS = "callVis", UNLOCK_W = "unlockW", MUSIC_TINY = "musicTiny", VINYL = "vinyl", UPD_AUTO = "updAuto";
     // Şarjda kamera halkası (kendi ayarları)
     static final String M_ART = "mArt", M_PLAY = "mPlay", M_GAP = "mGap", C_PHOTO = "cPhoto", C_PHOTO_S = "cPhotoS", MIC_PULSE = "rp14";
-    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound", MEDIA_OPEN = "mediaOpen", CALL_SOLO = "callSolo", CALL_POP = "callPop", IN_W = "inCallW", IN_NEW = "inCallNew", F_CAM = "fCam", CAM_COLOR = "camCol", IN_H = "inCallH", CAM_SPIN = "camSpin", CAM_SEG = "camSeg", EDGE_SIDE = "edgeSide", EDGE_TOP = "edgeTop", RING_G = "ringGapAll", RING_WD = "ringWAll", CALL_SENS = "callSens", CALL_SPIN = "callSpin";
+    static final String EXPAND_H = "expandH", RINGER_CARD = "ringerCard", F_MODE = "fMode", SF_AUTO = "sfAuto", SF_COLOR = "sfColor", SF_W = "sfW", RING_ROUND = "ringRound", MEDIA_OPEN = "mediaOpen", CALL_SOLO = "callSolo", CALL_POP = "callPop", IN_W = "inCallW", IN_NEW = "inCallNew", F_CAM = "fCam", CAM_COLOR = "camCol", IN_H = "inCallH", CAM_SPIN = "camSpin", CAM_SEG = "camSeg", EDGE_SIDE = "edgeSide", EDGE_TOP = "edgeTop", RING_G = "ringGapAll", RING_WD = "ringWAll", CALL_SENS = "callSens", CALL_SPIN = "callSpin", IN_PULSE = "inPulse", IN_PULSE_SPD = "inPulseSpd", IN_SPIN = "inSpin";
     static final String SMALL_W = "smallW", SMALL_H = "smallH", LOWBAT_AT = "lowBatAt";
     static final String CRING = "cRing", CRING_COLOR = "cRingColor", CRING_W = "cRingW", CRING_GLOW = "cRingGlow", CRING_PCT = "cRingPct";
     static final String IGNORED = "ignored";
@@ -196,12 +196,17 @@ final class Prefs {
             case EDGE_TOP: return 3;              // ada ile ekranın üst kenarı arasında en az (dp)
             case CAM_SEG: return 10;              // kamera + mikrofon halkasında her parçanın payı (%)
             case CAM_SPIN: return 90;             // kamera + mikrofon halkasının dönme hızı (derece / sn)
+            case IN_PULSE: return 6;              // gelen aramada ada büyüyüp küçülür (%)
+            case IN_PULSE_SPD: return 100;        // büyüyüp küçülme hızı (%)
+            case IN_SPIN: return 120;             // gelen aramada halkanın dönme hızı (°/sn)
             case IN_H: return 100;                // gelen arama görünümünün yüksekliği (%)
             case IN_W: return 88;                 // gelen arama görünümünün genişliği (ekranın %)
             case SF_W: return 17;                 // bu güçten (W) sonrası süper hızlı sayılır
             case EXPAND_H: return 100;     // açılan kartların yüksekliği (%), genel
             case SMALL_W: return 100;      // kamera boyutundaki küçük adanın genişliği (%)
             case SMALL_H: return 100;      // ve yüksekliği (%)
+            case NAV_CAR_COLOR: return 0xFFE53935;
+            case NAV_ROAD: return 0xFF3A3D46;
             case LOWBAT_AT: return 20;     // düşük pil uyarısı (%)
             case M_ART: case M_PLAY: case C_PHOTO_S: return 100; // müzik kapağı / oynat düğmesi / arayan fotoğrafı boyutu (%)
             case M_GAP: return 2;          // müzikte kamerayla düğmeler arası (dp)

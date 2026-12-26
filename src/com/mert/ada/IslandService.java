@@ -23,6 +23,7 @@ public class IslandService extends AccessibilityService {
         int t = event.getEventType();
         if (t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && t != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return;
         Hub hub = Hub.get(this);
+        hub.setForeground(foregroundPkg());
         if (!Prefs.b(this, Prefs.F_HIDE_SHADE) || hub.locked()) {
             hub.setShadeOpen(false);
             return;
@@ -44,6 +45,23 @@ public class IslandService extends AccessibilityService {
         } catch (Throwable ignored) {
         }
         hub.setShadeOpen(open);
+    }
+
+    /** Önde açık uygulama (etkin uygulama penceresinin paketi) */
+    private String foregroundPkg() {
+        try {
+            List<AccessibilityWindowInfo> ws = getWindows();
+            for (AccessibilityWindowInfo w : ws) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || !w.isActive()) continue;
+                android.view.accessibility.AccessibilityNodeInfo root = w.getRoot();
+                if (root == null) continue;
+                CharSequence p = root.getPackageName();
+                root.recycle();
+                return p != null ? p.toString() : null;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     @Override

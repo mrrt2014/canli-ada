@@ -121,7 +121,6 @@ Duraklat	Pause	Pause	Pausa	Pause
 İptal	Cancel	Abbrechen	Cancelar	Annuler
 Başlat	Start	Start	Iniciar	Démarrer
 Sıfırla	Reset	Zurücksetzen	Reiniciar	Réinitialiser
-Aç	Open	Öffnen	Abrir	Ouvrir
 Zil	Ring	Klingeln	Sonido	Sonnerie
 Medya sesi	Media volume	Medienlautstärke	Volumen multimedia	Volume multimédia
 Müzik ve videolar	Music and videos	Musik und Videos	Música y vídeos	Musique et vidéos
@@ -141,6 +140,7 @@ Pil azaldı	Battery low	Akku schwach	Batería baja	Batterie faible
 Şarj seviyesi düşük	Charge level is low	Ladestand niedrig	Nivel de carga bajo	Niveau de charge bas
 Ayarlar	Settings	Einstellungen	Ajustes	Réglages
 Düşük güç modunu açmak için karta dokunun	Tap the card to turn on power saving	Tippe auf die Karte, um Energiesparen einzuschalten	Toca la tarjeta para activar el ahorro de energía	Touche la carte pour activer l'économie d'énergie
+Aç	Open	Öffnen	Abrir	Ouvrir
 Şarj	Charging	Laden	Carga	Charge
 Arama	Call	Anruf	Llamada	Appel
 İndiriliyor	Downloading	Wird geladen	Descargando	Téléchargement
@@ -167,6 +167,21 @@ Android, uygulamaların düşük güç modunu kendisi açmasına izin vermiyor. 
 Zamanlayıcı ve kronometre	Timer and stopwatch	Timer und Stoppuhr	Temporizador y cronómetro	Minuteur et chronomètre
 Saat uygulamasında zamanlayıcı ya da kronometre çalışırken kalan süre adada saniye saniye görünür.	While a timer or stopwatch runs in the clock app, the time shows on the island second by second.	Läuft in der Uhr-App ein Timer oder eine Stoppuhr, erscheint die Zeit sekundengenau auf der Insel.	Mientras un temporizador o cronómetro funciona en la app de reloj, el tiempo aparece en la isla segundo a segundo.	Quand un minuteur ou chronomètre tourne dans l'appli horloge, le temps s'affiche sur l'île à la seconde.
 Google Haritalar, Waze, Yandex gibi bir uygulama yol tarifi verirken ada sıradaki dönüşün okunu ve mesafeyi gösterir. Dokununca navigasyon uygulaması açılır, basılı tutunca büyük kart açılır: dönüş, sokak adı ve varış bilgisi. Bilgiyi uygulamanın bildiriminden okur, bu yüzden bildirim erişimi açık olmalı.	While an app like Google Maps, Waze or Yandex gives directions, the island shows the next turn arrow and the distance. Tap to open the navigation app, hold to open the big card: the turn, street name and arrival info. It reads this from the app's notification, so notification access must be on.	Während eine App wie Google Maps, Waze oder Yandex navigiert, zeigt die Insel den Pfeil der nächsten Abbiegung und die Entfernung. Tippen öffnet die Navi-App, Halten öffnet die große Karte: Abbiegung, Straßenname und Ankunft. Die Infos kommen aus der Benachrichtigung der App, daher muss der Benachrichtigungszugriff an sein.	Mientras una app como Google Maps, Waze o Yandex da indicaciones, la isla muestra la flecha del próximo giro y la distancia. Toca para abrir la app de navegación, mantén para la tarjeta grande: el giro, la calle y la llegada. Lo lee de la notificación de la app, así que el acceso a notificaciones debe estar activado.	Pendant qu'une appli comme Google Maps, Waze ou Yandex guide, l'île affiche la flèche du prochain virage et la distance. Touche pour ouvrir l'appli de navigation, maintiens pour la grande carte : le virage, la rue et l'arrivée. L'info vient de la notification de l'appli, donc l'accès aux notifications doit être activé.
+Navigasyon kartı	Navigation card	Navigationskarte	Tarjeta de navegación	Carte de navigation
+Basılı tutunca açık kalsın (yukarı kaydırınca kapanır)	Stay open after long press (swipe up to close)	Nach langem Drücken offen bleiben (nach oben wischen schließt)	Seguir abierta tras mantener pulsado (desliza arriba para cerrar)	Rester ouverte après appui long (glisser vers le haut pour fermer)
+3B görünüm	3D view	3D-Ansicht	Vista 3D	Vue 3D
+Araba	Car	Auto	Coche	Voiture
+Sedan	Sedan	Limousine	Sedán	Berline
+SUV	SUV	SUV	SUV	SUV
+Spor	Sport	Sport	Deportivo	Sport
+Ok	Arrow	Pfeil	Flecha	Flèche
+Araba rengi	Car color	Autofarbe	Color del coche	Couleur de la voiture
+Ortam	Scene	Umgebung	Entorno	Ambiance
+Gece	Night	Nacht	Noche	Nuit
+Gündüz	Day	Tag	Día	Jour
+Gün batımı	Sunset	Sonnenuntergang	Atardecer	Coucher de soleil
+Şehir	City	Stadt	Ciudad	Ville
+Yol rengi	Road color	Straßenfarbe	Color de la carretera	Couleur de la route
 Aramalar	Calls	Anrufe	Llamadas	Appels
 Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı). Sağda arayanın fotoğrafı, solda sessize al düğmesi durur. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz).	During phone and internet calls (like WhatsApp or Claude Duet voice), the ring around the camera pops open: the right half is your color (green by default), the left half is the other side's color (red by default). The caller's photo sits on the right and a mute button on the left. Pick both colors below, or switch to a single-color ring. During a call, tap the island to open the call screen, hold to open the card: mute, speaker, hang up. For incoming calls the island grows: decline on the left, answer on the right, caller name and photo below. Try: a 20-second test call (doesn't touch real calls).	Bei Telefon- und Internetanrufen (z. B. WhatsApp oder Claude Duet Sprache) öffnet sich der Ring um die Kamera: die rechte Hälfte ist deine Farbe (standardmäßig grün), die linke die der Gegenseite (standardmäßig rot). Rechts steht das Foto des Anrufers, links eine Stummtaste. Beide Farben wählst du unten, oder du nimmst einen einfarbigen Ring. Während eines Anrufs öffnet Tippen den Anrufbildschirm, Halten die Karte: stumm, Lautsprecher, auflegen. Bei eingehenden Anrufen wächst die Insel: links ablehnen, rechts annehmen, darunter Name und Foto. Testen: 20 Sekunden Testanruf (berührt keine echten Anrufe).	En llamadas telefónicas y por internet (como WhatsApp o la voz de Claude Duet), el anillo alrededor de la cámara se abre: la mitad derecha es tu color (verde por defecto), la izquierda el de la otra persona (rojo por defecto). A la derecha va la foto de quien llama y a la izquierda un botón de silencio. Elige ambos colores abajo, o usa un anillo de un solo color. Durante la llamada, toca la isla para abrir la pantalla de llamada, mantén para la tarjeta: silencio, altavoz, colgar. En llamadas entrantes la isla crece: rechazar a la izquierda, contestar a la derecha, nombre y foto debajo. Probar: llamada de prueba de 20 segundos (no toca llamadas reales).	Pendant les appels téléphoniques et internet (comme WhatsApp ou la voix de Claude Duet), l'anneau autour de la caméra s'ouvre : la moitié droite est ta couleur (vert par défaut), la gauche celle de l'autre personne (rouge par défaut). La photo de l'appelant est à droite et un bouton muet à gauche. Choisis les deux couleurs ci-dessous, ou passe à un anneau d'une seule couleur. Pendant l'appel, touche l'île pour ouvrir l'écran d'appel, maintiens pour la carte : muet, haut-parleur, raccrocher. Pour un appel entrant, l'île s'agrandit : refuser à gauche, répondre à droite, nom et photo dessous. Essayer : appel test de 20 secondes (ne touche pas aux vrais appels).
 İndirme ve ilerleme	Downloads and progress	Downloads und Fortschritt	Descargas y progreso	Téléchargements et progression
@@ -279,6 +294,9 @@ Tek renk halka (seçilen renk)	Single-color ring (chosen color)	Einfarbiger Ring
 Gelen aramada yeni görünüm (solda reddet, sağda cevapla)	New incoming call look (decline left, answer right)	Neue Ansicht für Anrufe (links ablehnen, rechts annehmen)	Nuevo aspecto de llamada entrante (rechazar a la izquierda, contestar a la derecha)	Nouvel aspect d'appel entrant (refuser à gauche, répondre à droite)
 Gelen arama genişliği	Incoming call width	Breite bei eingehendem Anruf	Ancho de llamada entrante	Largeur de l'appel entrant
 Gelen arama yüksekliği	Incoming call height	Höhe bei eingehendem Anruf	Altura de llamada entrante	Hauteur de l'appel entrant
+Gelen aramada büyüyüp küçülme	Pulse on incoming call	Pulsieren bei eingehendem Anruf	Latido en llamada entrante	Pulsation à l'appel entrant
+Büyüyüp küçülme hızı	Pulse speed	Pulstempo	Velocidad del latido	Vitesse de pulsation
+Gelen aramada halkanın dönme hızı	Ring spin speed on incoming call	Ringdrehung bei eingehendem Anruf	Velocidad de giro del anillo en llamada entrante	Vitesse de rotation de l'anneau à l'appel entrant
 Gelen aramayı dene	Try an incoming call	Eingehenden Anruf testen	Probar llamada entrante	Essayer un appel entrant
 Senin tarafın, sağ yarı (tek renkte bütün halka)	Your side, right half (whole ring when single-color)	Deine Seite, rechte Hälfte (ganzer Ring bei einfarbig)	Tu lado, mitad derecha (todo el anillo si es de un color)	Ton côté, moitié droite (anneau entier si une couleur)
 Karşı taraf, sol yarı	Other side, left half	Gegenseite, linke Hälfte	La otra persona, mitad izquierda	L'autre personne, moitié gauche
@@ -322,6 +340,8 @@ Kilit ekranında göster	Show on lock screen	Auf dem Sperrbildschirm zeigen	Most
 Yatay ekranda göster	Show in landscape	Im Querformat zeigen	Mostrar en horizontal	Afficher en paysage
 Bildirim paneli açılınca adayı gizle	Hide the island when the notification panel opens	Insel ausblenden, wenn die Leiste geöffnet ist	Ocultar la isla al abrir el panel	Masquer l'île quand le volet est ouvert
 Dokunmatik titreşim	Haptic feedback	Haptisches Feedback	Respuesta háptica	Retour haptique
+Uygulama açıkken onun etkinliğini adada gizle	Hide an app's activity while that app is open	Aktivität einer App ausblenden, solange sie geöffnet ist	Ocultar la actividad de una app mientras está abierta	Masquer l'activité d'une appli quand elle est ouverte
+Örneğin Spotify açıkken müzik, Haritalar açıkken navigasyon adada görünmez. Erişilebilirlik açık olmalı.	For example, music is hidden while Spotify is open, and navigation while Maps is open. Accessibility must be on.	Zum Beispiel verschwindet die Musik, solange Spotify offen ist, und die Navigation bei geöffneten Karten. Die Bedienungshilfe muss an sein.	Por ejemplo, la música se oculta con Spotify abierto y la navegación con Maps abierto. La accesibilidad debe estar activada.	Par exemple, la musique disparaît quand Spotify est ouvert, et la navigation quand Maps est ouvert. L'accessibilité doit être activée.
 Ekran boyutu kalibrasyonu (taşmasın)	Screen size calibration (stay on screen)	Bildschirmkalibrierung (nicht überlaufen)	Calibración de pantalla (sin salirse)	Calibrage de l'écran (sans déborder)
 Yanlardan en az boşluk	Minimum side gap	Mindestabstand seitlich	Espacio mínimo lateral	Écart minimal sur les côtés
 Tepeden en az boşluk	Minimum top gap	Mindestabstand oben	Espacio mínimo superior	Écart minimal en haut
