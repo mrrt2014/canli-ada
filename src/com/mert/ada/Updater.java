@@ -259,6 +259,7 @@ final class Updater {
             out.close();
             in.close();
             Intent cb = new Intent(c, InstallReceiver.class);
+            cb.putExtra("apk", apk.toString());
             android.app.PendingIntent pend = android.app.PendingIntent.getBroadcast(c, sid, cb,
                     android.app.PendingIntent.FLAG_UPDATE_CURRENT | 0x02000000 /* FLAG_MUTABLE */);
             s.commit(pend.getIntentSender());
@@ -272,6 +273,21 @@ final class Updater {
                 }
             }
             return false;
+        }
+    }
+
+    /** Android'in kurulum ekranıyla kurar (eski yol) */
+    static void viewInstall(Context c, Uri u) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Throwable t) {
+            try {
+                Toast.makeText(c, L.t("Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç."), Toast.LENGTH_LONG).show();
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -300,17 +316,23 @@ final class Updater {
                     cur.close();
                 }
                 if (st == DownloadManager.STATUS_SUCCESSFUL) {
-                    Uri u = dm.getUriForDownloadedFile(id);
-                    if (sessionInstall(a, u)) return;
-                    Intent i = new Intent(Intent.ACTION_VIEW);
-                    i.setDataAndType(u, "application/vnd.android.package-archive");
-                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    try {
-                        a.startActivity(i);
-                    } catch (Throwable t) {
-                        Toast.makeText(a, L.t("Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç."), Toast.LENGTH_LONG).show();
-                    }
-                } else if (st == DownloadManager.STATUS_FAILED) {
+                    final Uri u = dm.getUriForDownloadedFile(id);
+                    // kurulum oturumu arka planda hazırlanır; olmazsa Android'in kurulum ekranı açılır
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            final boolean ok = sessionInstall(a, u);
+                            h.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (!ok) viewInstall(a, u);
+                                }
+                            });
+                        }
+                    }).start();
+                    return;
+                }
+                if (st == DownloadManager.STATUS_FAILED) {
                     Toast.makeText(a, L.t("İndirme başarısız oldu."), Toast.LENGTH_LONG).show();
                 } else {
                     h.postDelayed(this, 1000);

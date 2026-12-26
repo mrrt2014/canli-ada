@@ -1,5 +1,11 @@
 # Canlı Ada changelog
 
+## 4.41
+
+• The navigation scene is now real 3D: the car, spinning wheels, road, trees, lamps and buildings are drawn with lighting and shading.
+• The car now drives forward (road lines and scenery flow toward the car).
+• If an update can't install, Android's installer opens; if the app crashes, the reason is saved.
+
 ## 4.40
 
 • 3D view on the navigation card: car, road and the next turn. Pick the car shape and color, the scene and the road color.
