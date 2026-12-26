@@ -464,6 +464,7 @@ final class IslandView extends View {
                 contentStart = SystemClock.uptimeMillis();
                 startAnim(old, s);
             } else if (!sameSize) startAnim(cur, s);
+            if ((old.below != null) != (s.below != null) || (old.queued > 0) != (s.queued > 0)) applySize(to, to); // alttaki şerit / sayaç
             invalidate();
             return;
         }
@@ -1042,6 +1043,11 @@ final class IslandView extends View {
         float over = Math.abs(a[0] - b[0]) * 0.18f + 4 * d;
         int hw = Math.round(maxW / 2f + over + bub + pad() + Math.max(Math.abs(a[6]), Math.abs(b[6])));
         float maxH = Math.max(a[1], b[1]) + Math.abs(a[1] - b[1]) * 0.18f + 4 * d;
+        if (cur != null && (cur.below != null || belowK > 0.01f)) {
+            maxH += 64 * d; // navigasyonun altındaki bildirim şeridi
+            hw = Math.max(hw, Math.round(Math.min(getWidth() - 24 * d, 300 * d) / 2f + pad()));
+        }
+        if (cur != null && cur.queued > 0) hw += Math.round(activeH + 20 * d); // sağdaki sayaç
         int hh = Math.round(maxH + 2 * pad());
         boolean touch = Math.max(a[3], b[3]) > 0.01f;
         host.requestSize(hw, hh, touch);
@@ -1216,6 +1222,7 @@ final class IslandView extends View {
             if (na > 0.01f) drawContent(c, cur, r, na * alpha, t, true);
             c.restoreToCount(sv);
         }
+        drawNavExtras(c, t);
 
         if (active && getVisibility() == VISIBLE) {
             if (animating || Math.abs(press - pressTo) > 0.001f || pulseStart > 0) postInvalidateOnAnimation();
@@ -1246,6 +1253,7 @@ final class IslandView extends View {
         if (m != null && (m.type == Act.MIC || m.type == Act.CALL || m.lowRing)) return true; // nabız / ses halkası
         if (m != null && m.type == Act.NAV && nav3d && cur.mode == M_EXPANDED) return true; // 3B yol akar
         if (sliding(t)) return true; // müzik kaydırma animasyonu
+        if (belowK > 0.01f && belowK < 0.99f) return true; // alttaki şerit beliriyor / sönüyor
         if (m != null && m.type == Act.CHARGE && cRing && cRingGlow) return true; // şarj halkası parıltısı
         if (!fx) return false;
         if (glow) return true;
@@ -1488,6 +1496,65 @@ final class IslandView extends View {
     }
 
     /** Baloncuk içindeki küçük simge */
+    // ---- navigasyon açıkken bildirimler: altta şerit, sağda sayaç
+    final RectF hitBelow = new RectF(), hitQueue = new RectF();
+    private float belowK;
+    private Act belowShown;
+
+    private void drawNavExtras(Canvas c, long t) {
+        hitBelow.setEmpty();
+        hitQueue.setEmpty();
+        if (cur == null) return;
+        Act b = cur.below;
+        if (b != null) belowShown = b;
+        float target = b != null ? 1f : 0f;
+        belowK += (target - belowK) * 0.25f;
+        if (Math.abs(belowK - target) < 0.01f) belowK = target;
+        RectF ir = island;
+        if (belowK > 0.01f && belowShown != null) {
+            Act m = belowShown;
+            float bw = Math.max(ir.width(), Math.min(getWidth() - 24 * d, 300 * d));
+            float bh = 52 * d;
+            float cx = ir.centerX();
+            float top = ir.bottom + 8 * d - (1f - belowK) * 10 * d;
+            tmp.set(cx - bw / 2f, top, cx + bw / 2f, top + bh);
+            int sv = c.saveLayerAlpha(tmp.left - 2, tmp.top - 2, tmp.right + 2, tmp.bottom + 2, Math.round(belowK * 255));
+            fill.setColor(withAlpha(bg, opacity / 100f));
+            c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+            float iz = bh - 16 * d, ix = tmp.left + 10 * d + iz / 2f, cy = tmp.centerY();
+            drawAppIcon(c, m.bigIcon != null ? m.bigIcon : m.appIcon, ix, cy, iz);
+            float tx = ix + iz / 2f + 10 * d, tw = tmp.right - 18 * d - tx;
+            TextPaint tp = tp(tTitle);
+            tp.setColor(Color.WHITE);
+            String title = m.title == null ? "" : m.title;
+            String sub = m.text == null ? "" : m.text.replace('\n', ' ');
+            if (sub.isEmpty()) c.drawText(ell(title, tp, tw), tx, baseline(cy, tp), tp);
+            else {
+                c.drawText(ell(title, tp, tw), tx, baseline(cy - 9 * d, tp), tp);
+                c.drawText(ell(sub, tBody, tw), tx, baseline(cy + 10 * d, tBody), tBody);
+            }
+            c.restoreToCount(sv);
+            if (b != null) hitBelow.set(tmp);
+        } else if (belowK <= 0.01f) {
+            belowShown = null;
+        }
+        if (cur.queued > 0 && cur.mode != M_IDLE) {
+            float bd = Math.max(26 * d, Math.min(ir.height(), activeH) * 0.9f);
+            float x = ir.right + 8 * d + bd / 2f + (bubbleR > 0 ? bubbleR * 2f + 6 * d : 0f);
+            float y = ir.top + Math.min(ir.height(), activeH) / 2f;
+            fill.setColor(withAlpha(bg, opacity / 100f));
+            c.drawCircle(x, y, bd / 2f, fill);
+            fill.setColor(0xFF2E7BFF);
+            c.drawCircle(x, y, bd / 2f - 3 * d, fill);
+            String n = cur.queued > 9 ? "9+" : String.valueOf(cur.queued);
+            TextPaint tp = tp(tCompact);
+            tp.setColor(Color.WHITE);
+            tp.setTextSize(13 * d);
+            c.drawText(n, x - tp.measureText(n) / 2f, baseline(y, tp), tp);
+            hitQueue.set(x - bd / 2f - 6 * d, y - bd / 2f - 6 * d, x + bd / 2f + 6 * d, y + bd / 2f + 6 * d);
+        }
+    }
+
     private void drawMini(Canvas c, Act m, float cx, float cy, float size, float a, long t) {
         if (m == null) return;
         int col = withAlpha(colorOf(m), a);
@@ -2412,6 +2479,14 @@ final class IslandView extends View {
             if (!touching || moved) return;
             longFired = true;
             buzz(HapticFeedbackConstants.LONG_PRESS);
+            if (!hitQueue.isEmpty() && hitQueue.contains(downX, downY)) {
+                hub.clearQueue(); // sayaca basılı tut: biriken bildirimleri temizle
+                return;
+            }
+            if (!hitBelow.isEmpty() && hitBelow.contains(downX, downY)) {
+                hub.dismissBelow();
+                return;
+            }
             Act m = cur != null ? cur.main : null;
             hub.longPress(m); // boştaysa saat kartı açılır
         }
@@ -2473,7 +2548,8 @@ final class IslandView extends View {
         int a = e.getActionMasked();
         if (a == MotionEvent.ACTION_DOWN) {
             boolean inIsland = tmpContains(island, e.getX(), e.getY(), 10 * d)
-                    || (bubbleR > 0 && dist(e.getX(), e.getY(), bubbleX, bubbleY) < bubbleR + 8 * d);
+                    || (bubbleR > 0 && dist(e.getX(), e.getY(), bubbleX, bubbleY) < bubbleR + 8 * d)
+                    || hitBelow.contains(e.getX(), e.getY()) || hitQueue.contains(e.getX(), e.getY());
             if (!inIsland) return false;
             touching = true;
             longFired = false;
@@ -2531,6 +2607,14 @@ final class IslandView extends View {
     private void onTap(float x, float y) {
         if (cur == null) return;
         buzz(HapticFeedbackConstants.VIRTUAL_KEY);
+        if (!hitQueue.isEmpty() && hitQueue.contains(x, y)) {
+            hub.popQueue();
+            return;
+        }
+        if (!hitBelow.isEmpty() && hitBelow.contains(x, y)) {
+            hub.tapBelow();
+            return;
+        }
         if (bubbleR > 0 && cur.second != null && dist(x, y, bubbleX, bubbleY) < bubbleR + 8 * d) {
             hub.tapSecond(cur.second);
             return;

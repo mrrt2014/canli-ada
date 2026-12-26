@@ -199,9 +199,97 @@ final class Hub {
         int mode;      // IslandView.M_*
         Act main, second;
         int look = -1; // IslandView: 0 normal, 1 kamera halkası, 2 sadece indirme halkası (geçişte sabitlenir)
+        Act below;     // navigasyon açıkken gelen bildirim: adanın altında küçük şerit
+        int queued;    // navigasyon açıkken biriken bildirim sayısı (sağdaki sayaç)
+    }
+
+    // ---- navigasyon hep önde: bildirimler önüne geçmez
+    private Act belowAct;
+    private final List<Act> navQueue = new ArrayList<>();
+
+    /** Navigasyon adada görünüyor mu (özellik açık, uygulama önde değil) */
+    boolean navVisible() {
+        if (!Prefs.b(app, Prefs.F_NAV)) return false;
+        for (Act a : live.values()) if (a.type == Act.NAV && !hiddenByForeground(a)) return true;
+        return false;
+    }
+
+    /** true: bildirim navigasyonun önüne geçmedi (altta ya da sayaçta gösterildi) */
+    private boolean routeAroundNav(Act a, long ms) {
+        if (a.type != Act.NOTIF || calibrating || !navVisible()) return false;
+        int mode = Prefs.i(app, Prefs.NAV_NOTIF);
+        if (mode == 2) return false;
+        if (mode == 1) {
+            for (int i = navQueue.size() - 1; i >= 0; i--) if (navQueue.get(i).key != null && navQueue.get(i).key.equals(a.key)) navQueue.remove(i);
+            navQueue.add(a);
+            while (navQueue.size() > 30) navQueue.remove(0);
+            refresh();
+            return true;
+        }
+        showBelow(a, ms);
+        return true;
+    }
+
+    private final Runnable belowEnd = new Runnable() {
+        @Override
+        public void run() {
+            refresh();
+        }
+    };
+
+    private void showBelow(Act a, long ms) {
+        a.until = SystemClock.uptimeMillis() + ms;
+        a.tempTotal = ms;
+        belowAct = a;
+        h.removeCallbacks(belowEnd);
+        h.postDelayed(belowEnd, ms + 50);
+        refresh();
+    }
+
+    /** Sağdaki sayaca dokunuldu: en son biriken bildirim adanın altında gösterilir */
+    void popQueue() {
+        if (navQueue.isEmpty()) return;
+        Act a = navQueue.remove(navQueue.size() - 1);
+        showBelow(a, Math.max(4000, Prefs.i(app, Prefs.NOTIF_SEC) * 1000L));
+    }
+
+    void clearQueue() {
+        navQueue.clear();
+        refresh();
+    }
+
+    /** Alttaki şeride dokunuldu: bildirimi aç */
+    void tapBelow() {
+        Act a = belowAct;
+        belowAct = null;
+        if (a != null) open(a);
+        refresh();
+    }
+
+    void dismissBelow() {
+        belowAct = null;
+        refresh();
+    }
+
+    private void fillNavExtras(Scene s) {
+        boolean nav = navVisible();
+        if (!nav) {
+            if (!navQueue.isEmpty()) navQueue.clear(); // navigasyon bitti: bildirimler panelde duruyor
+            belowAct = null;
+            return;
+        }
+        if (belowAct != null && belowAct.until > SystemClock.uptimeMillis()) s.below = belowAct;
+        else belowAct = null;
+        s.queued = navQueue.size();
     }
 
     Scene scene() {
+        Scene s = sceneCore();
+        if (s.mode != IslandView.M_IDLE || navVisible()) fillNavExtras(s);
+        return s;
+    }
+
+    private Scene sceneCore() {
         Scene s = new Scene();
         if (calibrating) {
             s.mode = IslandView.M_IDLE;
@@ -298,6 +386,7 @@ final class Hub {
     }
 
     void showTemp(Act a, long ms) {
+        if (routeAroundNav(a, ms)) return;
         // özelliğin kendi görünme süresi ayarlandıysa onu kullan (bildirim ve şarjın kendi süre ayarları var)
         if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 17 && Prefs.sp(app).contains("dt" + a.type)) {
             ms = Prefs.i(app, "dt" + a.type) * 100L;
@@ -2363,7 +2452,7 @@ final class Hub {
             a.side = navDistance(title, text);
             String sub = str(ex.getCharSequence(Notification.EXTRA_SUB_TEXT));
             if (!sub.isEmpty()) a.text = a.text.isEmpty() ? sub : a.text + "\n" + sub;
-            a.priority = 25;
+            a.priority = 37; // navigasyon önde: müzik ve diğerlerinin önünde, aramaların arkasında
             live.put(key, a);
             refresh();
             return;
@@ -2951,7 +3040,7 @@ final class Hub {
                 na.title = L.t("300 m sonra sağa dön");
                 na.text = L.t("Deneme Caddesi") + "\n" + L.t("12 dk · 4,5 km");
                 na.side = "300 m";
-                na.priority = 25;
+                na.priority = 37;
                 na.since = SystemClock.uptimeMillis();
                 live.put(k, na);
                 h.postDelayed(new Runnable() {

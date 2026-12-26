@@ -1,5 +1,10 @@
 # Canlı Ada changelog
 
+## 4.42
+
+• Navigation stays in front: notifications during directions no longer replace the island. They show as a small strip below the navigation or stack in a counter to the right of the island; pick on the Navigation page.
+• Navigation shows in front of music and other activities (calls still come first).
+
 ## 4.41
 
 • The navigation scene is now real 3D: the car, spinning wheels, road, trees, lamps and buildings are drawn with lighting and shading.

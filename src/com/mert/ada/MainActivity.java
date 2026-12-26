@@ -246,6 +246,11 @@ public class MainActivity extends Activity {
                 LinearLayout nv = card(L.t("Navigasyon kartı"));
                 nv.addView(sw(L.t("Basılı tutunca açık kalsın (yukarı kaydırınca kapanır)"), Prefs.NAV_PIN));
                 nv.addView(sw(L.t("3B görünüm"), Prefs.NAV_3D));
+                nv.addView(label(L.t("Navigasyon sırasında gelen bildirimler")));
+                nv.addView(segment(Prefs.NAV_NOTIF, new String[]{L.t("Altında"), L.t("Sağda biriksin"), L.t("Üstüne gelsin")}));
+                TextView nn = text(L.t("Altında: bildirim navigasyonun altında küçük bir şerit olarak çıkar. Sağda biriksin: adanın sağında bir sayaç birikir, dokununca en son bildirim gösterilir, basılı tutunca temizlenir."), 12, SUB, false);
+                nn.setPadding(0, dp(4), 0, dp(6));
+                nv.addView(nn);
                 nv.addView(label(L.t("Araba")));
                 nv.addView(segment(Prefs.NAV_CAR, new String[]{L.t("Sedan"), L.t("SUV"), L.t("Spor"), L.t("Ok")}));
                 nv.addView(label(L.t("Araba rengi")));
@@ -700,7 +705,7 @@ public class MainActivity extends Activity {
             case Prefs.F_LOWBAT:
                 return new String[]{Prefs.LOWBAT_AT};
             case Prefs.F_NAV:
-                return new String[]{Prefs.NAV_PIN, Prefs.NAV_3D, Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD};
+                return new String[]{Prefs.NAV_PIN, Prefs.NAV_NOTIF, Prefs.NAV_3D, Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD};
             case Prefs.F_MIC:
                 return new String[]{Prefs.MIC_PULSE};
             case Prefs.F_RINGER:

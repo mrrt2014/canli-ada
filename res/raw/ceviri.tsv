@@ -170,6 +170,11 @@ Google Haritalar, Waze, Yandex gibi bir uygulama yol tarifi verirken ada sırada
 Navigasyon kartı	Navigation card	Navigationskarte	Tarjeta de navegación	Carte de navigation
 Basılı tutunca açık kalsın (yukarı kaydırınca kapanır)	Stay open after long press (swipe up to close)	Nach langem Drücken offen bleiben (nach oben wischen schließt)	Seguir abierta tras mantener pulsado (desliza arriba para cerrar)	Rester ouverte après appui long (glisser vers le haut pour fermer)
 3B görünüm	3D view	3D-Ansicht	Vista 3D	Vue 3D
+Navigasyon sırasında gelen bildirimler	Notifications during navigation	Benachrichtigungen während der Navigation	Notificaciones durante la navegación	Notifications pendant la navigation
+Altında	Below	Darunter	Debajo	En dessous
+Sağda biriksin	Stack on the right	Rechts sammeln	Acumular a la derecha	Empiler à droite
+Üstüne gelsin	On top	Darüber	Encima	Par-dessus
+Altında: bildirim navigasyonun altında küçük bir şerit olarak çıkar. Sağda biriksin: adanın sağında bir sayaç birikir, dokununca en son bildirim gösterilir, basılı tutunca temizlenir.	Below: the notification shows as a small strip under the navigation. Stack on the right: a counter builds up to the right of the island; tap it to see the latest notification, hold to clear.	Darunter: die Benachrichtigung erscheint als kleiner Streifen unter der Navigation. Rechts sammeln: rechts neben der Insel wächst ein Zähler; Tippen zeigt die neueste Benachrichtigung, Halten leert ihn.	Debajo: la notificación aparece como una franja pequeña bajo la navegación. Acumular a la derecha: a la derecha de la isla se acumula un contador; tócalo para ver la última notificación, mantén pulsado para borrarlo.	En dessous : la notification s'affiche en petite bande sous la navigation. Empiler à droite : un compteur s'accumule à droite de l'île ; touche-le pour voir la dernière notification, maintiens pour le vider.
 Araba	Car	Auto	Coche	Voiture
 Sedan	Sedan	Limousine	Sedán	Berline
 SUV	SUV	SUV	SUV	SUV
@@ -415,9 +420,9 @@ Yenilikler:	What's new:	Neuerungen:	Novedades:	Nouveautés :
 . Android kurulumu bir kez daha onaylamanı isteyecek.	. Android will ask you to confirm the install once more.	. Android fragt noch einmal nach einer Bestätigung.	. Android te pedirá confirmar la instalación una vez más.	. Android te demandera de confirmer l'installation.
 Güncelle	Update	Aktualisieren	Actualizar	Mettre à jour
 Sonra	Later	Später	Más tarde	Plus tard
+Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç.	Couldn't open the installer. Open the file from Downloads.	Installer konnte nicht geöffnet werden. Öffne die Datei unter Downloads.	No se pudo abrir el instalador. Abre el archivo desde Descargas.	Impossible d'ouvrir l'installateur. Ouvre le fichier depuis Téléchargements.
 Önce Canlı Ada'ya "bilinmeyen uygulamaları yükleme" izni ver, sonra tekrar Güncelle'ye bas.	First give Canlı Ada the "install unknown apps" permission, then press Update again.	Gib Canlı Ada zuerst die Berechtigung "Unbekannte Apps installieren" und drücke dann erneut Aktualisieren.	Primero da a Canlı Ada el permiso "instalar apps desconocidas" y luego pulsa Actualizar otra vez.	Donne d'abord à Canlı Ada l'autorisation "installer des applis inconnues", puis appuie à nouveau sur Mettre à jour.
 İndiriliyor…	Downloading…	Wird heruntergeladen…	Descargando…	Téléchargement…
-Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç.	Couldn't open the installer. Open the file from Downloads.	Installer konnte nicht geöffnet werden. Öffne die Datei unter Downloads.	No se pudo abrir el instalador. Abre el archivo desde Descargas.	Impossible d'ouvrir l'installateur. Ouvre le fichier depuis Téléchargements.
 İndirme başarısız oldu.	Download failed.	Download fehlgeschlagen.	La descarga falló.	Le téléchargement a échoué.
 Reddet	Decline	Ablehnen	Rechazar	Refuser
 Cevapla	Answer	Annehmen	Contestar	Répondre
