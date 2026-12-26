@@ -1,4 +1,11 @@
 {
+ "4.39": {
+  "tr": "• Uygulama içinden güncelleme artık Android'in kurulum oturumuyla yapılıyor. Böylece sonraki güncellemelerde kısıtlı ayar izni ve erişilebilirlik sıfırlanmamalı.",
+  "en": "• In-app updates now install through Android's install session, so restricted settings and accessibility shouldn't reset with later updates.",
+  "de": "• Updates in der App werden jetzt über Androids Installationssitzung installiert, daher sollten eingeschränkte Einstellungen und Bedienungshilfe bei späteren Updates nicht mehr zurückgesetzt werden.",
+  "es": "• Las actualizaciones desde la app se instalan ahora con la sesión de instalación de Android, así que los ajustes restringidos y la accesibilidad no deberían reiniciarse en próximas actualizaciones.",
+  "fr": "• Les mises à jour dans l'appli passent maintenant par la session d'installation d'Android, donc les paramètres restreints et l'accessibilité ne devraient plus se réinitialiser aux prochaines mises à jour."
+ },
  "4.38": {
   "tr": "• Basılı tutma artık daha güvenilir: parmak biraz kaysa ya da ada o sırada büyüse de kart açılıyor.\n• Parmak adadayken ada yer değiştirmiyor.",
   "en": "• Long press is more reliable: the card opens even if your finger moves a little or the island grows meanwhile.\n• The island doesn't move while your finger is on it.",

@@ -1,5 +1,9 @@
 # Canlı Ada changelog
 
+## 4.39
+
+• In-app updates now install through Android's install session, so restricted settings and accessibility shouldn't reset with later updates.
+
 ## 4.38
 
 • Long press is more reliable: the card opens even if your finger moves a little or the island grows meanwhile.

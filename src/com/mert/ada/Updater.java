@@ -237,6 +237,44 @@ final class Updater {
         }
     }
 
+    /**
+     * Android'in kurulum oturumuyla kurar. Böyle kurulan güncellemeler "kısıtlı ayar" sayılmaz: erişilebilirlik
+     * izni güncellemeden sonra da açık kalabilir. Olmazsa false döner, eski yolla kurulur.
+     */
+    static boolean sessionInstall(Context c, Uri apk) {
+        android.content.pm.PackageInstaller.Session s = null;
+        try {
+            android.content.pm.PackageInstaller pi = c.getPackageManager().getPackageInstaller();
+            android.content.pm.PackageInstaller.SessionParams p =
+                    new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            p.setAppPackageName(c.getPackageName());
+            int sid = pi.createSession(p);
+            s = pi.openSession(sid);
+            InputStream in = c.getContentResolver().openInputStream(apk);
+            java.io.OutputStream out = s.openWrite("CanliAda.apk", 0, -1);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            s.fsync(out);
+            out.close();
+            in.close();
+            Intent cb = new Intent(c, InstallReceiver.class);
+            android.app.PendingIntent pend = android.app.PendingIntent.getBroadcast(c, sid, cb,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT | 0x02000000 /* FLAG_MUTABLE */);
+            s.commit(pend.getIntentSender());
+            s.close();
+            return true;
+        } catch (Throwable t) {
+            if (s != null) {
+                try {
+                    s.abandon();
+                } catch (Throwable ignored) {
+                }
+            }
+            return false;
+        }
+    }
+
     static void download(final Activity a, String version, String url) {
         if (!canInstall(a)) {
             Toast.makeText(a, L.t("Önce Canlı Ada'ya \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar Güncelle'ye bas."), Toast.LENGTH_LONG).show();
@@ -263,6 +301,7 @@ final class Updater {
                 }
                 if (st == DownloadManager.STATUS_SUCCESSFUL) {
                     Uri u = dm.getUriForDownloadedFile(id);
+                    if (sessionInstall(a, u)) return;
                     Intent i = new Intent(Intent.ACTION_VIEW);
                     i.setDataAndType(u, "application/vnd.android.package-archive");
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
