@@ -90,7 +90,8 @@ public class MainActivity extends Activity {
         if (stack.isEmpty()) stack.add("main");
         if (getIntent() != null && getIntent().getBooleanExtra("update", false) && !stack.contains("update")) stack.add("update");
         show(stack.get(stack.size() - 1), 0);
-        if (b == null && !askLang) Updater.showWhatsNew(this);
+        Prefs.sp(this).edit().putBoolean("reopenPending", false).apply(); // açıldı: yeniden açmaya gerek yok
+        if (!askLang) Updater.showWhatsNew(this); // son görüleni kendisi tutar: kayıtlı durumdan açılsa da gösterir
         else if (askLang) Prefs.sp(this).edit().putInt("seenCode", Updater.currentCode(this)).apply();
         if (b == null && Prefs.b(this, Prefs.UPD_AUTO)) {
             Updater.check(this, new Updater.Result() {

@@ -20,10 +20,10 @@ public final class UpdatedReceiver extends BroadcastReceiver {
             android.content.SharedPreferences sp = Prefs.sp(c);
             long at = sp.getLong("selfUpdateAt", 0);
             boolean self = at > 0 && System.currentTimeMillis() - at < 15 * 60 * 1000L;
-            sp.edit().putString("justUpdated", v).putLong("selfUpdateAt", 0).apply();
+            sp.edit().putString("justUpdated", v).putLong("selfUpdateAt", 0).putBoolean("reopenPending", self).apply();
             Updater.cleanup(c);
             Intent open = new Intent(c, MainActivity.class);
-            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             open.putExtra("updated", v);
             notifyUpdated(c, v, open);
             Hub.get(c).announceUpdate();

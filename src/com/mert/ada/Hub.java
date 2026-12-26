@@ -126,6 +126,7 @@ final class Hub {
             window = new IslandWindow(s, type, this);
             windowOwner = s;
             window.applyVisibility();
+            announceUpdate(); // sürüm değiştiyse adada "güncellendi"
         } catch (Throwable t) {
             window = null;
             windowOwner = null;
@@ -329,6 +330,15 @@ final class Hub {
     }
 
     /** Hey Google / Gemini paneli açıkken adada Gemini halkası */
+    /** 0 Gemini penceresi yok, 1 tam ekran Gemini/Google uygulaması, 2 Hey Google paneli (ekranın bir kısmı) */
+    private int geminiWin;
+
+    void setGeminiWindow(int state, String pkg) {
+        if (state == geminiWin && (state == 0) == (live.get("geminiOverlay") == null)) return;
+        geminiWin = state;
+        updateGeminiOverlay(state > 0 ? pkg : null);
+    }
+
     private void updateGeminiOverlay(String pkg) {
         boolean on = pkg != null && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI) && Prefs.b(app, Prefs.GEM_OVERLAY);
         if (on) {
@@ -351,7 +361,6 @@ final class Hub {
     }
 
     void setForeground(String pkg) {
-        if (pkg != null && !pkg.equals("com.android.systemui")) updateGeminiOverlay(pkg);
         if (pkg == null || pkg.equals("com.android.systemui")) return; // panel ya da bilinmeyen: önceki geçerli
         if (pkg.equals(fgPkg)) return;
         fgPkg = pkg;
@@ -370,7 +379,7 @@ final class Hub {
         List<Act> l = new ArrayList<>();
         for (Act a : live.values()) {
             if (hiddenByForeground(a)) continue;
-            if (a.type == Act.GEMINI && "geminiOverlay".equals(a.key) && !micActive) continue; // Gemini paneli: dinlerken
+            if (a.type == Act.GEMINI && "geminiOverlay".equals(a.key) && geminiWin != 2 && !micActive) continue; // panel her zaman, tam ekran Gemini dinlerken
             if (a.type == Act.CALL && !Prefs.b(app, Prefs.F_CALL)) continue;
             if (a.type == Act.CALL && a.voip && !micActive) continue; // sesli görüşme: mikrofon açıkken
             if (a.type == Act.MIC && a.cam && (!Prefs.b(app, Prefs.F_CAM) || hasVisibleCall())) continue;
@@ -1687,13 +1696,26 @@ final class Hub {
 
     /** Güncellemeden sonra adada kısa duyuru: "Canlı Ada X sürümüne güncellendi" */
     void announceUpdate() {
-        final String v = Prefs.sp(app).getString("justUpdated", null);
-        if (v == null) return;
+        final SharedPreferences sp = Prefs.sp(app);
+        final int cur = Updater.currentCode(app);
+        int seen = sp.getInt("announcedCode", 0);
+        boolean flagged = sp.getString("justUpdated", null) != null; // güncelleme alıcısı çalıştı
+        if (!flagged && (seen == 0 || seen >= cur)) {
+            if (seen == 0) sp.edit().putInt("announcedCode", cur).apply(); // ilk çalıştırma: bundan sonraki güncellemeler duyurulur
+            return;
+        }
+        final String v = Updater.currentVersion(app);
         h.postDelayed(new Runnable() {
+            int tries;
+
             @Override
             public void run() {
-                if (window == null) return; // ada henüz yok: hizmet bağlanınca tekrar denenir
-                Prefs.sp(app).edit().remove("justUpdated").apply();
+                if (window == null) { // ada henüz yok: biraz sonra tekrar
+                    if (++tries < 10) h.postDelayed(this, 2000);
+                    return;
+                }
+                if (sp.getInt("announcedCode", 0) >= cur && sp.getString("justUpdated", null) == null) return; // başka yoldan duyuruldu
+                sp.edit().putInt("announcedCode", cur).remove("justUpdated").apply();
                 Act a = new Act(Act.NOTIF);
                 a.key = "updated";
                 a.pkg = app.getPackageName();

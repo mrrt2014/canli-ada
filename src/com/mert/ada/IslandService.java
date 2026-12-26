@@ -17,6 +17,17 @@ public class IslandService extends AccessibilityService {
         super.onServiceConnected();
         Hub.get(this).attachHost(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, true);
         Hub.get(this).announceUpdate();
+        // uygulamanın içinden güncellendiyse yeniden aç (erişilebilirlik hizmeti arka plandan açabilir)
+        android.content.SharedPreferences sp = Prefs.sp(this);
+        if (sp.getBoolean("reopenPending", false)) {
+            sp.edit().putBoolean("reopenPending", false).apply();
+            try {
+                Intent i = new Intent(this, MainActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(i);
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     @Override
@@ -25,6 +36,7 @@ public class IslandService extends AccessibilityService {
         if (t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && t != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return;
         Hub hub = Hub.get(this);
         hub.setForeground(foregroundPkg());
+        geminiWindow(hub);
         if (!Prefs.b(this, Prefs.F_HIDE_SHADE) || hub.locked()) {
             hub.setShadeOpen(false);
             return;
@@ -46,6 +58,34 @@ public class IslandService extends AccessibilityService {
         } catch (Throwable ignored) {
         }
         hub.setShadeOpen(open);
+    }
+
+    /**
+     * Hey Google / Gemini penceresi: etkin olmasa da, uygulama türünde olmasa da bütün pencerelere bakılır.
+     * Ekranın bir kısmını kaplıyorsa panel (2), tam ekransa uygulamanın kendisi (1).
+     */
+    private void geminiWindow(Hub hub) {
+        int state = 0;
+        String pkg = null;
+        try {
+            int screenH = getResources().getDisplayMetrics().heightPixels;
+            Rect b = new Rect();
+            for (AccessibilityWindowInfo w : getWindows()) {
+                android.view.accessibility.AccessibilityNodeInfo root = w.getRoot();
+                if (root == null) continue;
+                CharSequence p = root.getPackageName();
+                root.recycle();
+                if (p == null || !Hub.isGeminiPkg(p.toString())) continue;
+                w.getBoundsInScreen(b);
+                int s = (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || b.height() < screenH * 0.8f) ? 2 : 1;
+                if (s > state) {
+                    state = s;
+                    pkg = p.toString();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        hub.setGeminiWindow(state, pkg);
     }
 
     /** Önde açık uygulama (etkin uygulama penceresinin paketi) */

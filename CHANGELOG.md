@@ -1,5 +1,11 @@
 # Canlı Ada changelog
 
+## 4.51
+
+• Gemini ring fixed: the Hey Google panel is now found by checking every window (before, only the foreground app was checked, so the panel was never caught).
+• After an update the "updated" window shows reliably, the island notice is based on the version, and the app reopens by itself.
+• Updating asks for notification permission, and the install window says the scan can take a few minutes.
+
 ## 4.50
 
 • Wider 3D view for transit: the camera sits further back and higher.

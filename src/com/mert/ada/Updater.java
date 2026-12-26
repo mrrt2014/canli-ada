@@ -309,6 +309,11 @@ final class Updater {
         r.setDestinationInExternalFilesDir(a, Environment.DIRECTORY_DOWNLOADS, "CanliAda-" + version + ".apk");
         final long id = dm.enqueue(r);
         Prefs.sp(a).edit().putLong("selfUpdateAt", System.currentTimeMillis()).apply();
+        try { // "güncellendi" bildirimi için izin (Android 13+)
+            if (android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
+                a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 11);
+        } catch (Throwable ignored) {
+        }
         // ilerleme penceresi: indirme yüzdesi, sonra kurulum; uygulama kapanırken ne olduğu görünsün
         final AlertDialog dlg = new AlertDialog.Builder(a)
                 .setTitle(L.t("Canlı Ada ") + version)
@@ -339,7 +344,7 @@ final class Updater {
                     dlg.setMessage(L.t("İndiriliyor…") + " %" + Math.min(100, done * 100 / total));
                 if (st == DownloadManager.STATUS_SUCCESSFUL) {
                     if (dlg.isShowing())
-                        dlg.setMessage(L.t("Kuruluyor… Android onay isterse Güncelle'ye bas. Kurulum sırasında Canlı Ada birkaç saniyeliğine kapanır ve bitince kendiliğinden yeniden açılır."));
+                        dlg.setMessage(L.t("Kuruluyor… Android onay isterse Güncelle'ye bas. Android uygulamayı tararken bu birkaç dakika sürebilir. Sonunda Canlı Ada kısa bir süre kapanır, bitince kendiliğinden açılır ve güncellendiğini söyler."));
                     final Uri u = dm.getUriForDownloadedFile(id);
                     // kurulum oturumu arka planda hazırlanır; olmazsa Android'in kurulum ekranı açılır
                     new Thread(new Runnable() {
