@@ -22,7 +22,7 @@ final class Act {
     int color;             // vurgu rengi
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
     boolean lowRing;
-    int travel;
+    int travel, transitKind = -1; // toplu taşıma aracı: 0 otobüs, 1 metrobüs, 2 tramvay, 3 metro, 4 tren, 5 vapur
     boolean navAsking, navAnswered; // navigasyon başında "nasıl gidiyorsun?" sorusu
     float navLastM = -1, navSpeed; long navMoveAt; String navLastTitle; // navigasyon yolculuk tarzı: 0 araba, 1 yürüyüş, 2 bisiklet, 3 toplu taşıma
     boolean geminiLive, screenShare; // Gemini Live açık / ekran paylaşımında

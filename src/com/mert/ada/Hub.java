@@ -2569,6 +2569,9 @@ final class Hub {
             int tm = navTravel(title + " " + text + " " + sub + " " + big);
             if (tm < 0) tm = etaTravel(sub, text, big, title); // kelime yoksa: varış süresi ve kalan yoldan hız
             if (tm >= 0) a.travel = tm; // bulunamazsa önceki tarz kalır
+            int tk = transitKind(title + " " + text + " " + sub + " " + big);
+            if (tk >= 0) a.transitKind = tk;
+            if (tk >= 0 && tm < 0) a.travel = 3; // araç adı geçtiyse toplu taşıma
             // hareket: mesafe ya da sıradaki dönüş değişince gidiyoruz; mesafeden hız tahmini
             long nowM = SystemClock.uptimeMillis();
             float mm = NavScene.meters(a.side);
@@ -3404,6 +3407,18 @@ final class Hub {
             if (v < 2.4f) return 1; // saatte 8,6 km'den yavaş: yürüyüş
             return -1;
         }
+        return -1;
+    }
+
+    /** Toplu taşıma aracı (tr, en, de, es, fr): -1 bilinmiyor */
+    static int transitKind(String s) {
+        s = " " + s.toLowerCase(new java.util.Locale("tr")) + " ";
+        if (has(s, "vapur", "feribot", "iskele", "deniz otobüs", "ferry", "boat", "pier", "fähre", "schiff", "ferri", "barco", "bateau", "navette fluviale", "embarcadère")) return 5;
+        if (has(s, "metrobüs", "metrobus", "brt")) return 1;
+        if (has(s, "marmaray", "banliyö", "tren", "train", "rail", "s-bahn", "regionalbahn", "zug", "cercanías", "tren ", "ter ", "rer ", "intercity")) return 4;
+        if (has(s, "tramvay", "tram", "straßenbahn", "tranvía", "tramway")) return 2;
+        if (has(s, "metro", "subway", "underground", "u-bahn", "métro", " m1", " m2", " m3", " m4", " m5", " m6", " m7", " m8", " m9", " m10", " m11")) return 3;
+        if (has(s, "otobüs", "dolmuş", "minibüs", " bus ", "bus ", "autobus", "autobús", "omnibus", " bus,", "coach")) return 0;
         return -1;
     }
 

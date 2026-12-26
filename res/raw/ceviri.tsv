@@ -209,6 +209,13 @@ Araba rengi	Car color	Autofarbe	Color del coche	Couleur de la voiture
 Kıyafet rengi	Clothes color	Kleidungsfarbe	Color de la ropa	Couleur des vêtements
 Bisiklet rengi	Bike color	Fahrradfarbe	Color de la bici	Couleur du vélo
 Araç rengi	Vehicle color	Fahrzeugfarbe	Color del vehículo	Couleur du véhicule
+Metrobüs	Metrobus	Metrobus	Metrobús	Métrobus
+Metro	Metro	U-Bahn	Metro	Métro
+Tren / Marmaray	Train	Zug	Tren	Train
+Vapur	Ferry	Fähre	Ferri	Ferry
+Oto: araç bildirimden anlaşılır (otobüs, metrobüs, tramvay, metro, tren, vapur). Denemede araçlar sırayla gösterilir.	Auto: the vehicle is read from the notification (bus, metrobus, tram, metro, train, ferry). The preview shows them in turn.	Auto: Das Fahrzeug wird aus der Benachrichtigung erkannt (Bus, Metrobus, Straßenbahn, U-Bahn, Zug, Fähre). Die Vorschau zeigt sie nacheinander.	Auto: el vehículo se lee de la notificación (autobús, metrobús, tranvía, metro, tren, ferri). La vista previa los muestra por turnos.	Auto : le véhicule est lu dans la notification (bus, métrobus, tram, métro, train, ferry). L'aperçu les montre tour à tour.
+ rengi	 color	 – Farbe	: color	 : couleur
+Ok rengi	Arrow color	Pfeilfarbe	Color de la flecha	Couleur de la flèche
 Ortam (Oto seçiliyken)	Scene (when Auto is on)	Umgebung (bei Auto)	Entorno (con Auto)	Décor (en Auto)
 Yol rengi (patika)	Path color	Wegfarbe	Color del camino	Couleur du chemin
 Yol rengi	Road color	Straßenfarbe	Color de la carretera	Couleur de la route

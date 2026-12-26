@@ -271,12 +271,28 @@ public class MainActivity extends Activity {
                 String[] colLbl = {L.t("Araba rengi"), L.t("Kıyafet rengi"), L.t("Bisiklet rengi"), L.t("Araç rengi")};
                 int[][] roads = {{0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}, {0xFF8A7A5E, 0xFF6E6A62, 0xFFB09C7A, 0xFF5A5E68, 0xFF3A3D46},
                         {0xFF7A3B32, 0xFF2E5A3A, 0xFF3A3D46, 0xFF26324A, 0xFF5A5E68}, {0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}};
+                String[] kinds = {L.t("Otobüs"), L.t("Metrobüs"), L.t("Tramvay"), L.t("Metro"), L.t("Tren / Marmaray"), L.t("Vapur")};
                 for (int k = 0; k < 4; k++) {
                     LinearLayout g = fold(tv, tNames[k], k);
-                    g.addView(label(shapeLbl[k]));
-                    g.addView(segment(Prefs.navKey(Prefs.NAV_CAR, k), shapes[k]));
-                    g.addView(label(colLbl[k]));
-                    g.addView(swatches(Prefs.navKey(Prefs.NAV_CAR_COLOR, k), pal));
+                    if (k == 3) { // toplu taşıma: araç ve her aracın kendi rengi
+                        g.addView(label(L.t("Araç")));
+                        g.addView(segment(Prefs.NAV_TKIND, new String[]{L.t("Oto"), kinds[0], kinds[1], kinds[2], kinds[3], kinds[4], kinds[5], L.t("Ok")}, 4));
+                        TextView tk = text(L.t("Oto: araç bildirimden anlaşılır (otobüs, metrobüs, tramvay, metro, tren, vapur). Denemede araçlar sırayla gösterilir."), 12, SUB, false);
+                        tk.setPadding(0, dp(4), 0, dp(2));
+                        g.addView(tk);
+                        int[] tpal = {0xFFFFD23F, 0xFFE53935, 0xFF2E8BFF, 0xFFD0D4DC, 0xFFFFFFFF, 0xFF1E1F24, 0xFF34C759, 0xFFFF8A3D, 0xFF9C6BFF, 0xFF0E5FA8};
+                        for (int q = 0; q < 6; q++) {
+                            g.addView(label(kinds[q] + L.t(" rengi")));
+                            g.addView(swatches(Prefs.NAV_TCOL + q, tpal));
+                        }
+                        g.addView(label(L.t("Ok rengi")));
+                        g.addView(swatches(Prefs.navKey(Prefs.NAV_CAR_COLOR, k), pal));
+                    } else {
+                        g.addView(label(shapeLbl[k]));
+                        g.addView(segment(Prefs.navKey(Prefs.NAV_CAR, k), shapes[k]));
+                        g.addView(label(colLbl[k]));
+                        g.addView(swatches(Prefs.navKey(Prefs.NAV_CAR_COLOR, k), pal));
+                    }
                     g.addView(label(L.t("Ortam (Oto seçiliyken)")));
                     g.addView(segment(Prefs.navKey(Prefs.NAV_ENV, k), envs, 3));
                     g.addView(label(k == 1 ? L.t("Yol rengi (patika)") : L.t("Yol rengi")));
@@ -751,7 +767,8 @@ public class MainActivity extends Activity {
                 return new String[]{Prefs.NAV_PIN, Prefs.NAV_NOTIF, Prefs.NAV_3D, Prefs.NAV_ENV_G, Prefs.NAV_TRAVEL,
                         Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD,
                         "navCar1", "navCarColor1", "navEnv1", "navRoad1", "navCar2", "navCarColor2", "navEnv2", "navRoad2",
-                        "navCar3", "navCarColor3", "navEnv3", "navRoad3"};
+                        "navCar3", "navCarColor3", "navEnv3", "navRoad3", Prefs.NAV_TKIND,
+                        "navTCol0", "navTCol1", "navTCol2", "navTCol3", "navTCol4", "navTCol5"};
             case Prefs.F_MIC:
                 return new String[]{Prefs.MIC_PULSE};
             case Prefs.F_RINGER:

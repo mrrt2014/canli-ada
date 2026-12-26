@@ -68,7 +68,8 @@ final class IslandView extends View {
     private int gemStyle, gemSpeed = 100;
     private boolean gemGlow = true, gemDrawIn = true, gemShareText = true;
     private final int[] navShapeM = new int[4], navColM = new int[4], navEnvM = new int[4], navRoadM = new int[4];
-    private int navEnvG, navTravelPref;
+    private int navEnvG, navTravelPref, navTKind;
+    private final int[] navTCol = new int[6];
     private float navDist, navVis;
     private long navFrameAt;
     private int chargeColor, sfColor;
@@ -313,6 +314,8 @@ final class IslandView extends View {
             navRoadM[k] = Prefs.i(c, Prefs.navKey(Prefs.NAV_ROAD, k));
         }
         navEnvG = Prefs.i(c, Prefs.NAV_ENV_G);
+        navTKind = Prefs.i(c, Prefs.NAV_TKIND);
+        for (int k = 0; k < 6; k++) navTCol[k] = Prefs.i(c, Prefs.NAV_TCOL + k);
         navTravelPref = Prefs.i(c, Prefs.NAV_TRAVEL);
         cRingPct = Prefs.b(c, Prefs.CRING_PCT);
     }
@@ -1912,8 +1915,16 @@ final class IslandView extends View {
             navFrameAt = t;
             navVis += (target - navVis) * Math.min(1f, fdt * 2.2f);
             navDist += navVis * fdt;
+            int shape = navShapeM[tm], vcol = navColM[tm];
+            if (tm == NavScene.T_TRANSIT) {
+                // araç: ayardan sabit ya da bildirimden; denemede Oto iken araçlar sırayla gösterilir
+                int kind = navTKind >= 1 && navTKind <= 7 ? navTKind - 1
+                        : demo ? (int) ((t / 3000) % 6) : (m.transitKind >= 0 ? m.transitKind : 0);
+                shape = kind;
+                vcol = kind < 6 ? navTCol[kind] : navColM[tm];
+            }
             NavScene.draw(c, tmp, 14 * d, t, NavScene.direction(m.title, m.text), NavScene.meters(m.side),
-                    navColM[tm], navShapeM[tm], env, navRoadM[tm], col, d, tm, navDist, Math.min(1f, navVis / base));
+                    vcol, shape, env, navRoadM[tm], col, d, tm, navDist, Math.min(1f, navVis / base));
             y += 128 * d;
         }
         actionRow(c, m, r, y, col, hits, false);

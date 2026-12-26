@@ -25,7 +25,7 @@ final class Prefs {
     static final String NOTIF_SEC = "notifSec";
     // Özellikler
     static final String F_NOTIF = "fNotif", F_MEDIA = "fMedia", F_CHARGE = "fCharge", F_CHARGE_STAY = "fChargeStay",
-            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_HIDE_FG = "fHideFg", F_NAV = "fNav", F_GEMINI = "fGemini", GEM_STYLE = "gemStyle", GEM_SPEED = "gemSpeed", GEM_GLOW = "gemGlow", GEM_DRAWIN = "gemDrawIn", GEM_SHARE_TEXT = "gemShareText", GEM_OVERLAY = "gemOverlay", GEM_LIVE = "gemLive", GEM_TAP = "gemTap", NAV_PIN = "navPin", NAV_NOTIF = "navNotif", NAV_3D = "nav3d", NAV_CAR = "navCar", NAV_CAR_COLOR = "navCarColor", NAV_ENV = "navEnv", NAV_ROAD = "navRoad", NAV_ENV_G = "navEnvG", NAV_TRAVEL = "navTravel", F_CALL = "fCall", F_PROGRESS = "fProgress",
+            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_HIDE_FG = "fHideFg", F_NAV = "fNav", F_GEMINI = "fGemini", GEM_STYLE = "gemStyle", GEM_SPEED = "gemSpeed", GEM_GLOW = "gemGlow", GEM_DRAWIN = "gemDrawIn", GEM_SHARE_TEXT = "gemShareText", GEM_OVERLAY = "gemOverlay", GEM_LIVE = "gemLive", GEM_TAP = "gemTap", NAV_PIN = "navPin", NAV_NOTIF = "navNotif", NAV_3D = "nav3d", NAV_CAR = "navCar", NAV_CAR_COLOR = "navCarColor", NAV_ENV = "navEnv", NAV_ROAD = "navRoad", NAV_ENV_G = "navEnvG", NAV_TRAVEL = "navTravel", NAV_TKIND = "navTKind", NAV_TCOL = "navTCol", F_CALL = "fCall", F_PROGRESS = "fProgress",
             F_AUDIO = "fAudio", F_UNLOCK = "fUnlock", F_VOLUME = "fVolume", F_IDLE_TAP = "fIdleTap",
             F_LOCK = "fLock", F_LANDSCAPE = "fLandscape", F_SWIPE_CLEAR = "fSwipeClear", F_ONGOING = "fOngoing",
             F_PRIVATE = "fPrivate", ENABLED = "enabled",
@@ -173,6 +173,11 @@ final class Prefs {
     }
 
     static int defInt(String k) {
+        if (k.startsWith(NAV_TCOL) && k.length() == NAV_TCOL.length() + 1) { // toplu taşıma araçlarının renkleri
+            int[] def = {0xFFFFD23F, 0xFFE53935, 0xFF2E8BFF, 0xFFD0D4DC, 0xFFFFFFFF, 0xFFFFFFFF};
+            int m = k.charAt(k.length() - 1) - '0';
+            return m >= 0 && m < def.length ? def[m] : 0xFFFFD23F;
+        }
         if (k.length() > 6 && k.startsWith("nav") && Character.isDigit(k.charAt(k.length() - 1))) {
             int m = k.charAt(k.length() - 1) - '0';
             String b = k.substring(0, k.length() - 1);

@@ -1,13 +1,13 @@
 {
-  "versionCode": 84,
-  "versionName": "4.49",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.49.apk",
-  "notes": "• Travel mode in navigation is Auto by default again: no question at the start (you can still pick \"Ask first\" on the page).\n• Transit is recognised better: clues like bus, metro, ferry, stop, line, platform, board and get off.",
+  "versionCode": 85,
+  "versionName": "4.50",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.50.apk",
+  "notes": "• Wider 3D view for transit: the camera sits further back and higher.\n• Transit vehicles are separate now: bus, metrobus, tram, metro, train and ferry. The vehicle is read from the notification or picked by hand, and each one has its own color.\n• Rails and sleepers for metro and train, sea and wake for the ferry.\n• Mode and vehicle clues work in Turkish, English, German, Spanish and French notifications.",
   "changes": {
-    "tr": "• Navigasyonda yolculuk tarzı varsayılan olarak yine Oto: başta soru çıkmıyor (istersen sayfadan \"Önce sor\"u seçebilirsin).\n• Toplu taşıma daha iyi anlaşılıyor: otobüs, metrobüs, Marmaray, vapur, durak, hat, peron, binin/inin gibi ipuçları.",
-    "en": "• Travel mode in navigation is Auto by default again: no question at the start (you can still pick \"Ask first\" on the page).\n• Transit is recognised better: clues like bus, metro, ferry, stop, line, platform, board and get off.",
-    "de": "• Die Fortbewegungsart ist in der Navigation wieder standardmäßig Auto: keine Frage zu Beginn („Erst fragen“ bleibt wählbar).\n• ÖPNV wird besser erkannt: Hinweise wie Bus, U-Bahn, Fähre, Haltestelle, Linie, Bahnsteig, einsteigen und aussteigen.",
-    "es": "• El modo de viaje vuelve a ser Auto por defecto: sin pregunta al empezar (puedes elegir \"Preguntar\" en la página).\n• El transporte público se reconoce mejor: pistas como autobús, metro, ferri, parada, línea, andén, subir y bajar.",
-    "fr": "• Le mode de déplacement est de nouveau Auto par défaut : pas de question au départ (« Demander » reste au choix).\n• Les transports en commun sont mieux reconnus : indices comme bus, métro, ferry, arrêt, ligne, quai, monter et descendre."
+    "tr": "• Toplu taşımada 3B kamera daha geride ve yukarıda, açı daha geniş.\n• Toplu taşıma araçları ayrıldı: otobüs, metrobüs, tramvay, metro, tren/Marmaray ve vapur. Araç bildirimden anlaşılır ya da elle seçilir; her aracın rengi ayrı seçilebilir.\n• Metro ve trende raylar ve traversler, vapurda deniz ve köpük izi.\n• Araç ve tarz ipuçları Türkçe, İngilizce, Almanca, İspanyolca ve Fransızca bildirimlerde çalışıyor.",
+    "en": "• Wider 3D view for transit: the camera sits further back and higher.\n• Transit vehicles are separate now: bus, metrobus, tram, metro, train and ferry. The vehicle is read from the notification or picked by hand, and each one has its own color.\n• Rails and sleepers for metro and train, sea and wake for the ferry.\n• Mode and vehicle clues work in Turkish, English, German, Spanish and French notifications.",
+    "de": "• Breitere 3D-Ansicht im ÖPNV: Die Kamera sitzt weiter hinten und höher.\n• ÖPNV-Fahrzeuge sind jetzt getrennt: Bus, Metrobus, Straßenbahn, U-Bahn, Zug und Fähre. Das Fahrzeug wird aus der Benachrichtigung erkannt oder selbst gewählt, jedes hat eine eigene Farbe.\n• Schienen und Schwellen bei U-Bahn und Zug, Meer und Kielwasser bei der Fähre.\n• Hinweise auf Art und Fahrzeug funktionieren in türkischen, englischen, deutschen, spanischen und französischen Benachrichtigungen.",
+    "es": "• Vista 3D más amplia en transporte público: la cámara está más atrás y más alta.\n• Los vehículos van por separado: autobús, metrobús, tranvía, metro, tren y ferri. El vehículo se lee de la notificación o se elige a mano, y cada uno tiene su color.\n• Vías y traviesas para metro y tren, mar y estela para el ferri.\n• Las pistas de modo y vehículo funcionan en notificaciones en turco, inglés, alemán, español y francés.",
+    "fr": "• Vue 3D plus large en transports en commun : la caméra est plus en arrière et plus haut.\n• Les véhicules sont séparés : bus, métrobus, tram, métro, train et ferry. Le véhicule est lu dans la notification ou choisi à la main, et chacun a sa couleur.\n• Rails et traverses pour le métro et le train, mer et sillage pour le ferry.\n• Les indices de mode et de véhicule marchent avec des notifications en turc, anglais, allemand, espagnol et français."
   }
 }

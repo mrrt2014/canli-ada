@@ -1,5 +1,12 @@
 # Canlı Ada changelog
 
+## 4.50
+
+• Wider 3D view for transit: the camera sits further back and higher.
+• Transit vehicles are separate now: bus, metrobus, tram, metro, train and ferry. The vehicle is read from the notification or picked by hand, and each one has its own color.
+• Rails and sleepers for metro and train, sea and wake for the ferry.
+• Mode and vehicle clues work in Turkish, English, German, Spanish and French notifications.
+
 ## 4.49
 
 • Travel mode in navigation is Auto by default again: no question at the start (you can still pick "Ask first" on the page).
