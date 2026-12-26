@@ -177,17 +177,36 @@ Altında	Below	Darunter	Debajo	En dessous
 Sağda biriksin	Stack on the right	Rechts sammeln	Acumular a la derecha	Empiler à droite
 Üstüne gelsin	On top	Darüber	Encima	Par-dessus
 Altında: bildirim navigasyonun altında küçük bir şerit olarak çıkar. Sağda biriksin: adanın sağında bir sayaç birikir, dokununca en son bildirim gösterilir, basılı tutunca temizlenir.	Below: the notification shows as a small strip under the navigation. Stack on the right: a counter builds up to the right of the island; tap it to see the latest notification, hold to clear.	Darunter: die Benachrichtigung erscheint als kleiner Streifen unter der Navigation. Rechts sammeln: rechts neben der Insel wächst ein Zähler; Tippen zeigt die neueste Benachrichtigung, Halten leert ihn.	Debajo: la notificación aparece como una franja pequeña bajo la navegación. Acumular a la derecha: a la derecha de la isla se acumula un contador; tócalo para ver la última notificación, mantén pulsado para borrarlo.	En dessous : la notification s'affiche en petite bande sous la navigation. Empiler à droite : un compteur s'accumule à droite de l'île ; touche-le pour voir la dernière notification, maintiens pour le vider.
-Araba	Car	Auto	Coche	Voiture
-Sedan	Sedan	Limousine	Sedán	Berline
-SUV	SUV	SUV	SUV	SUV
-Spor	Sport	Sport	Deportivo	Sport
-Ok	Arrow	Pfeil	Flecha	Flèche
-Araba rengi	Car color	Autofarbe	Color del coche	Couleur de la voiture
 Ortam	Scene	Umgebung	Entorno	Ambiance
+Oto	Auto	Auto	Auto	Auto
 Gece	Night	Nacht	Noche	Nuit
 Gündüz	Day	Tag	Día	Jour
 Gün batımı	Sunset	Sonnenuntergang	Atardecer	Coucher de soleil
 Şehir	City	Stadt	Ciudad	Ville
+Park	Park	Park	Parque	Parc
+Oto: ortam yolculuk tarzına göre değişir, her tarzın ortamını aşağıdan seçersin. Diğerleri bütün tarzlarda aynı ortamı kullanır.	Auto: the scene changes with the travel mode; pick each mode's scene below. The others use the same scene for every mode.	Auto: Die Umgebung wechselt mit der Fortbewegungsart; die Umgebung jeder Art wählst du unten. Die anderen nutzen für alle Arten dieselbe Umgebung.	Auto: el entorno cambia según el modo de viaje; elige el entorno de cada modo abajo. Los demás usan el mismo entorno para todos.	Auto : le décor change selon le mode de déplacement ; choisis celui de chaque mode plus bas. Les autres utilisent le même décor pour tous.
+Yolculuk tarzları	Travel modes	Fortbewegungsarten	Modos de viaje	Modes de déplacement
+Yolculuk tarzı	Travel mode	Fortbewegungsart	Modo de viaje	Mode de déplacement
+Araba	Car	Auto	Coche	Voiture
+Yürüyüş	Walking	Zu Fuß	A pie	À pied
+Bisiklet	Bike	Fahrrad	Bici	Vélo
+Toplu taşıma	Transit	ÖPNV	Transporte público	Transports en commun
+Oto: tarz navigasyon uygulamasının bildiriminden anlaşılır. Yanlış anlaşılırsa buradan sabitleyebilirsin. Başlığa dokununca o tarzın ayarları açılır.	Auto: the mode is read from the navigation app's notification. If it gets it wrong, you can fix it here. Tap a heading to open that mode's settings.	Auto: Die Art wird aus der Benachrichtigung der Navi-App erkannt. Liegt sie falsch, kannst du sie hier festlegen. Tippe auf eine Überschrift, um ihre Einstellungen zu öffnen.	Auto: el modo se lee de la notificación de la app de navegación. Si se equivoca, puedes fijarlo aquí. Toca un título para abrir sus ajustes.	Auto : le mode est lu dans la notification de l'app de navigation. S'il se trompe, tu peux le fixer ici. Touche un titre pour ouvrir ses réglages.
+Sedan	Sedan	Limousine	Sedán	Berline
+SUV	SUV	SUV	SUV	SUV
+Spor	Sport	Sport	Deportivo	Sport
+Ok	Arrow	Pfeil	Flecha	Flèche
+Yürüyen kişi	Walker	Fußgänger	Peatón	Piéton
+Bisikletli	Cyclist	Radfahrer	Ciclista	Cycliste
+Otobüs	Bus	Bus	Autobús	Bus
+Tramvay	Tram	Straßenbahn	Tranvía	Tram
+Araç	Vehicle	Fahrzeug	Vehículo	Véhicule
+Araba rengi	Car color	Autofarbe	Color del coche	Couleur de la voiture
+Kıyafet rengi	Clothes color	Kleidungsfarbe	Color de la ropa	Couleur des vêtements
+Bisiklet rengi	Bike color	Fahrradfarbe	Color de la bici	Couleur du vélo
+Araç rengi	Vehicle color	Fahrzeugfarbe	Color del vehículo	Couleur du véhicule
+Ortam (Oto seçiliyken)	Scene (when Auto is on)	Umgebung (bei Auto)	Entorno (con Auto)	Décor (en Auto)
+Yol rengi (patika)	Path color	Wegfarbe	Color del camino	Couleur du chemin
 Yol rengi	Road color	Straßenfarbe	Color de la carretera	Couleur de la route
 Hey Google ya da Gemini açılınca ve Gemini Live sürerken kameranın etrafında Google renklerinde bir halka tepeden başlayıp kendini çizer, renkleri yer yer akıp değişir. Dokununca Gemini açılır. Basılı tutunca kart açılır: solda mikrofon, ortada bitir, sağda ekran paylaşımı. Ekran paylaşımı sürerken adada yazar. Bitir ve ekran paylaşımı için Gemini kendi düğmesini vermiyorsa Gemini açılır; mikrofon düğmesi o zaman telefonun mikrofonunu kapatıp açar. Erişilebilirlik ve bildirim erişimi açık olmalı.	When Hey Google or Gemini opens and during Gemini Live, a ring in Google colors draws itself around the camera from the top, and its colors flow and change in places. Tap to open Gemini. Hold to open the card: microphone on the left, end in the middle, screen sharing on the right. While the screen is shared, the island says so. If Gemini doesn't offer its own button for ending or screen sharing, Gemini opens instead; the microphone button then mutes and unmutes the phone's microphone. Accessibility and notification access must be on.	Wenn Hey Google oder Gemini startet und während Gemini Live zeichnet sich ein Ring in Google-Farben von oben um die Kamera, seine Farben fließen und wechseln stellenweise. Tippen öffnet Gemini. Halten öffnet die Karte: links Mikrofon, in der Mitte Beenden, rechts Bildschirmfreigabe. Während der Freigabe zeigt die Insel das an. Bietet Gemini keine eigene Taste zum Beenden oder Freigeben, öffnet sich Gemini; die Mikrofontaste schaltet dann das Telefonmikrofon stumm und wieder an. Bedienungshilfe und Benachrichtigungszugriff müssen an sein.	Al abrir Hey Google o Gemini y durante Gemini Live, un anillo con los colores de Google se dibuja alrededor de la cámara desde arriba y sus colores fluyen y cambian por zonas. Toca para abrir Gemini. Mantén pulsado para la tarjeta: micrófono a la izquierda, finalizar en el centro, compartir pantalla a la derecha. Mientras compartes pantalla, la isla lo indica. Si Gemini no ofrece su propio botón para finalizar o compartir, se abre Gemini; el botón de micrófono silencia y reactiva el micrófono del teléfono. La accesibilidad y el acceso a notificaciones deben estar activados.	Quand Hey Google ou Gemini s'ouvre et pendant Gemini Live, un anneau aux couleurs de Google se dessine autour de la caméra depuis le haut, et ses couleurs coulent et changent par endroits. Touche pour ouvrir Gemini. Maintiens pour la carte : micro à gauche, terminer au centre, partage d'écran à droite. Pendant le partage d'écran, l'île l'indique. Si Gemini ne fournit pas son propre bouton pour terminer ou partager, Gemini s'ouvre ; le bouton micro coupe et rétablit alors le micro du téléphone. L'accessibilité et l'accès aux notifications doivent être activés.
 Halka renkleri	Ring colors	Ringfarben	Colores del anillo	Couleurs de l'anneau

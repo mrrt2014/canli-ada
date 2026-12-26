@@ -1,5 +1,13 @@
 # Canlı Ada changelog
 
+## 4.45
+
+• Travel modes in navigation: car, walking, bike and transit. The mode is read from the notification, or you can fix it.
+• Auto scene: the scene changes with the travel mode. New Park scene.
+• Each mode has its own settings (look, color, scene, road color) that fold open when you tap the heading.
+• Walker, cyclist, bus and tram models.
+• The scene stops when you stop: if the distance doesn't change for a while, the road and trees slow down and stop, and flow again when you move.
+
 ## 4.44
 
 • Gemini's small view is now just the ring around the camera; the long empty black pill is gone.

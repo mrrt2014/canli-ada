@@ -2533,6 +2533,24 @@ final class Hub {
             a.side = navDistance(title, text);
             String sub = str(ex.getCharSequence(Notification.EXTRA_SUB_TEXT));
             if (!sub.isEmpty()) a.text = a.text.isEmpty() ? sub : a.text + "\n" + sub;
+            int tm = navTravel(title + " " + text + " " + sub + " " + str(ex.getCharSequence(Notification.EXTRA_BIG_TEXT)));
+            if (tm >= 0) a.travel = tm; // bulunamazsa önceki tarz kalır
+            // hareket: mesafe ya da sıradaki dönüş değişince gidiyoruz; mesafeden hız tahmini
+            long nowM = SystemClock.uptimeMillis();
+            float mm = NavScene.meters(a.side);
+            if (a.navMoveAt == 0) a.navMoveAt = nowM;
+            if (mm >= 0 && a.navLastM >= 0 && mm != a.navLastM) {
+                float dt = (nowM - a.navMoveAt) / 1000f;
+                if (mm < a.navLastM && dt > 0.3f) {
+                    float inst = Math.min(60f, (a.navLastM - mm) / dt);
+                    a.navSpeed = a.navSpeed <= 0 ? inst : a.navSpeed * 0.6f + inst * 0.4f;
+                }
+                a.navMoveAt = nowM;
+            } else if (a.navLastTitle != null && !a.navLastTitle.equals(a.title)) {
+                a.navMoveAt = nowM;
+            }
+            if (mm >= 0) a.navLastM = mm;
+            a.navLastTitle = a.title;
             a.priority = 37; // navigasyon önde: müzik ve diğerlerinin önünde, aramaların arkasında
             live.put(key, a);
             refresh();
@@ -3160,6 +3178,7 @@ final class Hub {
                 na.title = L.t("300 m sonra sağa dön");
                 na.text = L.t("Deneme Caddesi") + "\n" + L.t("12 dk · 4,5 km");
                 na.side = "300 m";
+                na.travel = demoTravel;
                 na.priority = 37;
                 na.since = SystemClock.uptimeMillis();
                 live.put(k, na);
@@ -3280,6 +3299,38 @@ final class Hub {
     }
 
     /** Ayar değişince o özelliği adada göster: süren deneme varsa kapatmaz, yeniden çizer */
+    private int demoTravel;
+
+    /** Navigasyon sayfasında bir yolculuk tarzının ayarları açılınca deneme o tarzla büyük kartta görünür */
+    void demoNavMode(int m) {
+        demoTravel = m;
+        Act a = live.get("demoNav");
+        if (a == null) {
+            demo(Act.NAV);
+            a = live.get("demoNav");
+        }
+        if (a == null) return;
+        a.travel = m;
+        if (!"demoNav".equals(expandedKey)) longPress(a);
+        refresh();
+    }
+
+    /** Bildirim yazısından yolculuk tarzı: -1 bilinmiyor */
+    static int navTravel(String s) {
+        s = s.toLowerCase(new java.util.Locale("tr"));
+        if (has(s, "bisiklet", "bike", "cycl", "fahrrad", "bici", "vélo", " velo")) return 2;
+        if (has(s, "otobüs", "metro", "tramvay", "tren", "vapur", "durak", "aktarma", "istasyon", " bus ", "bus ", "train", "tram",
+                "subway", "transit", "board ", "get off", "station", "haltestelle", "bahn", "autobús", "parada", "arrêt", "gare", "métro")) return 3;
+        if (has(s, "yürü", "yaya", "walk", "zu fuß", "gehen sie", "caminar", "camina", "a pie", "marche", "à pied", "marchez")) return 1;
+        if (has(s, "sür", "drive", "fahren", "conduc", "conduis", "otoyol", "highway", "autobahn")) return 0;
+        return -1;
+    }
+
+    private static boolean has(String s, String... ws) {
+        for (String w : ws) if (s.contains(w)) return true;
+        return false;
+    }
+
     void demoShow(int type) {
         boolean running = false;
         switch (type) {

@@ -20,7 +20,22 @@ final class NavScene {
     private NavScene() {}
 
     static final int CAR_SEDAN = 0, CAR_SUV = 1, CAR_SPORT = 2, CAR_ARROW = 3;
-    static final int ENV_NIGHT = 0, ENV_DAY = 1, ENV_SUNSET = 2, ENV_CITY = 3;
+    static final int ENV_NIGHT = 0, ENV_DAY = 1, ENV_SUNSET = 2, ENV_CITY = 3, ENV_PARK = 4;
+    static final int T_CAR = 0, T_WALK = 1, T_BIKE = 2, T_TRANSIT = 3;
+
+    /** Yolculuk tarzının görünen hızı (m/sn) */
+    static float modeSpeed(int mode) {
+        switch (mode) {
+            case T_WALK: return 3.5f;
+            case T_BIKE: return 7f;
+            case T_TRANSIT: return 9f;
+            default: return 11f;
+        }
+    }
+
+    private static boolean dayLike(int env) {
+        return env == ENV_DAY || env == ENV_PARK;
+    }
 
     private static final Paint F = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path P = new Path();
@@ -102,8 +117,9 @@ final class NavScene {
         }
     }
 
+    /** dist: gidilen yol (m), duruyorken artmaz; move: 0 duruyor .. 1 gidiyor */
     static void draw(Canvas c, RectF r, float rad, long t, int dir, float meters, int carColor, int carShape, int env,
-                     int roadColor, int routeColor, float d) {
+                     int roadColor, int routeColor, float d, int mode, float dist, float move) {
         int sv = c.save();
         P.reset();
         P.addRoundRect(r, rad, rad, Path.Direction.CW);
@@ -133,7 +149,7 @@ final class NavScene {
         }
 
         polys.clear();
-        float travel = (t / 1000f) * 11f; // 11 m/sn ileri gidiyoruz: dünya arabaya doğru (z küçülerek) akar
+        float travel = dist; // ileri gidiyoruz: dünya arabaya doğru (z küçülerek) akar; dururken akış da durur
         float dash = 8f;
         float off = travel % dash;
         float zt = meters < 0 ? 45f : Math.max(10f, Math.min(80f, 6f + meters / 6f));
@@ -148,13 +164,26 @@ final class NavScene {
                 ground(new float[][]{{xa, 0, zt - HW}, {xb, 0, zt - HW}, {xb, 0, zt + HW}, {xa, 0, zt + HW}}, roadColor);
             }
         }
-        for (float z = -8f; z < 130f; z += 6f) {
+        boolean marks = mode != T_WALK; // yürüyüş yolunda şerit çizgisi yok
+        if (mode == T_TRANSIT && carShape == 1) { // tramvay rayları
+            for (float z = -8f; z < 130f; z += 6f) {
+                stripe(XR - 0.72f, z, z + 6.05f, 0.05f, 0xFFA9AFBA);
+                stripe(XR + 0.72f, z, z + 6.05f, 0.05f, 0xFFA9AFBA);
+            }
+        }
+        if (!marks) {
+            for (float z = -8f; z < 130f; z += 6f) {
+                stripe(-HW + 0.1f, z, z + 6.05f, 0.1f, 0x55FFFFFF);
+                stripe(HW - 0.1f, z, z + 6.05f, 0.1f, 0x55FFFFFF);
+            }
+        }
+        for (float z = -8f; marks && z < 130f; z += 6f) {
             boolean inX = side && z + 6f > zt - HW && z < zt + HW;
             if (!(inX && dir == -1)) stripe(-HW + 0.15f, z, z + 6.05f, 0.12f, 0xDDFFFFFF);
             if (!(inX && dir == 1)) stripe(HW - 0.15f, z, z + 6.05f, 0.12f, 0xDDFFFFFF);
         }
         // orta kesikli çizgi: ileri gittikçe çizgiler arabaya yaklaşır
-        for (float z = -8f + dash - off; z < 130f; z += dash) {
+        for (float z = -8f + dash - off; marks && z < 130f; z += dash) {
             if (side && z + 3.5f > zt - HW && z < zt + HW) continue;
             stripe(0, z, z + 3.5f, 0.13f, 0xEEFFFFFF);
         }
@@ -185,6 +214,7 @@ final class NavScene {
                 if (side && s == dir && z > zt - HW - 2 && z < zt + HW + 2) continue; // kavşağın yolunu kapatmasın
                 switch (env) {
                     case ENV_DAY: tree(x + s, z); break;
+                    case ENV_PARK: tree(x + s * 1.5f, z); bush(x - s * 0.6f, z + 6f); break;
                     case ENV_CITY: building(x + s * 3f, z, s, 0xFF2B3045); break;
                     case ENV_SUNSET: tree(x + s, z); lamp(x - s * 1.2f, z + 6f, s, 0xFFFFC76A); break;
                     default: lamp(x - s * 1.6f, z, s, 0xFFFFF1B0); break;
@@ -193,9 +223,25 @@ final class NavScene {
         }
 
         // araba
-        float sway = (float) Math.sin(t / 900.0) * 0.05f;
-        if (carShape == CAR_ARROW) arrow(XR + sway, carColor);
-        else car(XR + sway, carColor, carShape, env, t);
+        float sway = (float) Math.sin(t / 900.0) * 0.05f * move;
+        switch (mode) {
+            case T_WALK:
+                if (carShape == 1) arrow(XR, carColor);
+                else walker(XR, carColor, dist, move);
+                break;
+            case T_BIKE:
+                if (carShape == 1) arrow(XR + sway, carColor);
+                else bike(XR + sway, carColor, dist);
+                break;
+            case T_TRANSIT:
+                if (carShape == 2) arrow(XR + sway, carColor);
+                else bus(XR + sway, carColor, env, dist, carShape == 1);
+                break;
+            default:
+                if (carShape == CAR_ARROW) arrow(XR + sway, carColor);
+                else car(XR + sway, carColor, carShape, env, dist);
+                break;
+        }
 
         // uzaktan yakına çiz
         Poly[] arr = polys.toArray(new Poly[0]);
@@ -212,7 +258,7 @@ final class NavScene {
             c.drawPath(P, F);
         }
         // gece: farların yola düşen ışığı
-        if (env == ENV_NIGHT || env == ENV_CITY) {
+        if ((env == ENV_NIGHT || env == ENV_CITY) && (mode == T_CAR || mode == T_TRANSIT)) {
             float[] a = toCam(new float[]{XR - 0.9f, 0, 5.2f}), b = toCam(new float[]{XR + 0.9f, 0, 5.2f});
             float[] e = toCam(new float[]{XR + 2.8f, 0, 30f}), g = toCam(new float[]{XR - 2.8f, 0, 30f});
             P.reset();
@@ -230,7 +276,7 @@ final class NavScene {
 
     // ---------------------------------------------------------------- modeller
 
-    private static void car(float x0, int col, int shape, int env, long t) {
+    private static void car(float x0, int col, int shape, int env, float dist) {
         float w, len, bodyH, cabH, cabFront, cabBack, cabInset, clear;
         switch (shape) {
             case CAR_SUV: w = 1.9f; len = 4.6f; bodyH = 0.85f; cabH = 0.72f; cabFront = 0.30f; cabBack = 0.06f; cabInset = 0.1f; clear = 0.38f; break;
@@ -246,14 +292,14 @@ final class NavScene {
         float czb = zb + len * cabBack, czf = zf - len * cabFront;
         float tzb = czb + (shape == CAR_SUV ? 0.15f : 0.45f), tzf = czf - 0.5f;
         float[] c = {x0, (y1 + ty) / 2f, (czb + czf) / 2f};
-        int glass = env == ENV_DAY ? 0xFF5E7894 : 0xFF141B28;
+        int glass = dayLike(env) ? 0xFF5E7894 : 0xFF141B28;
         face(new float[][]{{x0 - hw + 0.06f, y1, czb}, {x0 + hw - 0.06f, y1, czb}, {x0 + hw - cabInset, ty, tzb}, {x0 - hw + cabInset, ty, tzb}}, glass, c);
         face(new float[][]{{x0 + hw - 0.06f, y1, czf}, {x0 - hw + 0.06f, y1, czf}, {x0 - hw + cabInset, ty, tzf}, {x0 + hw - cabInset, ty, tzf}}, glass, c);
         face(new float[][]{{x0 - hw + 0.06f, y1, czb}, {x0 - hw + cabInset, ty, tzb}, {x0 - hw + cabInset, ty, tzf}, {x0 - hw + 0.06f, y1, czf}}, glass, c);
         face(new float[][]{{x0 + hw - 0.06f, y1, czb}, {x0 + hw - 0.06f, y1, czf}, {x0 + hw - cabInset, ty, tzf}, {x0 + hw - cabInset, ty, tzb}}, glass, c);
         face(new float[][]{{x0 - hw + cabInset, ty, tzb}, {x0 + hw - cabInset, ty, tzb}, {x0 + hw - cabInset, ty, tzf}, {x0 - hw + cabInset, ty, tzf}}, col, c);
         // stop lambaları ve plaka (arka yüzün hemen önünde)
-        boolean night = env != ENV_DAY;
+        boolean night = !dayLike(env);
         int tail = night ? 0xFFFF3B30 : 0xFFC9302A;
         float ly0 = y1 - bodyH * 0.4f, ly1 = y1 - bodyH * 0.12f, zr = zb - 0.012f;
         flat(new float[][]{{x0 - hw + 0.08f, ly0, zr}, {x0 - hw + 0.55f, ly0, zr}, {x0 - hw + 0.55f, ly1, zr}, {x0 - hw + 0.08f, ly1, zr}}, tail);
@@ -266,7 +312,7 @@ final class NavScene {
         }
         // tekerlekler: ileri doğru dönen silindirler
         float wr = shape == CAR_SUV ? 0.42f : 0.36f, ww = 0.3f;
-        float spin = -(t / 1000f) * 11f / wr;
+        float spin = -dist / wr;
         wheel(x0 - hw - 0.02f, wr, zb + len * 0.18f, wr, ww, spin, -1);
         wheel(x0 + hw + 0.02f, wr, zb + len * 0.18f, wr, ww, spin, 1);
         wheel(x0 - hw - 0.02f, wr, zf - len * 0.2f, wr, ww, spin, -1);
@@ -316,6 +362,140 @@ final class NavScene {
             face(new float[][]{top[i], top[j], bot[j], bot[i]}, col, c);
         }
         ground(new float[][]{{x0 - 1.5f, 0, zb - 0.2f}, {x0 + 1.5f, 0, zb - 0.2f}, {x0, 0, zf + 0.2f}}, 0x70000000, 999.8f);
+    }
+
+    // ---- yaya, bisiklet, otobüs (ölçek: küçük kartta seçilsin diye biraz büyük)
+    private static float mx0, mz0, mS;
+
+    private static float[] pt(float dx, float y, float z) {
+        return new float[]{mx0 + dx * mS, y * mS, mz0 + z * mS};
+    }
+
+    private static void boxS(float dx0, float y0, float z0, float dx1, float y1, float z1, int col) {
+        float[] a = pt(dx0, y0, z0), b = pt(dx1, y1, z1);
+        box(a[0], a[1], a[2], b[0], b[1], b[2], col);
+    }
+
+    /** İki nokta arasında kare kesitli çubuk (bacak, kol, kadro) */
+    private static void rod(float[] p0, float[] p1, float r, int col) {
+        float[] dv = norm(sub(p1, p0));
+        float[] u = Math.abs(dv[0]) < 0.9f ? cross(dv, new float[]{1, 0, 0}) : cross(dv, new float[]{0, 1, 0});
+        normIn(u);
+        float[] v = cross(dv, u);
+        float[][] a = new float[4][], b = new float[4][];
+        float[] su = {1, 1, -1, -1}, sv = {1, -1, -1, 1};
+        for (int i = 0; i < 4; i++) {
+            float ox = (u[0] * su[i] + v[0] * sv[i]) * r, oy = (u[1] * su[i] + v[1] * sv[i]) * r, oz = (u[2] * su[i] + v[2] * sv[i]) * r;
+            a[i] = new float[]{p0[0] + ox, p0[1] + oy, p0[2] + oz};
+            b[i] = new float[]{p1[0] + ox, p1[1] + oy, p1[2] + oz};
+        }
+        float[] c = {(p0[0] + p1[0]) / 2f, (p0[1] + p1[1]) / 2f, (p0[2] + p1[2]) / 2f};
+        for (int i = 0; i < 4; i++) {
+            int j = (i + 1) % 4;
+            face(new float[][]{a[i], a[j], b[j], b[i]}, col, c);
+        }
+        face(a, col, c);
+        face(b, col, c);
+    }
+
+    private static final int SKIN = 0xFFE0B48C, HAIR = 0xFF3A2A20, PANTS = 0xFF2B2F3A, SHOE = 0xFF1A1B20;
+
+    private static void walker(float x0, int col, float dist, float move) {
+        mx0 = x0;
+        mz0 = 2.6f;
+        mS = 1.8f;
+        float ph = dist * 2.4f; // adım: gidilen yolla; dururken bacaklar da durur
+        float swg = (float) Math.sin(ph) * 0.5f * Math.min(1f, move * 1.4f);
+        float bob = Math.abs((float) Math.sin(ph)) * 0.03f * move;
+        float hip = 0.94f + bob;
+        for (int s = -1; s <= 1; s += 2) {
+            float a = s * swg;
+            float fy = Math.max(0.06f, hip - 0.88f * (float) Math.cos(a)), fz = 0.88f * (float) Math.sin(a);
+            rod(pt(s * 0.1f, hip, 0), pt(s * 0.1f, fy, fz), 0.075f * mS, PANTS);
+            boxS(s * 0.1f - 0.07f, fy - 0.06f, fz - 0.06f, s * 0.1f + 0.07f, fy + 0.04f, fz + 0.16f, SHOE);
+            float b = -s * swg * 0.8f;
+            rod(pt(s * 0.27f, hip + 0.54f, 0), pt(s * 0.29f, hip + 0.54f - 0.58f * (float) Math.cos(b), 0.58f * (float) Math.sin(b)), 0.055f * mS, shade(col, 0.85f));
+        }
+        boxS(-0.21f, hip - 0.04f, -0.12f, 0.21f, hip + 0.6f, 0.12f, col);
+        boxS(-0.05f, hip + 0.6f, -0.05f, 0.05f, hip + 0.67f, 0.05f, SKIN);
+        boxS(-0.12f, hip + 0.66f, -0.12f, 0.12f, hip + 0.93f, 0.12f, HAIR);
+        float[] g0 = pt(-0.45f, 0, -0.45f), g1 = pt(0.45f, 0, 0.6f);
+        ground(new float[][]{{g0[0], 0, g0[2]}, {g1[0], 0, g0[2]}, {g1[0], 0, g1[2]}, {g0[0], 0, g1[2]}}, 0x60000000, 999.8f);
+    }
+
+    private static void bike(float x0, int col, float dist) {
+        mx0 = x0;
+        mz0 = 1.0f;
+        mS = 1.65f;
+        float wr = 0.34f;
+        float spin = -dist / (wr * mS);
+        float[] rh = pt(0, wr, 0), fh = pt(0, wr, 1.05f), crank = pt(0, 0.3f, 0.45f), seat = pt(0, 0.86f, 0.25f), head = pt(0, 0.86f, 0.9f);
+        wheel(rh[0] + 0.03f, rh[1], rh[2], wr * mS, 0.06f, spin, 1);
+        wheel(fh[0] + 0.03f, fh[1], fh[2], wr * mS, 0.06f, spin, 1);
+        float fr = 0.03f * mS;
+        rod(rh, crank, fr, col);
+        rod(crank, seat, fr, col);
+        rod(seat, rh, fr, col);
+        rod(seat, head, fr, col);
+        rod(head, crank, fr, col);
+        rod(head, fh, fr, col);
+        rod(pt(-0.28f, 1.0f, 0.86f), pt(0.28f, 1.0f, 0.86f), 0.025f * mS, 0xFF2A2C33);
+        boxS(-0.1f, 0.86f, 0.12f, 0.1f, 0.92f, 0.36f, SHOE);
+        // sürücü
+        float[] hip = pt(0, 0.98f, 0.24f), sh = pt(0, 1.46f, 0.66f);
+        rod(hip, sh, 0.15f * mS, 0xFF3A6FD8 == col ? 0xFFEDEDED : 0xFF3A6FD8);
+        boxS(-0.12f, 1.48f, 0.62f, 0.12f, 1.74f, 0.86f, HAIR);
+        float pa = -dist / (wr * mS) * 0.5f; // pedal: gidilen yolla döner
+        for (int s = -1; s <= 1; s += 2) {
+            rod(pt(s * 0.2f, 1.42f, 0.64f), pt(s * 0.27f, 1.0f, 0.86f), 0.05f * mS, SKIN);
+            double a = pa + (s > 0 ? 0 : Math.PI);
+            float py = 0.3f + 0.17f * (float) Math.sin(a), pz = 0.45f + 0.17f * (float) Math.cos(a);
+            float ky = (0.98f + py) / 2f + 0.2f, kz = (0.24f + pz) / 2f + 0.2f;
+            rod(pt(s * 0.11f, 0.98f, 0.24f), pt(s * 0.13f, ky, kz), 0.07f * mS, PANTS);
+            rod(pt(s * 0.13f, ky, kz), pt(s * 0.14f, py, pz), 0.06f * mS, PANTS);
+        }
+        float[] g0 = pt(-0.4f, 0, -0.45f), g1 = pt(0.4f, 0, 1.5f);
+        ground(new float[][]{{g0[0], 0, g0[2]}, {g1[0], 0, g0[2]}, {g1[0], 0, g1[2]}, {g0[0], 0, g1[2]}}, 0x60000000, 999.8f);
+    }
+
+    private static void bus(float x0, int col, int env, float dist, boolean tram) {
+        float w = 2.3f, len = 6.4f, h = 2.3f, clear = tram ? 0.18f : 0.32f, hw = w / 2f, zb = 0.4f, zf = zb + len;
+        float y0 = clear, y1 = clear + h;
+        box(x0 - hw, y0, zb, x0 + hw, y1, zf, col);
+        box(x0 - hw - 0.005f, y0, zb - 0.005f, x0 + hw + 0.005f, y0 + 0.35f, zf, shade(col, 0.55f));
+        int glass = dayLike(env) ? 0xFF5E7894 : 0xFF1A2333;
+        int lit = dayLike(env) ? glass : 0xFF8F8763;
+        float zr = zb - 0.012f;
+        flat(new float[][]{{x0 - hw + 0.18f, y0 + 1.15f, zr}, {x0 + hw - 0.18f, y0 + 1.15f, zr}, {x0 + hw - 0.18f, y1 - 0.25f, zr}, {x0 - hw + 0.18f, y1 - 0.25f, zr}}, glass);
+        for (int s = -1; s <= 1; s += 2) {
+            float xs = x0 + s * (hw + 0.012f);
+            for (float z = zb + 0.5f; z < zf - 1.0f; z += 1.25f)
+                flat(new float[][]{{xs, y0 + 1.05f, z}, {xs, y0 + 1.05f, z + 1.0f}, {xs, y1 - 0.3f, z + 1.0f}, {xs, y1 - 0.3f, z}}, lit);
+        }
+        boolean night = !dayLike(env);
+        int tail = night ? 0xFFFF3B30 : 0xFFC9302A;
+        flat(new float[][]{{x0 - hw + 0.1f, y0 + 0.45f, zr}, {x0 - hw + 0.4f, y0 + 0.45f, zr}, {x0 - hw + 0.4f, y0 + 0.75f, zr}, {x0 - hw + 0.1f, y0 + 0.75f, zr}}, tail);
+        flat(new float[][]{{x0 + hw - 0.4f, y0 + 0.45f, zr}, {x0 + hw - 0.1f, y0 + 0.45f, zr}, {x0 + hw - 0.1f, y0 + 0.75f, zr}, {x0 + hw - 0.4f, y0 + 0.75f, zr}}, tail);
+        flat(new float[][]{{x0 - 0.6f, y1 - 0.22f, zr}, {x0 + 0.6f, y1 - 0.22f, zr}, {x0 + 0.6f, y1 - 0.06f, zr}, {x0 - 0.6f, y1 - 0.06f, zr}}, 0xFFFFB13B);
+        if (tram) { // pantograf
+            float zp = zb + len * 0.5f;
+            rod(new float[]{x0, y1, zp - 0.5f}, new float[]{x0, y1 + 0.6f, zp}, 0.04f, 0xFF3A3C44);
+            rod(new float[]{x0, y1 + 0.6f, zp}, new float[]{x0, y1, zp + 0.5f}, 0.04f, 0xFF3A3C44);
+            box(x0 - 0.5f, y1 + 0.58f, zp - 0.05f, x0 + 0.5f, y1 + 0.66f, zp + 0.05f, 0xFF3A3C44);
+        } else {
+            float wr = 0.46f, spin = -dist / wr;
+            wheel(x0 - hw - 0.02f, wr, zb + 1.2f, wr, 0.32f, spin, -1);
+            wheel(x0 + hw + 0.02f, wr, zb + 1.2f, wr, 0.32f, spin, 1);
+            wheel(x0 - hw - 0.02f, wr, zf - 1.3f, wr, 0.32f, spin, -1);
+            wheel(x0 + hw + 0.02f, wr, zf - 1.3f, wr, 0.32f, spin, 1);
+        }
+        ground(new float[][]{{x0 - hw - 0.25f, 0, zb - 0.35f}, {x0 + hw + 0.25f, 0, zb - 0.35f},
+                {x0 + hw + 0.25f, 0, zf + 0.25f}, {x0 - hw - 0.25f, 0, zf + 0.25f}}, 0x70000000, 999.8f);
+    }
+
+    private static void bush(float x, float z) {
+        box(x - 0.6f, 0, z - 0.6f, x + 0.6f, 0.75f, z + 0.6f, 0xFF3B8C3A);
+        box(x - 0.42f, 0.7f, z - 0.42f, x + 0.42f, 1.05f, z + 0.42f, 0xFF46A043);
     }
 
     private static void tree(float x, float z) {
@@ -456,6 +636,7 @@ final class NavScene {
     private static int[] envSky(int env) {
         switch (env) {
             case ENV_DAY: return new int[]{0xFF4FA3E8, 0xFFBFE3FF};
+            case ENV_PARK: return new int[]{0xFF63B4E6, 0xFFDDF3FF};
             case ENV_SUNSET: return new int[]{0xFF3B2A6B, 0xFFFF8A5B};
             case ENV_CITY: return new int[]{0xFF0B1020, 0xFF27304A};
             default: return new int[]{0xFF04060E, 0xFF16203A};
@@ -465,6 +646,7 @@ final class NavScene {
     private static int envGround(int env) {
         switch (env) {
             case ENV_DAY: return 0xFF4E9A45;
+            case ENV_PARK: return 0xFF3F8F3B;
             case ENV_SUNSET: return 0xFF3A2C3A;
             case ENV_CITY: return 0xFF1A1C24;
             default: return 0xFF0E1410;

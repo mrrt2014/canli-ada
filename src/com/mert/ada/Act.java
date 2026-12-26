@@ -22,6 +22,8 @@ final class Act {
     int color;             // vurgu rengi
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
     boolean lowRing;
+    int travel;
+    float navLastM = -1, navSpeed; long navMoveAt; String navLastTitle; // navigasyon yolculuk tarzı: 0 araba, 1 yürüyüş, 2 bisiklet, 3 toplu taşıma
     boolean geminiLive, screenShare; // Gemini Live açık / ekran paylaşımında
     boolean micNote;       // uygulamanın "mikrofon açık" bildirimi (ör. Claude sesli görüşme)
     int appMuted = -1;     // o bildirimin düğmesine göre: 1 sessizde, 0 açık, -1 bilinmiyor       // LOWBAT türünde: karta dokunulmadı, kamerada nabız gibi kırmızı halka

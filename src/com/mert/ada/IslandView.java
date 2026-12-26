@@ -67,7 +67,10 @@ final class IslandView extends View {
     private boolean nav3d = true;
     private int gemStyle, gemSpeed = 100;
     private boolean gemGlow = true, gemDrawIn = true, gemShareText = true;
-    private int navCar, navCarColor = 0xFFE53935, navEnv, navRoad = 0xFF3A3D46;
+    private final int[] navShapeM = new int[4], navColM = new int[4], navEnvM = new int[4], navRoadM = new int[4];
+    private int navEnvG, navTravelPref;
+    private float navDist, navVis;
+    private long navFrameAt;
     private int chargeColor, sfColor;
     private boolean ringRound = true, callSolo = false, callPop = true, inNew = true;
     private float inW = 0.88f, inH = 1f, inPulse = 0.06f, inPulseSpd = 1f;
@@ -303,10 +306,14 @@ final class IslandView extends View {
         gemGlow = Prefs.b(c, Prefs.GEM_GLOW);
         gemDrawIn = Prefs.b(c, Prefs.GEM_DRAWIN);
         gemShareText = Prefs.b(c, Prefs.GEM_SHARE_TEXT);
-        navCar = Prefs.i(c, Prefs.NAV_CAR);
-        navCarColor = Prefs.i(c, Prefs.NAV_CAR_COLOR);
-        navEnv = Prefs.i(c, Prefs.NAV_ENV);
-        navRoad = Prefs.i(c, Prefs.NAV_ROAD);
+        for (int k = 0; k < 4; k++) {
+            navShapeM[k] = Prefs.i(c, Prefs.navKey(Prefs.NAV_CAR, k));
+            navColM[k] = Prefs.i(c, Prefs.navKey(Prefs.NAV_CAR_COLOR, k));
+            navEnvM[k] = Prefs.i(c, Prefs.navKey(Prefs.NAV_ENV, k));
+            navRoadM[k] = Prefs.i(c, Prefs.navKey(Prefs.NAV_ROAD, k));
+        }
+        navEnvG = Prefs.i(c, Prefs.NAV_ENV_G);
+        navTravelPref = Prefs.i(c, Prefs.NAV_TRAVEL);
         cRingPct = Prefs.b(c, Prefs.CRING_PCT);
     }
 
@@ -1888,8 +1895,21 @@ final class IslandView extends View {
         }
         if (m.type == Act.NAV && nav3d) {
             tmp.set(r.left + p, y, r.right - p, y + 118 * d);
+            int tm = (navTravelPref > 0 && (m.key == null || !m.key.startsWith("demo"))) ? navTravelPref - 1 : m.travel;
+            tm = Math.max(0, Math.min(3, tm));
+            int env = navEnvG > 0 ? navEnvG - 1 : navEnvM[tm]; // Oto: ortam yolculuk tarzının kendi ayarından
+            // hareket etmiyorsak sahne de durur: mesafe bir süre değişmezse hız sıfıra iner
+            float base = NavScene.modeSpeed(tm);
+            long still = tm == NavScene.T_WALK ? 30000 : tm == NavScene.T_BIKE ? 15000 : tm == NavScene.T_TRANSIT ? 12000 : 9000;
+            boolean demo = m.key != null && m.key.startsWith("demo");
+            boolean moving = demo || m.navMoveAt == 0 || SystemClock.uptimeMillis() - m.navMoveAt < still;
+            float target = !moving ? 0f : m.navSpeed > 0 ? Math.max(base * 0.5f, Math.min(base * 1.6f, m.navSpeed)) : base;
+            float fdt = navFrameAt == 0 ? 0f : Math.max(0f, Math.min(0.1f, (t - navFrameAt) / 1000f));
+            navFrameAt = t;
+            navVis += (target - navVis) * Math.min(1f, fdt * 2.2f);
+            navDist += navVis * fdt;
             NavScene.draw(c, tmp, 14 * d, t, NavScene.direction(m.title, m.text), NavScene.meters(m.side),
-                    navCarColor, navCar, navEnv, navRoad, col, d);
+                    navColM[tm], navShapeM[tm], env, navRoadM[tm], col, d, tm, navDist, Math.min(1f, navVis / base));
             y += 128 * d;
         }
         actionRow(c, m, r, y, col, hits, false);

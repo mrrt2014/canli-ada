@@ -251,14 +251,37 @@ public class MainActivity extends Activity {
                 TextView nn = text(L.t("Altında: bildirim navigasyonun altında küçük bir şerit olarak çıkar. Sağda biriksin: adanın sağında bir sayaç birikir, dokununca en son bildirim gösterilir, basılı tutunca temizlenir."), 12, SUB, false);
                 nn.setPadding(0, dp(4), 0, dp(6));
                 nv.addView(nn);
-                nv.addView(label(L.t("Araba")));
-                nv.addView(segment(Prefs.NAV_CAR, new String[]{L.t("Sedan"), L.t("SUV"), L.t("Spor"), L.t("Ok")}));
-                nv.addView(label(L.t("Araba rengi")));
-                nv.addView(swatches(Prefs.NAV_CAR_COLOR, new int[]{0xFFE53935, 0xFFFFFFFF, 0xFF1E1F24, 0xFF2E8BFF, 0xFFFFD23F, 0xFF34C759, 0xFFFF8A3D, 0xFF9C6BFF}));
                 nv.addView(label(L.t("Ortam")));
-                nv.addView(segment(Prefs.NAV_ENV, new String[]{L.t("Gece"), L.t("Gündüz"), L.t("Gün batımı"), L.t("Şehir")}));
-                nv.addView(label(L.t("Yol rengi")));
-                nv.addView(swatches(Prefs.NAV_ROAD, new int[]{0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}));
+                nv.addView(segment(Prefs.NAV_ENV_G, new String[]{L.t("Oto"), L.t("Gece"), L.t("Gündüz"), L.t("Gün batımı"), L.t("Şehir"), L.t("Park")}, 3));
+                TextView ne = text(L.t("Oto: ortam yolculuk tarzına göre değişir, her tarzın ortamını aşağıdan seçersin. Diğerleri bütün tarzlarda aynı ortamı kullanır."), 12, SUB, false);
+                ne.setPadding(0, dp(4), 0, dp(6));
+                nv.addView(ne);
+                LinearLayout tv = card(L.t("Yolculuk tarzları"));
+                tv.addView(label(L.t("Yolculuk tarzı")));
+                tv.addView(segment(Prefs.NAV_TRAVEL, new String[]{L.t("Oto"), L.t("Araba"), L.t("Yürüyüş"), L.t("Bisiklet"), L.t("Toplu taşıma")}, 3));
+                TextView nt = text(L.t("Oto: tarz navigasyon uygulamasının bildiriminden anlaşılır. Yanlış anlaşılırsa buradan sabitleyebilirsin. Başlığa dokununca o tarzın ayarları açılır."), 12, SUB, false);
+                nt.setPadding(0, dp(4), 0, dp(6));
+                tv.addView(nt);
+                int[] pal = {0xFFE53935, 0xFFFFFFFF, 0xFF1E1F24, 0xFF2E8BFF, 0xFFFFD23F, 0xFF34C759, 0xFFFF8A3D, 0xFF9C6BFF};
+                String[] envs = {L.t("Gece"), L.t("Gündüz"), L.t("Gün batımı"), L.t("Şehir"), L.t("Park")};
+                String[] tNames = {L.t("Araba"), L.t("Yürüyüş"), L.t("Bisiklet"), L.t("Toplu taşıma")};
+                String[][] shapes = {{L.t("Sedan"), L.t("SUV"), L.t("Spor"), L.t("Ok")}, {L.t("Yürüyen kişi"), L.t("Ok")},
+                        {L.t("Bisikletli"), L.t("Ok")}, {L.t("Otobüs"), L.t("Tramvay"), L.t("Ok")}};
+                String[] shapeLbl = {L.t("Araba"), L.t("Görünüm"), L.t("Görünüm"), L.t("Araç")};
+                String[] colLbl = {L.t("Araba rengi"), L.t("Kıyafet rengi"), L.t("Bisiklet rengi"), L.t("Araç rengi")};
+                int[][] roads = {{0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}, {0xFF8A7A5E, 0xFF6E6A62, 0xFFB09C7A, 0xFF5A5E68, 0xFF3A3D46},
+                        {0xFF7A3B32, 0xFF2E5A3A, 0xFF3A3D46, 0xFF26324A, 0xFF5A5E68}, {0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}};
+                for (int k = 0; k < 4; k++) {
+                    LinearLayout g = fold(tv, tNames[k], k);
+                    g.addView(label(shapeLbl[k]));
+                    g.addView(segment(Prefs.navKey(Prefs.NAV_CAR, k), shapes[k]));
+                    g.addView(label(colLbl[k]));
+                    g.addView(swatches(Prefs.navKey(Prefs.NAV_CAR_COLOR, k), pal));
+                    g.addView(label(L.t("Ortam (Oto seçiliyken)")));
+                    g.addView(segment(Prefs.navKey(Prefs.NAV_ENV, k), envs, 3));
+                    g.addView(label(k == 1 ? L.t("Yol rengi (patika)") : L.t("Yol rengi")));
+                    g.addView(swatches(Prefs.navKey(Prefs.NAV_ROAD, k), roads[k]));
+                }
                 break;
             case "f_gemini":
                 featurePage("Gemini", Icons.MIC, 0xFF4285F4, Prefs.F_GEMINI,
@@ -725,7 +748,10 @@ public class MainActivity extends Activity {
             case Prefs.F_GEMINI:
                 return new String[]{Prefs.GEM_STYLE, Prefs.GEM_SPEED, Prefs.GEM_GLOW, Prefs.GEM_DRAWIN, Prefs.GEM_SHARE_TEXT, Prefs.GEM_OVERLAY, Prefs.GEM_LIVE, Prefs.GEM_TAP};
             case Prefs.F_NAV:
-                return new String[]{Prefs.NAV_PIN, Prefs.NAV_NOTIF, Prefs.NAV_3D, Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD};
+                return new String[]{Prefs.NAV_PIN, Prefs.NAV_NOTIF, Prefs.NAV_3D, Prefs.NAV_ENV_G, Prefs.NAV_TRAVEL,
+                        Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD,
+                        "navCar1", "navCarColor1", "navEnv1", "navRoad1", "navCar2", "navCarColor2", "navEnv2", "navRoad2",
+                        "navCar3", "navCarColor3", "navEnv3", "navRoad3"};
             case Prefs.F_MIC:
                 return new String[]{Prefs.MIC_PULSE};
             case Prefs.F_RINGER:
@@ -1574,6 +1600,76 @@ public class MainActivity extends Activity {
         }
         paint.run();
         return box;
+    }
+
+    /** Başlığa dokununca aşağı açılan ayar grubu; açılınca deneme o yolculuk tarzıyla gösterilir */
+    private LinearLayout fold(LinearLayout parent, final String title, final int mode) {
+        final TextView h = text(title + "   ▾", 15, TXT, true);
+        h.setPadding(0, dp(14), 0, dp(10));
+        final LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setVisibility(View.GONE);
+        body.setPadding(dp(8), 0, 0, dp(8));
+        h.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean open = body.getVisibility() != View.VISIBLE;
+                body.setVisibility(open ? View.VISIBLE : View.GONE);
+                h.setText(title + (open ? "   ▴" : "   ▾"));
+                if (open) hub.demoNavMode(mode);
+            }
+        });
+        View line = new View(this);
+        line.setBackgroundColor(0xFF2C2D35);
+        parent.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
+        parent.addView(h);
+        parent.addView(body);
+        return body;
+    }
+
+    /** Çok seçenekli: satır başına perRow düğme */
+    private View segment(final String key, String[] names, int perRow) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        final List<Button> bs = new ArrayList<>();
+        final Runnable paint = new Runnable() {
+            @Override
+            public void run() {
+                int sel = Prefs.i(MainActivity.this, key);
+                for (int k = 0; k < bs.size(); k++) tint(bs.get(k), k == sel ? 0xFF2E5BFF : 0xFF2C2D35);
+            }
+        };
+        LinearLayout row = null;
+        for (int k = 0; k < names.length; k++) {
+            if (k % perRow == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+                if (k > 0) rp.topMargin = dp(8);
+                col.addView(row, rp);
+            }
+            final int idx = k;
+            Button b = button(names[k], 0xFF2C2D35);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Prefs.put(MainActivity.this, key, idx);
+                    paint.run();
+                    changed();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1);
+            if (k % perRow > 0) lp.leftMargin = dp(8);
+            row.addView(b, lp);
+            bs.add(b);
+        }
+        for (int k = names.length % perRow; k > 0 && k < perRow; k++) { // son satırı hizala
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1);
+            lp.leftMargin = dp(8);
+            row.addView(new View(this), lp);
+        }
+        paint.run();
+        return col;
     }
 
     private View segment(final String key, String[] names) {
