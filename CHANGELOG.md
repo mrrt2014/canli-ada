@@ -1,5 +1,11 @@
 # Canlı Ada changelog
 
+## 4.48
+
+• In-app updates show a progress window with the download percentage and install status.
+• When the install finishes, Canlı Ada reopens by itself, with an "updated" notification and a short notice on the island.
+• On Android 12 and later, updates install without the confirmation window when the system allows it.
+
 ## 4.47
 
 • When navigation starts, the island first asks "How are you getting there?": car, walking, bike or transit. It carries on once you pick, or with its guess after 20 seconds. You can turn this off or fix the mode on the Navigation page.

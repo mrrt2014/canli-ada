@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mert.ada"
-    android:versionCode="82"
-    android:versionName="4.47">
+    android:versionCode="83"
+    android:versionName="4.48">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -131,5 +131,10 @@
             </intent-filter>
         </service>
         <receiver android:name=".InstallReceiver" android:exported="false" />
+        <receiver android:name=".UpdatedReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

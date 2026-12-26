@@ -16,6 +16,7 @@ public class IslandService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         Hub.get(this).attachHost(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, true);
+        Hub.get(this).announceUpdate();
     }
 
     @Override

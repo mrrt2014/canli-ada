@@ -69,6 +69,8 @@ Kronometre	Stopwatch	Stoppuhr	Cronómetro	Chronomètre
  sn	 s	 s	 s	 s
 Düşük güç açık	Power saving on	Energiesparen an	Ahorro de energía activado	Économie d'énergie activée
 Rahatsız Etmeyin	Do Not Disturb	Nicht stören	No molestar	Ne pas déranger
+ sürümüne güncellendi	 is installed	 ist installiert	 está instalada	 est installée
+Yenilikleri görmek için uygulamayı aç.	Open the app to see what's new.	Öffne die App für die Neuerungen.	Abre la app para ver las novedades.	Ouvre l'app pour voir les nouveautés.
 Zil modu	Sound mode	Tonmodus	Modo de sonido	Mode sonnerie
 Titreşim	Vibrate	Vibration	Vibración	Vibreur
 Zil açık	Sound on	Ton an	Sonido activado	Sonnerie activée
@@ -446,7 +448,7 @@ Erişilebilirliği açmazsan ada bununla çalışır.	If you don't turn on acces
 ✓ Açık	✓ On	✓ An	✓ Activado	✓ Activé
 Bu uygulamaların bildirimleri adada görünmesin	Don't show these apps' notifications on the island	Benachrichtigungen dieser Apps nicht auf der Insel zeigen	No mostrar en la isla las notificaciones de estas apps	Ne pas afficher les notifications de ces applis sur l'île
 Gönder	Send	Senden	Enviar	Envoyer
-Yenilikler: 	What's new: 	Neu: 	Novedades: 	Nouveautés : 
+Yenilikleri görmek için dokun.	Tap to see what's new.	Tippe für die Neuerungen.	Toca para ver las novedades.	Touche pour voir les nouveautés.
 Tamam	OK	OK	Vale	OK
 Güncelleme dosyasına ulaşılamadı (GitHub deposu herkese açık olmalı).	Couldn't reach the update file (the GitHub repo must be public).	Update-Datei nicht erreichbar (das GitHub-Repo muss öffentlich sein).	No se pudo acceder al archivo de actualización (el repositorio de GitHub debe ser público).	Fichier de mise à jour inaccessible (le dépôt GitHub doit être public).
 GitHub yanıt vermedi (	GitHub didn't respond (	GitHub hat nicht geantwortet (	GitHub no respondió (	GitHub n'a pas répondu (
@@ -460,6 +462,8 @@ Sonra	Later	Später	Más tarde	Plus tard
 Kurulum ekranı açılamadı. İndirilenler'den dosyayı aç.	Couldn't open the installer. Open the file from Downloads.	Installer konnte nicht geöffnet werden. Öffne die Datei unter Downloads.	No se pudo abrir el instalador. Abre el archivo desde Descargas.	Impossible d'ouvrir l'installateur. Ouvre le fichier depuis Téléchargements.
 Önce Canlı Ada'ya "bilinmeyen uygulamaları yükleme" izni ver, sonra tekrar Güncelle'ye bas.	First give Canlı Ada the "install unknown apps" permission, then press Update again.	Gib Canlı Ada zuerst die Berechtigung "Unbekannte Apps installieren" und drücke dann erneut Aktualisieren.	Primero da a Canlı Ada el permiso "instalar apps desconocidas" y luego pulsa Actualizar otra vez.	Donne d'abord à Canlı Ada l'autorisation "installer des applis inconnues", puis appuie à nouveau sur Mettre à jour.
 İndiriliyor…	Downloading…	Wird heruntergeladen…	Descargando…	Téléchargement…
+Arka planda devam et	Continue in background	Im Hintergrund fortsetzen	Seguir en segundo plano	Continuer en arrière-plan
+Kuruluyor… Android onay isterse Güncelle'ye bas. Kurulum sırasında Canlı Ada birkaç saniyeliğine kapanır ve bitince kendiliğinden yeniden açılır.	Installing… If Android asks, tap Update. Canlı Ada closes for a few seconds during the install and reopens by itself when it's done.	Wird installiert… Fragt Android nach, tippe auf Aktualisieren. Canlı Ada schließt sich währenddessen kurz und öffnet sich danach von selbst.	Instalando… Si Android lo pide, toca Actualizar. Canlı Ada se cierra unos segundos durante la instalación y se vuelve a abrir sola al terminar.	Installation… Si Android le demande, touche Mettre à jour. Canlı Ada se ferme quelques secondes pendant l'installation et se rouvre toute seule ensuite.
 İndirme başarısız oldu.	Download failed.	Download fehlgeschlagen.	La descarga falló.	Le téléchargement a échoué.
 Reddet	Decline	Ablehnen	Rechazar	Refuser
 Cevapla	Answer	Annehmen	Contestar	Répondre

@@ -22,6 +22,7 @@ public final class InstallReceiver extends BroadcastReceiver {
                 }
             }
             if (st == PackageInstaller.STATUS_SUCCESS) return;
+            Prefs.sp(c).edit().putLong("selfUpdateAt", 0).apply(); // kurulmadı: yeniden açma
             L.init(c);
             String apk = i.getStringExtra("apk");
             if (st != PackageInstaller.STATUS_FAILURE_ABORTED && apk != null) {

@@ -111,7 +111,7 @@ final class Updater {
         String v = currentVersion(a), notes = localNotes(a, v);
         if (notes.isEmpty()) return;
         new AlertDialog.Builder(a)
-                .setTitle(L.t("Yenilikler: ") + L.t("Canlı Ada ") + v)
+                .setTitle(L.t("Canlı Ada ") + v + L.t(" sürümüne güncellendi"))
                 .setMessage(notes)
                 .setPositiveButton(L.t("Tamam"), null)
                 .show();
@@ -248,6 +248,10 @@ final class Updater {
             android.content.pm.PackageInstaller.SessionParams p =
                     new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             p.setAppPackageName(c.getPackageName());
+            try { // Android 12+: Canlı Ada kendini daha önce kurduysa onay penceresi hiç çıkmaz
+                p.getClass().getMethod("setRequireUserAction", int.class).invoke(p, 2 /* USER_ACTION_NOT_REQUIRED */);
+            } catch (Throwable ignored) {
+            }
             int sid = pi.createSession(p);
             s = pi.openSession(sid);
             InputStream in = c.getContentResolver().openInputStream(apk);
@@ -304,18 +308,38 @@ final class Updater {
         r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
         r.setDestinationInExternalFilesDir(a, Environment.DIRECTORY_DOWNLOADS, "CanliAda-" + version + ".apk");
         final long id = dm.enqueue(r);
-        Toast.makeText(a, L.t("İndiriliyor…"), Toast.LENGTH_SHORT).show();
+        Prefs.sp(a).edit().putLong("selfUpdateAt", System.currentTimeMillis()).apply();
+        // ilerleme penceresi: indirme yüzdesi, sonra kurulum; uygulama kapanırken ne olduğu görünsün
+        final AlertDialog dlg = new AlertDialog.Builder(a)
+                .setTitle(L.t("Canlı Ada ") + version)
+                .setMessage(L.t("İndiriliyor…"))
+                .setCancelable(false)
+                .setNegativeButton(L.t("Arka planda devam et"), null)
+                .create();
+        try {
+            dlg.show();
+        } catch (Throwable ignored) {
+        }
         final Handler h = new Handler(Looper.getMainLooper());
         h.postDelayed(new Runnable() {
             @Override
             public void run() {
                 Cursor cur = dm.query(new DownloadManager.Query().setFilterById(id));
                 int st = -1;
+                long done = 0, total = 0;
                 if (cur != null) {
-                    if (cur.moveToFirst()) st = cur.getInt(cur.getColumnIndex(DownloadManager.COLUMN_STATUS));
+                    if (cur.moveToFirst()) {
+                        st = cur.getInt(cur.getColumnIndex(DownloadManager.COLUMN_STATUS));
+                        done = cur.getLong(cur.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                        total = cur.getLong(cur.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                    }
                     cur.close();
                 }
+                if (st != DownloadManager.STATUS_SUCCESSFUL && st != DownloadManager.STATUS_FAILED && total > 0 && dlg.isShowing())
+                    dlg.setMessage(L.t("İndiriliyor…") + " %" + Math.min(100, done * 100 / total));
                 if (st == DownloadManager.STATUS_SUCCESSFUL) {
+                    if (dlg.isShowing())
+                        dlg.setMessage(L.t("Kuruluyor… Android onay isterse Güncelle'ye bas. Kurulum sırasında Canlı Ada birkaç saniyeliğine kapanır ve bitince kendiliğinden yeniden açılır."));
                     final Uri u = dm.getUriForDownloadedFile(id);
                     // kurulum oturumu arka planda hazırlanır; olmazsa Android'in kurulum ekranı açılır
                     new Thread(new Runnable() {
@@ -325,7 +349,10 @@ final class Updater {
                             h.post(new Runnable() {
                                 @Override
                                 public void run() {
-                                    if (!ok) viewInstall(a, u);
+                                    if (!ok) {
+                                        if (dlg.isShowing()) dlg.dismiss();
+                                        viewInstall(a, u);
+                                    }
                                 }
                             });
                         }
@@ -333,6 +360,7 @@ final class Updater {
                     return;
                 }
                 if (st == DownloadManager.STATUS_FAILED) {
+                    if (dlg.isShowing()) dlg.dismiss();
                     Toast.makeText(a, L.t("İndirme başarısız oldu."), Toast.LENGTH_LONG).show();
                 } else {
                     h.postDelayed(this, 1000);

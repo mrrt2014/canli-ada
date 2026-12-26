@@ -1685,6 +1685,29 @@ final class Hub {
         }
     }
 
+    /** Güncellemeden sonra adada kısa duyuru: "Canlı Ada X sürümüne güncellendi" */
+    void announceUpdate() {
+        final String v = Prefs.sp(app).getString("justUpdated", null);
+        if (v == null) return;
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (window == null) return; // ada henüz yok: hizmet bağlanınca tekrar denenir
+                Prefs.sp(app).edit().remove("justUpdated").apply();
+                Act a = new Act(Act.NOTIF);
+                a.key = "updated";
+                a.pkg = app.getPackageName();
+                a.appIcon = appIcon(a.pkg);
+                a.icon = Icons.DOWN;
+                a.color = 0xFF34C759;
+                a.title = L.t("Canlı Ada ") + v + L.t(" sürümüne güncellendi");
+                a.text = L.t("Yenilikleri görmek için uygulamayı aç.");
+                a.since = SystemClock.uptimeMillis();
+                showTemp(a, 6000);
+            }
+        }, 2500);
+    }
+
     void showInfo() {
         showTemp(infoAct(), 2500);
     }
