@@ -1,5 +1,11 @@
 # Canlı Ada changelog
 
+## 4.52
+
+• A maroon ring for screen sharing and recording: it draws itself clockwise from the top, then a tab opens on its right with the sharing app's logo for the time you set. Color and time are on the Screen sharing page.
+• Every ring now opens by winding clockwise from the top and closes by winding back (to the left) to the top.
+• Hey Google: the panel is also caught from the Gemini/Google app's window events and the microphone, so the ring should show even when the panel isn't in the window list.
+
 ## 4.51
 
 • Gemini ring fixed: the Hey Google panel is now found by checking every window (before, only the foreground app was checked, so the panel was never caught).

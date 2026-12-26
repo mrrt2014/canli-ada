@@ -36,6 +36,8 @@ public class IslandService extends AccessibilityService {
         if (t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && t != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return;
         Hub hub = Hub.get(this);
         hub.setForeground(foregroundPkg());
+        CharSequence ep = event.getPackageName();
+        if (ep != null && Hub.isGeminiPkg(ep.toString())) hub.geminiEvent(ep.toString()); // panel penceresi listede görünmese de olay gelir
         geminiWindow(hub);
         if (!Prefs.b(this, Prefs.F_HIDE_SHADE) || hub.locked()) {
             hub.setShadeOpen(false);
@@ -72,9 +74,21 @@ public class IslandService extends AccessibilityService {
             Rect b = new Rect();
             for (AccessibilityWindowInfo w : getWindows()) {
                 android.view.accessibility.AccessibilityNodeInfo root = w.getRoot();
-                if (root == null) continue;
-                CharSequence p = root.getPackageName();
-                root.recycle();
+                CharSequence p = null;
+                if (root != null) {
+                    p = root.getPackageName();
+                    root.recycle();
+                }
+                if (p == null) { // içeriği okunamayan pencere: başlığından anla
+                    CharSequence ti = null;
+                    try {
+                        ti = (CharSequence) w.getClass().getMethod("getTitle").invoke(w);
+                    } catch (Throwable ignored) {
+                    }
+                    String tt = ti == null ? "" : ti.toString().toLowerCase(java.util.Locale.ROOT);
+                    if (tt.contains("gemini") || tt.contains("assistant") || tt.contains("asistan") || tt.contains("voiceinteraction"))
+                        p = "com.google.android.googlequicksearchbox";
+                }
                 if (p == null || !Hub.isGeminiPkg(p.toString())) continue;
                 w.getBoundsInScreen(b);
                 int s = (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || b.height() < screenH * 0.8f) ? 2 : 1;

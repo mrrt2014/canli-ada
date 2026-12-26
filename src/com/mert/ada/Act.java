@@ -8,7 +8,7 @@ import android.graphics.drawable.Drawable;
 final class Act {
     // Türler
     static final int NOTIF = 1, MEDIA = 2, CHARGE = 3, RINGER = 4, TIMER = 5, CALL = 6, PROGRESS = 7,
-            AUDIO = 8, UNLOCK = 9, VOLUME = 10, INFO = 11, LOWBAT = 12, SETUP = 13, MIC = 14, MODE = 15, NAV = 16, GEMINI = 17;
+            AUDIO = 8, UNLOCK = 9, VOLUME = 10, INFO = 11, LOWBAT = 12, SETUP = 13, MIC = 14, MODE = 15, NAV = 16, GEMINI = 17, SHARE = 18;
 
     // Simge kodları (Icons)
     final int type;
@@ -23,7 +23,8 @@ final class Act {
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
     boolean lowRing;
     int travel, transitKind = -1; // toplu taşıma aracı: 0 otobüs, 1 metrobüs, 2 tramvay, 3 metro, 4 tren, 5 vapur
-    boolean navAsking, navAnswered; // navigasyon başında "nasıl gidiyorsun?" sorusu
+    boolean navAsking, navAnswered;
+    boolean shareBump; // ekran paylaşımı: halkanın sağındaki çıkıntı açık // navigasyon başında "nasıl gidiyorsun?" sorusu
     float navLastM = -1, navSpeed; long navMoveAt; String navLastTitle; // navigasyon yolculuk tarzı: 0 araba, 1 yürüyüş, 2 bisiklet, 3 toplu taşıma
     boolean geminiLive, screenShare; // Gemini Live açık / ekran paylaşımında
     boolean micNote;       // uygulamanın "mikrofon açık" bildirimi (ör. Claude sesli görüşme)

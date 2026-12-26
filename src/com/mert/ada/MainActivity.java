@@ -317,6 +317,16 @@ public class MainActivity extends Activity {
                 gw.addView(label(L.t("Tek dokunuş")));
                 gw.addView(segment(Prefs.GEM_TAP, new String[]{L.t("Gemini'yi aç"), L.t("Kartı aç")}));
                 break;
+            case "f_share": {
+                featurePage(L.t("Ekran paylaşımı"), Icons.SIZE, 0xFF800020, Prefs.F_SHARE,
+                        L.t("Bir uygulama ekranını paylaşırken ya da kaydederken kameranın etrafında bordo bir halka tepeden saat yönünde dönerek çizilir. Sonra halkanın sağına bir çıkıntı açılır ve paylaşımı yapan uygulamanın logosu orada görünür; aşağıdaki süre kadar kalıp kapanır. Paylaşım bitince halka tepeden geri dönerek kapanır. Dokununca uygulama açılır, basılı tutunca kart açılır. Bildirim erişimi açık olmalı."),
+                        Act.SHARE);
+                LinearLayout sh = card(L.t("Görünüm"));
+                sh.addView(slider(L.t("Logo kaç saniye görünsün"), Prefs.SHARE_SEC, 1, 15, L.t(" sn")));
+                sh.addView(label(L.t("Halka rengi")));
+                sh.addView(swatches(Prefs.SHARE_COLOR, new int[]{0xFF800020, 0xFFB0122F, 0xFFE53935, 0xFFFF8A3D, 0xFF9C6BFF, 0xFF2E8BFF, 0xFF34C759, 0xFFFFFFFF}));
+                break;
+            }
             case "f_call":
                 featurePage(L.t("Aramalar"), Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
                         L.t("Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı). Sağda arayanın fotoğrafı, solda sessize al düğmesi durur. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz)."), Act.CALL);
@@ -468,6 +478,7 @@ public class MainActivity extends Activity {
         row(g2, Icons.TIMER, 0xFFE58A1F, L.t("Zamanlayıcı"), L.t("Kalan süre, kronometre"), Prefs.F_TIMER, "f_timer");
         row(g2, Icons.NAV, 0xFF4C8DFF, L.t("Navigasyon"), L.t("Sıradaki dönüş ve mesafe"), Prefs.F_NAV, "f_nav");
         row(g2, Icons.MIC, 0xFF4285F4, "Gemini", L.t("Hey Google ve Gemini Live halkası"), Prefs.F_GEMINI, "f_gemini");
+        row(g2, Icons.SIZE, 0xFF800020, L.t("Ekran paylaşımı"), L.t("Paylaşırken ya da kaydederken bordo halka"), Prefs.F_SHARE, "f_share");
         row(g2, Icons.PHONE, 0xFF2FB862, L.t("Aramalar"), L.t("Görüşme süresi"), Prefs.F_CALL, "f_call");
         row(g2, Icons.DOWN, 0xFF2E8BFF, L.t("İndirmeler"), L.t("İlerleme halkası"), Prefs.F_PROGRESS, "f_progress");
         row(g2, Icons.VIBRATE, 0xFFE5A01F, L.t("Zil modu"), L.t("Zil, titreşim, sessiz"), Prefs.F_RINGER, "f_ringer");
@@ -762,6 +773,8 @@ public class MainActivity extends Activity {
                 return new String[]{Prefs.NOTIF_SEC, Prefs.F_HIDE_HEADSUP};
             case Prefs.F_LOWBAT:
                 return new String[]{Prefs.LOWBAT_AT};
+            case Prefs.F_SHARE:
+                return new String[]{Prefs.SHARE_SEC, Prefs.SHARE_COLOR};
             case Prefs.F_GEMINI:
                 return new String[]{Prefs.GEM_STYLE, Prefs.GEM_SPEED, Prefs.GEM_GLOW, Prefs.GEM_DRAWIN, Prefs.GEM_SHARE_TEXT, Prefs.GEM_OVERLAY, Prefs.GEM_LIVE, Prefs.GEM_TAP};
             case Prefs.F_NAV:
@@ -985,6 +998,7 @@ public class MainActivity extends Activity {
             case Prefs.F_TIMER: return Act.TIMER;
             case Prefs.F_NAV: return Act.NAV;
             case Prefs.F_GEMINI: return Act.GEMINI;
+            case Prefs.F_SHARE: return Act.SHARE;
             case Prefs.F_CALL: return Act.CALL;
             case Prefs.F_PROGRESS: return Act.PROGRESS;
             case Prefs.F_RINGER: return Act.RINGER;

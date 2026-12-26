@@ -79,8 +79,8 @@ final class IslandView extends View {
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
-    private final float[] rGap = new float[18], rW = new float[18], eH = new float[18], eR = new float[18], eO = new float[18],
-            cW = new float[18], cH = new float[18]; // cW/cH: özelliğin küçük hâli (%)
+    private final float[] rGap = new float[19], rW = new float[19], eH = new float[19], eR = new float[19], eO = new float[19],
+            cW = new float[19], cH = new float[19]; // cW/cH: özelliğin küçük hâli (%)
     private int micColor, camColor, callMine, callOther;
     private boolean micPulse, camPulse, callPhoto;
     private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
@@ -273,14 +273,14 @@ final class IslandView extends View {
         callSpin = Prefs.i(c, Prefs.CALL_SPIN);
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = div100(Prefs.i(c, Prefs.CAM_SEG));
-        for (int k = 1; k < 18; k++) {
+        for (int k = 1; k < 19; k++) {
             eH[k] = Prefs.i(c, "eh" + k) / 100f;
             eR[k] = Prefs.i(c, "er" + k) / 100f;
             eO[k] = Prefs.i(c, "eo" + k);
             cW[k] = Prefs.i(c, "sw" + k) / 100f;
             cH[k] = Prefs.i(c, "sh" + k) / 100f;
         }
-        for (int k = 1; k < 18; k++) {
+        for (int k = 1; k < 19; k++) {
             rGap[k] = allGap;
             rW[k] = allW;
         }
@@ -325,11 +325,11 @@ final class IslandView extends View {
      * Halka hep kamerada kalır: dikeyde ortası sabit, sola dayalı düzende sol kenar kameraya göre ölçeklenir.
      */
     private float kw(int type) {
-        return smallW * (type > 0 && type < 18 ? cW[type] : 1f);
+        return smallW * (type > 0 && type < 19 ? cW[type] : 1f);
     }
 
     private float kh(int type) {
-        return smallH * (type > 0 && type < 18 ? cH[type] : 1f);
+        return smallH * (type > 0 && type < 19 ? cH[type] : 1f);
     }
 
     private float[] small(float[] a, boolean leftAnchored, float dia, int type) {
@@ -618,10 +618,10 @@ final class IslandView extends View {
                 }
                 w = expandW(m);
                 if (hub.smallCard(m)) { // dokununca açılan küçük kart: simge, başlık, bir satır
-                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 18 ? eH[m.type] : 1f);
+                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 19 ? eH[m.type] : 1f);
                     break;
                 }
-                h = expandedHeight(m, w) * expandH * (m != null && m.type < 18 ? eH[m.type] : 1f);
+                h = expandedHeight(m, w) * expandH * (m != null && m.type < 19 ? eH[m.type] : 1f);
                 break;
             default:
                 if (idleMode == 0) {
@@ -646,7 +646,7 @@ final class IslandView extends View {
         }
         float base = h <= activeH * kh(ty) + 1 ? h / 2f * radiusPct / 100f
                 : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
-        if (s.mode == M_EXPANDED && m != null && m.type < 18) base *= eR[m.type]; // karta özel köşe
+        if (s.mode == M_EXPANDED && m != null && m.type < 19) base *= eR[m.type]; // karta özel köşe
         float rad = Math.min(h / 2f, base);
         if (ringMode(s) && look(s) == 2) {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
@@ -702,6 +702,10 @@ final class IslandView extends View {
                 float ww = dia + tw;
                 return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
             }
+            if (m.type == Act.SHARE && m.shareBump) { // halkanın sağına çıkıntı: uygulamanın logosu
+                float ww = dia + dia * 0.86f + 10 * d;
+                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
+            }
             if (m.type == Act.CALL) {
                 float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
                 float right = gap + photo + (callPhoto ? 4 * d : 0f);
@@ -718,12 +722,12 @@ final class IslandView extends View {
 
     /** Halka kalınlığı, özelliğe göre */
     private float ringW(int type) {
-        return type > 0 && type < 18 ? rW[type] : 2.8f * d;
+        return type > 0 && type < 19 ? rW[type] : 2.8f * d;
     }
 
     /** Halkanın kameraya uzaklığı, özelliğe göre */
     private float ringGap(int type) {
-        return type > 0 && type < 18 ? rGap[type] : 1.5f * d;
+        return type > 0 && type < 19 ? rGap[type] : 1.5f * d;
     }
 
     /** Halka yarıçapı: kameraya + seçilen uzaklık, adanın içine sığacak kadar */
@@ -873,6 +877,17 @@ final class IslandView extends View {
             }
         }
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
+        if (m.type == Act.SHARE) { // ekran paylaşımı: bordo halka, çıkıntı açıkken sağda logo
+            stroke.setStrokeWidth(sw);
+            stroke.setColor(m.color);
+            c.drawCircle(ccx, ccy, rad, stroke);
+            float room = r.right - (ccx + rad);
+            if (room > 6 * d && m.appIcon != null) {
+                float iz = Math.min(r.height() * 0.78f, room - 6 * d);
+                if (iz > 4 * d) drawAppIcon(c, m.appIcon, ccx + rad + 4 * d + iz / 2f, ccy, iz);
+            }
+            return;
+        }
         if (m.type == Act.GEMINI) {
             drawGeminiRing(c, ccx, ccy, rad, sw, t - m.since, t);
             if (m.screenShare && !gemShareText) { // yazı kapalıyken: halkanın altında küçük mavi nokta
@@ -1098,7 +1113,7 @@ final class IslandView extends View {
         if (s == null || s.mode != M_COMPACT || s.main == null) return 0;
         Act m = s.main;
         if (m.type == Act.MIC && !hub.intro(m)) return 1;
-        if (m.type == Act.GEMINI) return 1;
+        if (m.type == Act.GEMINI || m.type == Act.SHARE) return 1;
         if (m.type == Act.LOWBAT && m.lowRing) return 1;
         if (m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && (callPop || !hub.intro(m))) return 1;
         if (ringMode(s) && hub.ringOnly(m)) return 2;
@@ -1271,7 +1286,7 @@ final class IslandView extends View {
         else bgK += (bgTarget - bgK) * 0.22f;
 
         if (alpha > 0.005f && w > 1 && h > 1) {
-            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 18 ? Math.round(eO[cur.main.type]) : opacity;
+            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 19 ? Math.round(eO[cur.main.type]) : opacity;
             int bgc = withAlpha(bg, op / 100f * alpha * bgK);
             Act m = cur.main;
             int ac = m != null ? colorOf(m) : accent;
@@ -1358,7 +1373,13 @@ final class IslandView extends View {
                 oa = 1f - smooth(ct / 0.2f);
                 na = smooth((ct - 0.3f) / 0.4f);
             }
-            if (prev != null && oa > 0.01f) drawContent(c, prev, r, oa * alpha, t, false);
+            boolean closingRing = prev != null && prev.mode == M_COMPACT && ringOnlyLook(prev) && !hub.stillShown(prev.main);
+            if (closingRing) {
+                // halka bitti: sönmek yerine tepeden geri dönerek kapanır
+                ringClosing = smooth(ct / (shrinking ? 0.8f : 0.6f));
+                if (ringClosing < 0.999f) drawContent(c, prev, r, alpha, t, false);
+                ringClosing = -1f;
+            } else if (prev != null && oa > 0.01f) drawContent(c, prev, r, oa * alpha, t, false);
             if (na > 0.01f) drawContent(c, cur, r, na * alpha, t, true);
             c.restoreToCount(sv);
         }
@@ -1393,6 +1414,7 @@ final class IslandView extends View {
         if (m != null && (m.type == Act.MIC || m.type == Act.CALL || m.lowRing)) return true; // nabız / ses halkası
         if (m != null && m.type == Act.NAV && nav3d && cur.mode == M_EXPANDED) return true; // 3B yol akar
         if (m != null && m.type == Act.GEMINI) return true; // Gemini halkası
+        if (t - ringOpenAt < 1200) return true; // halka tepeden dönerek açılıyor
         if (sliding(t)) return true; // müzik kaydırma animasyonu
         if (belowK > 0.01f && belowK < 0.99f) return true; // alttaki şerit beliriyor / sönüyor
         if (m != null && m.type == Act.CHARGE && cRing && cRingGlow) return true; // şarj halkası parıltısı
@@ -1422,6 +1444,12 @@ final class IslandView extends View {
         return a.color != 0 ? a.color : accent;
     }
 
+    private final Path wedge = new Path();
+    private final RectF tmpW = new RectF();
+    private String ringOpenKey;
+    private long ringOpenAt, ringLastT;
+    private float ringClosing = -1f; // eski halka kapanıyor: 0..1
+
     private void drawContent(Canvas c, Hub.Scene s, RectF r, float a, long t, boolean isCur) {
         if (a <= 0.01f || s.main == null) return;
         float lL = r.left, lT = r.top, lR = r.right, lB = r.bottom;
@@ -1446,6 +1474,33 @@ final class IslandView extends View {
         }
         switch (s.mode) {
             case M_COMPACT:
+                if (ringOnlyLook(s)) {
+                    // bütün halkalar: tepeden saat yönünde dönerek açılır, kapanırken tepeden geri (sola) dönerek kapanır
+                    float sweep = 360f;
+                    if (!isCur && ringClosing >= 0f) sweep = 360f * (1f - ringClosing);
+                    else if (isCur) {
+                        String k = keyOf(m);
+                        if (!k.equals(ringOpenKey)) {
+                            if (t - ringLastT > 250) ringOpenAt = t;
+                            ringOpenKey = k;
+                        }
+                        ringLastT = t;
+                        float od = 750f * 100f / speed;
+                        float k2 = Math.min(1f, (t - ringOpenAt) / od);
+                        sweep = 360f * (1f - (1f - k2) * (1f - k2));
+                    }
+                    if (sweep < 359.5f) {
+                        float wcx = host != null ? camX() : (m.type == Act.CALL ? r.left + r.height() / 2f : r.centerX());
+                        float wcy = host != null ? camY() : r.centerY();
+                        float R = Math.max(r.width(), r.height()) * 2f + 60 * d;
+                        wedge.reset();
+                        wedge.moveTo(wcx, wcy);
+                        tmpW.set(wcx - R, wcy - R, wcx + R, wcy + R);
+                        wedge.arcTo(tmpW, -90f, Math.max(0.1f, sweep), false);
+                        wedge.close();
+                        c.clipPath(wedge);
+                    }
+                }
                 drawCompact(c, m, r, t, look(s));
                 break;
             case M_BANNER:
@@ -1458,7 +1513,7 @@ final class IslandView extends View {
                 else if (m.type == Act.GEMINI) drawGeminiExpanded(c, m, r, t, isCur);
                 else if (m.type == Act.NOTIF) drawNotifExpanded(c, m, r, isCur);
                 else if (inNew && ringingCall(m)) drawIncoming(c, m, r, t, isCur);
-                else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS || m.type == Act.NAV)
+                else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS || m.type == Act.NAV || m.type == Act.SHARE)
                     drawLiveExpanded(c, m, r, t, isCur);
                 else drawMiscExpanded(c, m, r, t, isCur);
                 break;
@@ -1482,7 +1537,7 @@ final class IslandView extends View {
             drawCamRing(c, m, r, t);
             return;
         }
-        if (m.type == Act.GEMINI) { // her zaman kameraya oturan Gemini halkası
+        if (m.type == Act.GEMINI || m.type == Act.SHARE) { // her zaman kameraya oturan halka (Gemini, ekran paylaşımı)
             drawCamRing(c, m, r, t);
             return;
         }
@@ -2535,6 +2590,7 @@ final class IslandView extends View {
             case Act.MODE: return L.t("Mod");
             case Act.NAV: return L.t("Navigasyon");
             case Act.GEMINI: return "Gemini";
+            case Act.SHARE: return L.t("Ekran paylaşılıyor");
             default: return "Canlı Ada";
         }
     }

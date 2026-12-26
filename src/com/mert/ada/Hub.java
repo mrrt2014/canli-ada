@@ -333,10 +333,40 @@ final class Hub {
     /** 0 Gemini penceresi yok, 1 tam ekran Gemini/Google uygulaması, 2 Hey Google paneli (ekranın bir kısmı) */
     private int geminiWin;
 
+    private long geminiEventAt;
+
+    /** Gemini / Google uygulamasından pencere olayı: Hey Google paneli açılmış olabilir */
+    void geminiEvent(String pkg) {
+        geminiEventAt = SystemClock.uptimeMillis();
+        if (live.get("geminiOverlay") == null) updateGeminiOverlay(pkg);
+        h.removeCallbacks(geminiSweep);
+        h.postDelayed(geminiSweep, 4000);
+    }
+
+    /** Olaydan sonra pencere görünmüyor ve mikrofon da kapandıysa halkayı kaldır */
+    private final Runnable geminiSweep = new Runnable() {
+        @Override
+        public void run() {
+            if (geminiWin == 0 && !micActive && SystemClock.uptimeMillis() - geminiEventAt > 3500) {
+                if (live.remove("geminiOverlay") != null) refresh();
+            } else if (live.get("geminiOverlay") != null) h.postDelayed(this, 1500);
+        }
+    };
+
+    /** Panel halkası görünsün mü: panel penceresi, ya da Gemini olayından sonra mikrofon açık */
+    private boolean geminiPanelOn() {
+        if (geminiWin == 2) return true;
+        if (micActive && (geminiWin == 1 || SystemClock.uptimeMillis() - geminiEventAt < 15000)) return true;
+        return micActive && geminiHold;
+    }
+
+    private boolean geminiHold;
+
     void setGeminiWindow(int state, String pkg) {
         if (state == geminiWin && (state == 0) == (live.get("geminiOverlay") == null)) return;
         geminiWin = state;
-        updateGeminiOverlay(state > 0 ? pkg : null);
+        if (state > 0) updateGeminiOverlay(pkg);
+        else if (SystemClock.uptimeMillis() - geminiEventAt > 3500 && !micActive) updateGeminiOverlay(null);
     }
 
     private void updateGeminiOverlay(String pkg) {
@@ -379,13 +409,18 @@ final class Hub {
         List<Act> l = new ArrayList<>();
         for (Act a : live.values()) {
             if (hiddenByForeground(a)) continue;
-            if (a.type == Act.GEMINI && "geminiOverlay".equals(a.key) && geminiWin != 2 && !micActive) continue; // panel her zaman, tam ekran Gemini dinlerken
+            if (a.type == Act.GEMINI && "geminiOverlay".equals(a.key)) {
+                boolean on = geminiPanelOn();
+                geminiHold = on; // dinleme sürdükçe halka kalır
+                if (!on) continue;
+            }
             if (a.type == Act.CALL && !Prefs.b(app, Prefs.F_CALL)) continue;
             if (a.type == Act.CALL && a.voip && !micActive) continue; // sesli görüşme: mikrofon açıkken
             if (a.type == Act.MIC && a.cam && (!Prefs.b(app, Prefs.F_CAM) || hasVisibleCall())) continue;
             if (a.type == Act.MIC && !a.cam && (!Prefs.b(app, Prefs.F_MIC) || hasVisibleCall() || camShown())) continue;
             if (a.type == Act.TIMER && !Prefs.b(app, Prefs.F_TIMER)) continue;
             if (a.type == Act.NAV && !Prefs.b(app, Prefs.F_NAV)) continue;
+            if (a.type == Act.SHARE && !Prefs.b(app, Prefs.F_SHARE)) continue;
             if (a.type == Act.PROGRESS && !Prefs.b(app, Prefs.F_PROGRESS)) continue;
             l.add(a);
         }
@@ -426,7 +461,7 @@ final class Hub {
     void showTemp(Act a, long ms) {
         if (routeAroundNav(a, ms)) return;
         // özelliğin kendi görünme süresi ayarlandıysa onu kullan (bildirim ve şarjın kendi süre ayarları var)
-        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 18 && Prefs.sp(app).contains("dt" + a.type)) {
+        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 19 && Prefs.sp(app).contains("dt" + a.type)) {
             ms = Prefs.i(app, "dt" + a.type) * 100L;
         }
         a.until = SystemClock.uptimeMillis() + ms;
@@ -1206,7 +1241,7 @@ final class Hub {
         else if (charge != null && expandedKey.equals(charge.key)) type = Act.CHARGE;
         if (type == Act.NAV && live.get(expandedKey) != null && live.get(expandedKey).navAsking) return; // soru cevaplanana kadar açık
         if (type == Act.NAV && Prefs.b(app, Prefs.NAV_PIN)) return; // navigasyon kartı yukarı kaydırana kadar açık kalır
-        long ms = type > 0 && type < 18 ? Prefs.i(app, "xt" + type) * 100L : 8000;
+        long ms = type > 0 && type < 19 ? Prefs.i(app, "xt" + type) * 100L : 8000;
         h.postDelayed(autoCollapse, Math.max(1500, ms));
     }
 
@@ -2555,6 +2590,19 @@ final class Hub {
                 return;
             }
         }
+        if (ongoing && !isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_SHARE) && isScreenShare(pkg, tl)) {
+            // ekran paylaşımı / kaydı: bordo halka, sağda uygulamanın logosu
+            boolean fresh = live.get(key) == null || live.get(key).type != Act.SHARE;
+            Act a = liveAct(key, Act.SHARE, sbn, title, text);
+            a.icon = Icons.SIZE;
+            a.color = Prefs.i(app, Prefs.SHARE_COLOR);
+            a.priority = 39;
+            if (chrono && n.when > 0) a.base = n.when;
+            live.put(key, a);
+            if (fresh) scheduleShareBump(a);
+            refresh();
+            return;
+        }
         if ((Notification.CATEGORY_CALL.equals(n.category) || callStyle || voip) && (ongoing || ringing)) {
             Act a = liveAct(key, Act.CALL, sbn, title, text);
             a.voip = voip;
@@ -3223,6 +3271,36 @@ final class Hub {
                 refresh();
                 break;
             }
+            case Act.SHARE: {
+                final String k = "demoShare";
+                if (live.remove(k) != null) {
+                    refresh();
+                    break;
+                }
+                final Act sa = new Act(Act.SHARE);
+                sa.key = k;
+                sa.pkg = app.getPackageName();
+                sa.appIcon = appIcon(sa.pkg);
+                sa.title = L.t("Ekran paylaşılıyor");
+                sa.text = L.t("Deneme");
+                sa.icon = Icons.SIZE;
+                sa.color = Prefs.i(app, Prefs.SHARE_COLOR);
+                sa.priority = 39;
+                sa.since = SystemClock.uptimeMillis();
+                live.put(k, sa);
+                scheduleShareBump(sa);
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.get(k) == sa) {
+                            live.remove(k);
+                            refresh();
+                        }
+                    }
+                }, 9000);
+                refresh();
+                break;
+            }
             case Act.NAV: {
                 final String k = "demoNav";
                 if (live.remove(k) != null) {
@@ -3432,6 +3510,43 @@ final class Hub {
         return -1;
     }
 
+    /** Ekran paylaşımı / kaydı bildirimi (tr, en, de, es, fr) */
+    static boolean isScreenShare(String pkg, String tl) {
+        if ("com.samsung.android.app.smartcapture".equals(pkg) && (tl.contains("kayd") || tl.contains("record"))) return true;
+        if ("com.samsung.android.smartmirroring".equals(pkg)) return true;
+        return has(tl, "ekran paylaş", "ekranı paylaş", "ekranınız paylaş", "ekranınızı paylaş", "ekran kayd", "ekranı kayded", "ekran yansıt",
+                "screen shar", "sharing your screen", "sharing screen", "screen record", "recording your screen", "recording screen",
+                "you're presenting", "sunuyorsunuz",
+                "bildschirm wird geteilt", "bildschirmfreigabe", "bildschirm teilen", "bildschirmaufnahme", "bildschirm wird aufgenommen",
+                "compartiendo pantalla", "compartiendo tu pantalla", "compartir pantalla", "grabación de pantalla", "grabando la pantalla",
+                "partage d'écran", "partage de l'écran", "partage de votre écran", "enregistrement de l'écran", "enregistrement d'écran");
+    }
+
+    /** Halka çizildikten sonra sağdaki çıkıntı açılır, ayarlanan süre kadar logo görünür, sonra kapanır */
+    private void scheduleShareBump(final Act a) {
+        final long open = Math.round(950 * 100f / Math.max(10, Prefs.i(app, Prefs.SPEED)));
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (live.get(a.key) != a) return;
+                a.shareBump = true;
+                refresh();
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        a.shareBump = false;
+                        if (live.get(a.key) == a) refresh();
+                    }
+                }, Math.max(500, Prefs.i(app, Prefs.SHARE_SEC) * 1000L));
+            }
+        }, open);
+    }
+
+    /** Etkinlik hâlâ gösteriliyor mu (halka kapanış animasyonu için) */
+    boolean stillShown(Act a) {
+        return a != null && (live.get(a.key) == a || temp == a || charge == a || mediaAct == a);
+    }
+
     /** Toplu taşıma aracı (tr, en, de, es, fr): -1 bilinmiyor */
     static int transitKind(String s) {
         s = " " + s.toLowerCase(new java.util.Locale("tr")) + " ";
@@ -3455,6 +3570,7 @@ final class Hub {
             case Act.TIMER: running = live.containsKey("demoTimer"); break;
             case Act.GEMINI: running = live.containsKey("demoGemini"); break;
             case Act.NAV: running = live.containsKey("demoNav"); break;
+            case Act.SHARE: running = live.containsKey("demoShare"); break;
             case Act.MEDIA: running = demoMedia || mediaAct != null; break;
             case Act.PROGRESS: running = live.containsKey("demoProg"); break;
             case Act.MIC: running = live.containsKey("demoMic"); break;
