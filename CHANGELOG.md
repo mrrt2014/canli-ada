@@ -1,5 +1,10 @@
 # Canlı Ada changelog
 
+## 4.49
+
+• Travel mode in navigation is Auto by default again: no question at the start (you can still pick "Ask first" on the page).
+• Transit is recognised better: clues like bus, metro, ferry, stop, line, platform, board and get off.
+
 ## 4.48
 
 • In-app updates show a progress window with the download percentage and install status.

@@ -3374,8 +3374,11 @@ final class Hub {
     static int navTravel(String s) {
         s = s.toLowerCase(new java.util.Locale("tr"));
         if (has(s, "bisiklet", "bike", "cycl", "fahrrad", "bici", "vélo", " velo")) return 2;
-        if (has(s, "otobüs", "metro", "tramvay", "tren", "vapur", "durak", "aktarma", "istasyon", " bus ", "bus ", "train", "tram",
-                "subway", "transit", "board ", "get off", "station", "haltestelle", "bahn", "autobús", "parada", "arrêt", "gare", "métro")) return 3;
+        if (has(s, "otobüs", "metrobüs", "metro", "marmaray", "tramvay", "tren", "vapur", "feribot", "iskele", "dolmuş", "minibüs",
+                "teleferik", "füniküler", "durak", "durağ", "aktarma", "istasyon", "peron", " hat ", " hattı", " hattına", "binin", " inin",
+                " bus ", "bus ", "train", "tram", "subway", "transit", "board ", "boarding", "get off", "exit at", " stops", "station",
+                "platform", " line ", " ride ", "ferry", "haltestelle", "bahn", "einsteigen", "aussteigen", "autobús", "parada", "andén",
+                "arrêt", "gare", "métro", "quai")) return 3;
         if (has(s, "yürü", "yaya", "walk", "zu fuß", "gehen sie", "caminar", "camina", "a pie", "marche", "à pied", "marchez")) return 1;
         return -1;
     }

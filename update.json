@@ -1,13 +1,13 @@
 {
-  "versionCode": 83,
-  "versionName": "4.48",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.48.apk",
-  "notes": "• In-app updates show a progress window with the download percentage and install status.\n• When the install finishes, Canlı Ada reopens by itself, with an \"updated\" notification and a short notice on the island.\n• On Android 12 and later, updates install without the confirmation window when the system allows it.",
+  "versionCode": 84,
+  "versionName": "4.49",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.49.apk",
+  "notes": "• Travel mode in navigation is Auto by default again: no question at the start (you can still pick \"Ask first\" on the page).\n• Transit is recognised better: clues like bus, metro, ferry, stop, line, platform, board and get off.",
   "changes": {
-    "tr": "• Uygulama içi güncellemede ilerleme penceresi: indirme yüzdesi ve kurulum durumu görünüyor.\n• Kurulum bitince Canlı Ada kendiliğinden yeniden açılıyor; \"güncellendi\" bildirimi ve adada kısa bir duyuru çıkıyor.\n• Android 12 ve üstünde, izin verirse onay penceresi hiç çıkmadan güncelleniyor.",
-    "en": "• In-app updates show a progress window with the download percentage and install status.\n• When the install finishes, Canlı Ada reopens by itself, with an \"updated\" notification and a short notice on the island.\n• On Android 12 and later, updates install without the confirmation window when the system allows it.",
-    "de": "• App-Updates zeigen ein Fortschrittsfenster mit Download-Prozent und Installationsstatus.\n• Nach der Installation öffnet sich Canlı Ada von selbst, mit einer Benachrichtigung „aktualisiert“ und einem kurzen Hinweis auf der Insel.\n• Ab Android 12 wird ohne Bestätigungsfenster aktualisiert, wenn das System es erlaubt.",
-    "es": "• Las actualizaciones dentro de la app muestran una ventana de progreso con el porcentaje de descarga y el estado de la instalación.\n• Al terminar, Canlı Ada se vuelve a abrir sola, con una notificación de \"actualizada\" y un aviso breve en la isla.\n• En Android 12 y posteriores se actualiza sin ventana de confirmación cuando el sistema lo permite.",
-    "fr": "• Les mises à jour dans l'app affichent une fenêtre de progression avec le pourcentage de téléchargement et l'état de l'installation.\n• À la fin, Canlı Ada se rouvre toute seule, avec une notification « mise à jour » et une courte annonce sur l'île.\n• Sur Android 12 et plus, la mise à jour se fait sans fenêtre de confirmation quand le système le permet."
+    "tr": "• Navigasyonda yolculuk tarzı varsayılan olarak yine Oto: başta soru çıkmıyor (istersen sayfadan \"Önce sor\"u seçebilirsin).\n• Toplu taşıma daha iyi anlaşılıyor: otobüs, metrobüs, Marmaray, vapur, durak, hat, peron, binin/inin gibi ipuçları.",
+    "en": "• Travel mode in navigation is Auto by default again: no question at the start (you can still pick \"Ask first\" on the page).\n• Transit is recognised better: clues like bus, metro, ferry, stop, line, platform, board and get off.",
+    "de": "• Die Fortbewegungsart ist in der Navigation wieder standardmäßig Auto: keine Frage zu Beginn („Erst fragen“ bleibt wählbar).\n• ÖPNV wird besser erkannt: Hinweise wie Bus, U-Bahn, Fähre, Haltestelle, Linie, Bahnsteig, einsteigen und aussteigen.",
+    "es": "• El modo de viaje vuelve a ser Auto por defecto: sin pregunta al empezar (puedes elegir \"Preguntar\" en la página).\n• El transporte público se reconoce mejor: pistas como autobús, metro, ferri, parada, línea, andén, subir y bajar.",
+    "fr": "• Le mode de déplacement est de nouveau Auto par défaut : pas de question au départ (« Demander » reste au choix).\n• Les transports en commun sont mieux reconnus : indices comme bus, métro, ferry, arrêt, ligne, quai, monter et descendre."
   }
 }
