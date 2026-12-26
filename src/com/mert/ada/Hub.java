@@ -1195,6 +1195,7 @@ final class Hub {
         else if (temp != null && expandedKey.equals(temp.key)) type = temp.type;
         else if (live.get(expandedKey) != null) type = live.get(expandedKey).type;
         else if (charge != null && expandedKey.equals(charge.key)) type = Act.CHARGE;
+        if (type == Act.NAV && live.get(expandedKey) != null && live.get(expandedKey).navAsking) return; // soru cevaplanana kadar açık
         if (type == Act.NAV && Prefs.b(app, Prefs.NAV_PIN)) return; // navigasyon kartı yukarı kaydırana kadar açık kalır
         long ms = type > 0 && type < 18 ? Prefs.i(app, "xt" + type) * 100L : 8000;
         h.postDelayed(autoCollapse, Math.max(1500, ms));
@@ -1750,6 +1751,14 @@ final class Hub {
 
     void special(Act a, int code) {
         if (a != null && a.type == Act.GEMINI && geminiSpecial(a, code)) return;
+        if (a != null && a.type == Act.NAV && code <= -80 && code >= -83) { // yolculuk tarzı seçildi
+            a.travel = -80 - code;
+            a.navAsking = false;
+            a.navAnswered = true;
+            restartCollapseTimer();
+            refresh();
+            return;
+        }
         try {
             if (code >= -12 && code <= -10) {
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
@@ -2553,6 +2562,7 @@ final class Hub {
             }
             if (mm >= 0) a.navLastM = mm;
             a.navLastTitle = a.title;
+            if (!a.navAnswered && !a.navAsking && Prefs.i(app, Prefs.NAV_TRAVEL) == 5) askTravel(a);
             a.priority = 37; // navigasyon önde: müzik ve diğerlerinin önünde, aramaların arkasında
             live.put(key, a);
             refresh();
@@ -3184,6 +3194,7 @@ final class Hub {
                 na.priority = 37;
                 na.since = SystemClock.uptimeMillis();
                 live.put(k, na);
+                if (Prefs.i(app, Prefs.NAV_TRAVEL) == 5) askTravel(na); // denemede de önce sorar
                 h.postDelayed(new Runnable() {
                     @Override
                     public void run() {
@@ -3303,6 +3314,23 @@ final class Hub {
     /** Ayar değişince o özelliği adada göster: süren deneme varsa kapatmaz, yeniden çizer */
     private int demoTravel;
 
+    /** Navigasyon başında kart açılır ve yolculuk tarzı sorulur; cevap gelmezse tahminle devam edilir */
+    private void askTravel(final Act a) {
+        a.navAsking = true;
+        expandedKey = a.key;
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (a.navAsking) {
+                    a.navAsking = false;
+                    a.navAnswered = true;
+                    restartCollapseTimer();
+                    refresh();
+                }
+            }
+        }, 20000);
+    }
+
     /** Navigasyon sayfasında bir yolculuk tarzının ayarları açılınca deneme o tarzla büyük kartta görünür */
     void demoNavMode(int m) {
         demoTravel = m;
@@ -3313,6 +3341,8 @@ final class Hub {
         }
         if (a == null) return;
         a.travel = m;
+        a.navAsking = false;
+        a.navAnswered = true;
         if (!"demoNav".equals(expandedKey)) longPress(a);
         refresh();
     }

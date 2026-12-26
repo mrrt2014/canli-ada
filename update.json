@@ -1,13 +1,13 @@
 {
-  "versionCode": 81,
-  "versionName": "4.46",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.46.apk",
-  "notes": "• Walking navigation is no longer mistaken for driving: if the notification has no clue word, speed is worked out from the arrival time and remaining distance, and walking speed picks walking.",
+  "versionCode": 82,
+  "versionName": "4.47",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.47.apk",
+  "notes": "• When navigation starts, the island first asks \"How are you getting there?\": car, walking, bike or transit. It carries on once you pick, or with its guess after 20 seconds. You can turn this off or fix the mode on the Navigation page.",
   "changes": {
-    "tr": "• Navigasyonda yürüyüş artık araba sanılmıyor: bildirimde kelime yoksa varış süresi ve kalan yoldan hız hesaplanır, yürüme hızındaysa yürüyüş seçilir.",
-    "en": "• Walking navigation is no longer mistaken for driving: if the notification has no clue word, speed is worked out from the arrival time and remaining distance, and walking speed picks walking.",
-    "de": "• Fußwege werden in der Navigation nicht mehr für Autofahrten gehalten: Fehlt ein Hinweiswort, wird die Geschwindigkeit aus Ankunftszeit und Restweg berechnet; Gehtempo wählt Zu Fuß.",
-    "es": "• La navegación a pie ya no se confunde con coche: si la notificación no tiene una palabra clave, la velocidad se calcula con la hora de llegada y la distancia restante, y a ritmo de paseo se elige A pie.",
-    "fr": "• La navigation à pied n'est plus prise pour la voiture : sans mot indicatif dans la notification, la vitesse est calculée à partir de l'heure d'arrivée et de la distance restante, et une allure de marche choisit À pied."
+    "tr": "• Navigasyon başlayınca ada önce \"Nasıl gidiyorsun?\" diye soruyor: araba, yürüyüş, bisiklet ya da toplu taşıma. Seçince devam ediyor; 20 saniye cevap gelmezse tahminle devam ediyor. Navigasyon sayfasından kapatabilir ya da tarzı sabitleyebilirsin.",
+    "en": "• When navigation starts, the island first asks \"How are you getting there?\": car, walking, bike or transit. It carries on once you pick, or with its guess after 20 seconds. You can turn this off or fix the mode on the Navigation page.",
+    "de": "• Beim Start der Navigation fragt die Insel zuerst „Wie bist du unterwegs?“: Auto, zu Fuß, Fahrrad oder ÖPNV. Nach deiner Wahl geht es weiter, ohne Antwort nach 20 Sekunden mit ihrer Schätzung. Auf der Navigationsseite kannst du das abschalten oder die Art festlegen.",
+    "es": "• Al empezar la navegación, la isla pregunta primero \"¿Cómo vas?\": coche, a pie, bici o transporte público. Sigue cuando eliges, o con su suposición tras 20 segundos. Puedes desactivarlo o fijar el modo en la página Navegación.",
+    "fr": "• Au début de la navigation, l'île demande d'abord « Comment y vas-tu ? » : voiture, à pied, vélo ou transports en commun. Elle continue après ton choix, ou avec son estimation au bout de 20 secondes. Tu peux désactiver cela ou fixer le mode dans la page Navigation."
   }
 }

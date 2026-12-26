@@ -1125,7 +1125,7 @@ final class IslandView extends View {
             case Act.GEMINI:
                 return p + 46 * d + 18 * d + 56 * d + p;
             case Act.NAV:
-                return p + 46 * d + 16 * d + (nav3d ? 128 * d : 0) + extraRow(m) + p;
+                return p + 46 * d + 16 * d + (nav3d || m.navAsking ? 128 * d : 0) + extraRow(m) + p;
             case Act.NOTIF: {
                 StaticLayout l = notifLayout(m, (int) (w - 2 * p));
                 return p + 44 * d + 12 * d + (l != null ? l.getHeight() : 0) + 14 * d + 36 * d + p + extraRow(m);
@@ -1893,9 +1893,13 @@ final class IslandView extends View {
             callRow(c, m, r, y, hits);
             return;
         }
+        if (m.type == Act.NAV && m.navAsking) {
+            navAsk(c, m, r, y, col, hits);
+            return;
+        }
         if (m.type == Act.NAV && nav3d) {
             tmp.set(r.left + p, y, r.right - p, y + 118 * d);
-            int tm = (navTravelPref > 0 && (m.key == null || !m.key.startsWith("demo"))) ? navTravelPref - 1 : m.travel;
+            int tm = (navTravelPref > 0 && navTravelPref < 5 && (m.key == null || !m.key.startsWith("demo"))) ? navTravelPref - 1 : m.travel;
             tm = Math.max(0, Math.min(3, tm));
             int env = navEnvG > 0 ? navEnvG - 1 : navEnvM[tm]; // Oto: ortam yolculuk tarzının kendi ayarından
             // hareket etmiyorsak sahne de durur: mesafe bir süre değişmezse hız sıfıra iner
@@ -2171,6 +2175,42 @@ final class IslandView extends View {
             hp.setColor(col);
             String hint = ell(L.t("Düşük güç modunu açmak için karta dokunun"), hp, tmp.width() - 16 * d);
             c.drawText(hint, tmp.centerX() - hp.measureText(hint) / 2f, baseline(tmp.centerY(), hp), hp);
+        }
+    }
+
+    /** Navigasyon başında: "Nasıl gidiyorsun?" ve dört tarz düğmesi (tahmin edilen işaretli) */
+    private void navAsk(Canvas c, Act m, RectF r, float y, int col, boolean hits) {
+        float p = 18 * d;
+        TextPaint tp = tp(tTitle);
+        tp.setColor(Color.WHITE);
+        String q = L.t("Nasıl gidiyorsun?");
+        c.drawText(q, r.centerX() - tp.measureText(q) / 2f, y + 22 * d, tp);
+        String[] lb = {L.t("Araba"), L.t("Yürüyüş"), L.t("Bisiklet"), L.t("Toplu taşıma")};
+        float bh = 40 * d, gap = 8 * d, w = (r.width() - 2 * p - gap) / 2f;
+        TextPaint bt = tp(tCompact);
+        bt.setTextSize(14 * d);
+        for (int i = 0; i < 4; i++) {
+            float x = r.left + p + (i % 2) * (w + gap), yy = y + 38 * d + (i / 2) * (bh + gap);
+            tmp.set(x, yy, x + w, yy + bh);
+            boolean on = i == m.travel;
+            fill.setColor(on ? withAlpha(col, 0.9f) : 0xFF2C2D35);
+            c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+            bt.setColor(on && lum(col) > 0.6f ? Color.BLACK : Color.WHITE);
+            String l = ell(lb[i], bt, w - 10 * d);
+            c.drawText(l, tmp.centerX() - bt.measureText(l) / 2f, baseline(tmp.centerY(), bt), bt);
+            if (hits && i < hitBtns.length) {
+                hitBtns[i].set(tmp);
+                btnCodes[i] = -80 - i;
+            }
+        }
+        if (hits) {
+            btnCount = Math.min(4, hitBtns.length);
+            hitOpen.setEmpty();
+            hitClose.setEmpty();
+            hitPrev.setEmpty();
+            hitPlay.setEmpty();
+            hitNext.setEmpty();
+            hitBar.setEmpty();
         }
     }
 

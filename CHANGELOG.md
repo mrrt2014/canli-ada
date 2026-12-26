@@ -1,5 +1,9 @@
 # Canlı Ada changelog
 
+## 4.47
+
+• When navigation starts, the island first asks "How are you getting there?": car, walking, bike or transit. It carries on once you pick, or with its guess after 20 seconds. You can turn this off or fix the mode on the Navigation page.
+
 ## 4.46
 
 • Walking navigation is no longer mistaken for driving: if the notification has no clue word, speed is worked out from the arrival time and remaining distance, and walking speed picks walking.

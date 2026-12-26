@@ -219,6 +219,7 @@ final class Prefs {
             case SMALL_W: return 100;      // kamera boyutundaki küçük adanın genişliği (%)
             case SMALL_H: return 100;      // ve yüksekliği (%)
             case GEM_SPEED: return 100;
+            case NAV_TRAVEL: return 5;  // 0 oto, 1-4 sabit tarz, 5 her navigasyonda önce sor
             case NAV_CAR_COLOR: return 0xFFE53935;
             case NAV_ROAD: return 0xFF3A3D46;
             case LOWBAT_AT: return 20;     // düşük pil uyarısı (%)

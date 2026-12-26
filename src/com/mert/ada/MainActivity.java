@@ -258,8 +258,8 @@ public class MainActivity extends Activity {
                 nv.addView(ne);
                 LinearLayout tv = card(L.t("Yolculuk tarzları"));
                 tv.addView(label(L.t("Yolculuk tarzı")));
-                tv.addView(segment(Prefs.NAV_TRAVEL, new String[]{L.t("Oto"), L.t("Araba"), L.t("Yürüyüş"), L.t("Bisiklet"), L.t("Toplu taşıma")}, 3));
-                TextView nt = text(L.t("Oto: tarz navigasyon uygulamasının bildiriminden anlaşılır. Yanlış anlaşılırsa buradan sabitleyebilirsin. Başlığa dokununca o tarzın ayarları açılır."), 12, SUB, false);
+                tv.addView(segment(Prefs.NAV_TRAVEL, new String[]{L.t("Oto"), L.t("Araba"), L.t("Yürüyüş"), L.t("Bisiklet"), L.t("Toplu taşıma"), L.t("Önce sor")}, 3));
+                TextView nt = text(L.t("Önce sor: navigasyon başlayınca ada nasıl gittiğini sorar, seçince devam eder; 20 saniye cevap gelmezse tahminle devam eder. Oto: tarz bildirimden ve hızdan anlaşılır. Başlığa dokununca o tarzın ayarları açılır."), 12, SUB, false);
                 nt.setPadding(0, dp(4), 0, dp(6));
                 tv.addView(nt);
                 int[] pal = {0xFFE53935, 0xFFFFFFFF, 0xFF1E1F24, 0xFF2E8BFF, 0xFFFFD23F, 0xFF34C759, 0xFFFF8A3D, 0xFF9C6BFF};

@@ -142,6 +142,11 @@ Pil azaldı	Battery low	Akku schwach	Batería baja	Batterie faible
 Şarj seviyesi düşük	Charge level is low	Ladestand niedrig	Nivel de carga bajo	Niveau de charge bas
 Ayarlar	Settings	Einstellungen	Ajustes	Réglages
 Düşük güç modunu açmak için karta dokunun	Tap the card to turn on power saving	Tippe auf die Karte, um Energiesparen einzuschalten	Toca la tarjeta para activar el ahorro de energía	Touche la carte pour activer l'économie d'énergie
+Nasıl gidiyorsun?	How are you getting there?	Wie bist du unterwegs?	¿Cómo vas?	Comment y vas-tu ?
+Araba	Car	Auto	Coche	Voiture
+Yürüyüş	Walking	Zu Fuß	A pie	À pied
+Bisiklet	Bike	Fahrrad	Bici	Vélo
+Toplu taşıma	Transit	ÖPNV	Transporte público	Transports en commun
 Aç	Open	Öffnen	Abrir	Ouvrir
 Şarj	Charging	Laden	Carga	Charge
 Arama	Call	Anruf	Llamada	Appel
@@ -187,11 +192,8 @@ Park	Park	Park	Parque	Parc
 Oto: ortam yolculuk tarzına göre değişir, her tarzın ortamını aşağıdan seçersin. Diğerleri bütün tarzlarda aynı ortamı kullanır.	Auto: the scene changes with the travel mode; pick each mode's scene below. The others use the same scene for every mode.	Auto: Die Umgebung wechselt mit der Fortbewegungsart; die Umgebung jeder Art wählst du unten. Die anderen nutzen für alle Arten dieselbe Umgebung.	Auto: el entorno cambia según el modo de viaje; elige el entorno de cada modo abajo. Los demás usan el mismo entorno para todos.	Auto : le décor change selon le mode de déplacement ; choisis celui de chaque mode plus bas. Les autres utilisent le même décor pour tous.
 Yolculuk tarzları	Travel modes	Fortbewegungsarten	Modos de viaje	Modes de déplacement
 Yolculuk tarzı	Travel mode	Fortbewegungsart	Modo de viaje	Mode de déplacement
-Araba	Car	Auto	Coche	Voiture
-Yürüyüş	Walking	Zu Fuß	A pie	À pied
-Bisiklet	Bike	Fahrrad	Bici	Vélo
-Toplu taşıma	Transit	ÖPNV	Transporte público	Transports en commun
-Oto: tarz navigasyon uygulamasının bildiriminden anlaşılır. Yanlış anlaşılırsa buradan sabitleyebilirsin. Başlığa dokununca o tarzın ayarları açılır.	Auto: the mode is read from the navigation app's notification. If it gets it wrong, you can fix it here. Tap a heading to open that mode's settings.	Auto: Die Art wird aus der Benachrichtigung der Navi-App erkannt. Liegt sie falsch, kannst du sie hier festlegen. Tippe auf eine Überschrift, um ihre Einstellungen zu öffnen.	Auto: el modo se lee de la notificación de la app de navegación. Si se equivoca, puedes fijarlo aquí. Toca un título para abrir sus ajustes.	Auto : le mode est lu dans la notification de l'app de navigation. S'il se trompe, tu peux le fixer ici. Touche un titre pour ouvrir ses réglages.
+Önce sor	Ask first	Erst fragen	Preguntar	Demander
+Önce sor: navigasyon başlayınca ada nasıl gittiğini sorar, seçince devam eder; 20 saniye cevap gelmezse tahminle devam eder. Oto: tarz bildirimden ve hızdan anlaşılır. Başlığa dokununca o tarzın ayarları açılır.	Ask first: when navigation starts, the island asks how you're travelling and carries on once you pick; with no answer in 20 seconds it goes with its guess. Auto: the mode is read from the notification and the speed. Tap a heading to open that mode's settings.	Erst fragen: Beim Start der Navigation fragt die Insel, wie du unterwegs bist, und macht nach deiner Wahl weiter; ohne Antwort in 20 Sekunden nimmt sie ihre Schätzung. Auto: Die Art wird aus Benachrichtigung und Tempo erkannt. Tippe auf eine Überschrift, um ihre Einstellungen zu öffnen.	Preguntar: al empezar la navegación, la isla pregunta cómo vas y sigue cuando eliges; si no respondes en 20 segundos, usa su suposición. Auto: el modo se deduce de la notificación y la velocidad. Toca un título para abrir sus ajustes.	Demander : au début de la navigation, l'île demande comment tu te déplaces et continue après ton choix ; sans réponse en 20 secondes, elle garde son estimation. Auto : le mode est déduit de la notification et de la vitesse. Touche un titre pour ouvrir ses réglages.
 Sedan	Sedan	Limousine	Sedán	Berline
 SUV	SUV	SUV	SUV	SUV
 Spor	Sport	Sport	Deportivo	Sport

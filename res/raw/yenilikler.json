@@ -1,4 +1,11 @@
 {
+ "4.47": {
+  "tr": "• Navigasyon başlayınca ada önce \"Nasıl gidiyorsun?\" diye soruyor: araba, yürüyüş, bisiklet ya da toplu taşıma. Seçince devam ediyor; 20 saniye cevap gelmezse tahminle devam ediyor. Navigasyon sayfasından kapatabilir ya da tarzı sabitleyebilirsin.",
+  "en": "• When navigation starts, the island first asks \"How are you getting there?\": car, walking, bike or transit. It carries on once you pick, or with its guess after 20 seconds. You can turn this off or fix the mode on the Navigation page.",
+  "de": "• Beim Start der Navigation fragt die Insel zuerst „Wie bist du unterwegs?“: Auto, zu Fuß, Fahrrad oder ÖPNV. Nach deiner Wahl geht es weiter, ohne Antwort nach 20 Sekunden mit ihrer Schätzung. Auf der Navigationsseite kannst du das abschalten oder die Art festlegen.",
+  "es": "• Al empezar la navegación, la isla pregunta primero \"¿Cómo vas?\": coche, a pie, bici o transporte público. Sigue cuando eliges, o con su suposición tras 20 segundos. Puedes desactivarlo o fijar el modo en la página Navegación.",
+  "fr": "• Au début de la navigation, l'île demande d'abord « Comment y vas-tu ? » : voiture, à pied, vélo ou transports en commun. Elle continue après ton choix, ou avec son estimation au bout de 20 secondes. Tu peux désactiver cela ou fixer le mode dans la page Navigation."
+ },
  "4.46": {
   "tr": "• Navigasyonda yürüyüş artık araba sanılmıyor: bildirimde kelime yoksa varış süresi ve kalan yoldan hız hesaplanır, yürüme hızındaysa yürüyüş seçilir.",
   "en": "• Walking navigation is no longer mistaken for driving: if the notification has no clue word, speed is worked out from the arrival time and remaining distance, and walking speed picks walking.",

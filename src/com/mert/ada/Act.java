@@ -23,6 +23,7 @@ final class Act {
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
     boolean lowRing;
     int travel;
+    boolean navAsking, navAnswered; // navigasyon başında "nasıl gidiyorsun?" sorusu
     float navLastM = -1, navSpeed; long navMoveAt; String navLastTitle; // navigasyon yolculuk tarzı: 0 araba, 1 yürüyüş, 2 bisiklet, 3 toplu taşıma
     boolean geminiLive, screenShare; // Gemini Live açık / ekran paylaşımında
     boolean micNote;       // uygulamanın "mikrofon açık" bildirimi (ör. Claude sesli görüşme)
