@@ -1,13 +1,13 @@
 {
-  "versionCode": 77,
-  "versionName": "4.42",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.42.apk",
-  "notes": "• Navigation stays in front: notifications during directions no longer replace the island. They show as a small strip below the navigation or stack in a counter to the right of the island; pick on the Navigation page.\n• Navigation shows in front of music and other activities (calls still come first).",
+  "versionCode": 78,
+  "versionName": "4.43",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.43.apk",
+  "notes": "• Gemini support: when Hey Google or Gemini opens and during Gemini Live, a ring in Google colors draws itself around the camera from the top and its colors flow in places.\n• Tap to open Gemini; hold for microphone, end and screen sharing buttons.\n• While the screen is shared, the island shows \"Sharing screen\".",
   "changes": {
-    "tr": "• Navigasyon hep önde: yol tarifi sürerken gelen bildirimler adanın yerine geçmiyor. Ya navigasyonun altında küçük bir şerit olarak çıkıyor ya da adanın sağında bir sayaçta birikiyor; Navigasyon sayfasından seçiliyor.\n• Navigasyon, müzik ve diğer etkinliklerin önünde gösteriliyor (aramalar hâlâ en önde).",
-    "en": "• Navigation stays in front: notifications during directions no longer replace the island. They show as a small strip below the navigation or stack in a counter to the right of the island; pick on the Navigation page.\n• Navigation shows in front of music and other activities (calls still come first).",
-    "de": "• Navigation bleibt vorne: Benachrichtigungen während der Routenführung ersetzen die Insel nicht mehr. Sie erscheinen als kleiner Streifen unter der Navigation oder sammeln sich in einem Zähler rechts der Insel; wählbar auf der Seite Navigation.\n• Navigation wird vor Musik und anderen Aktivitäten gezeigt (Anrufe bleiben vorne).",
-    "es": "• La navegación queda delante: las notificaciones durante la ruta ya no sustituyen a la isla. Aparecen como una franja pequeña bajo la navegación o se acumulan en un contador a la derecha de la isla; se elige en la página Navegación.\n• La navegación se muestra delante de la música y otras actividades (las llamadas siguen primero).",
-    "fr": "• La navigation reste devant : les notifications pendant le guidage ne remplacent plus l'île. Elles s'affichent en petite bande sous la navigation ou s'empilent dans un compteur à droite de l'île ; au choix dans la page Navigation.\n• La navigation passe devant la musique et les autres activités (les appels restent prioritaires)."
+    "tr": "• Gemini desteği: Hey Google ya da Gemini açılınca ve Gemini Live sürerken kameranın etrafında Google renklerinde, tepeden çizilen ve renkleri yer yer akan bir halka.\n• Dokununca Gemini açılır; basılı tutunca mikrofon, bitir ve ekran paylaşımı düğmeleri.\n• Ekran paylaşımı sürerken adada \"Ekran paylaşımında\" yazar.",
+    "en": "• Gemini support: when Hey Google or Gemini opens and during Gemini Live, a ring in Google colors draws itself around the camera from the top and its colors flow in places.\n• Tap to open Gemini; hold for microphone, end and screen sharing buttons.\n• While the screen is shared, the island shows \"Sharing screen\".",
+    "de": "• Gemini-Unterstützung: Wenn Hey Google oder Gemini startet und während Gemini Live zeichnet sich ein Ring in Google-Farben von oben um die Kamera, die Farben fließen stellenweise.\n• Tippen öffnet Gemini; Halten zeigt Mikrofon-, Beenden- und Freigabetasten.\n• Während der Bildschirmfreigabe zeigt die Insel \"Bildschirm wird geteilt\".",
+    "es": "• Compatibilidad con Gemini: al abrir Hey Google o Gemini y durante Gemini Live, un anillo con los colores de Google se dibuja alrededor de la cámara desde arriba y sus colores fluyen por zonas.\n• Toca para abrir Gemini; mantén pulsado para los botones de micrófono, finalizar y compartir pantalla.\n• Mientras compartes pantalla, la isla muestra \"Compartiendo pantalla\".",
+    "fr": "• Prise en charge de Gemini : quand Hey Google ou Gemini s'ouvre et pendant Gemini Live, un anneau aux couleurs de Google se dessine autour de la caméra depuis le haut et ses couleurs coulent par endroits.\n• Touche pour ouvrir Gemini ; maintiens pour les boutons micro, terminer et partage d'écran.\n• Pendant le partage d'écran, l'île affiche \"Partage d'écran\"."
   }
 }

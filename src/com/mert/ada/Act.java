@@ -8,7 +8,7 @@ import android.graphics.drawable.Drawable;
 final class Act {
     // Türler
     static final int NOTIF = 1, MEDIA = 2, CHARGE = 3, RINGER = 4, TIMER = 5, CALL = 6, PROGRESS = 7,
-            AUDIO = 8, UNLOCK = 9, VOLUME = 10, INFO = 11, LOWBAT = 12, SETUP = 13, MIC = 14, MODE = 15, NAV = 16;
+            AUDIO = 8, UNLOCK = 9, VOLUME = 10, INFO = 11, LOWBAT = 12, SETUP = 13, MIC = 14, MODE = 15, NAV = 16, GEMINI = 17;
 
     // Simge kodları (Icons)
     final int type;
@@ -22,6 +22,7 @@ final class Act {
     int color;             // vurgu rengi
     boolean cam;           // MIC türünde: kamera kullanımda (mavi halka)
     boolean lowRing;
+    boolean geminiLive, screenShare; // Gemini Live açık / ekran paylaşımında
     boolean micNote;       // uygulamanın "mikrofon açık" bildirimi (ör. Claude sesli görüşme)
     int appMuted = -1;     // o bildirimin düğmesine göre: 1 sessizde, 0 açık, -1 bilinmiyor       // LOWBAT türünde: karta dokunulmadı, kamerada nabız gibi kırmızı halka
     float progress = -1f;  // 0..1, yoksa -1

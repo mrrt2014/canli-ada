@@ -260,6 +260,11 @@ public class MainActivity extends Activity {
                 nv.addView(label(L.t("Yol rengi")));
                 nv.addView(swatches(Prefs.NAV_ROAD, new int[]{0xFF3A3D46, 0xFF22242A, 0xFF5A5E68, 0xFF3B3326, 0xFF26324A}));
                 break;
+            case "f_gemini":
+                featurePage("Gemini", Icons.MIC, 0xFF4285F4, Prefs.F_GEMINI,
+                        L.t("Hey Google ya da Gemini açılınca ve Gemini Live sürerken kameranın etrafında Google renklerinde bir halka tepeden başlayıp kendini çizer, renkleri yer yer akıp değişir. Dokununca Gemini açılır. Basılı tutunca kart açılır: solda mikrofon, ortada bitir, sağda ekran paylaşımı. Ekran paylaşımı sürerken adada yazar. Bitir ve ekran paylaşımı için Gemini kendi düğmesini vermiyorsa Gemini açılır; mikrofon düğmesi o zaman telefonun mikrofonunu kapatıp açar. Erişilebilirlik ve bildirim erişimi açık olmalı."),
+                        Act.GEMINI);
+                break;
             case "f_call":
                 featurePage(L.t("Aramalar"), Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
                         L.t("Telefon ve internet aramalarında (WhatsApp, Claude Duet sesli görüşme gibi) kameranın etrafındaki halka dışa doğru hızlıca açılır: sağ yarısı senin rengin (varsayılan yeşil), sol yarısı karşı tarafın rengi (varsayılan kırmızı). Sağda arayanın fotoğrafı, solda sessize al düğmesi durur. İki rengi de aşağıdan seçersin, istersen tek renkli halkaya geçebilirsin. Arama sürerken adaya dokununca arama ekranı açılır, basılı tutunca kart açılır: sessiz, hoparlör, kapat. Gelen aramada ada büyür: solda reddet, sağda cevapla, altta arayanın adı ve fotoğrafı. Dene: 20 saniyelik deneme araması (gerçek aramaya dokunmaz)."), Act.CALL);
@@ -410,6 +415,7 @@ public class MainActivity extends Activity {
         row(g2, Icons.BATTERY_LOW, 0xFFD9443A, L.t("Düşük pil"), L.t("%20, %10 ve %5 uyarısı"), Prefs.F_LOWBAT, "f_lowbat");
         row(g2, Icons.TIMER, 0xFFE58A1F, L.t("Zamanlayıcı"), L.t("Kalan süre, kronometre"), Prefs.F_TIMER, "f_timer");
         row(g2, Icons.NAV, 0xFF4C8DFF, L.t("Navigasyon"), L.t("Sıradaki dönüş ve mesafe"), Prefs.F_NAV, "f_nav");
+        row(g2, Icons.MIC, 0xFF4285F4, "Gemini", L.t("Hey Google ve Gemini Live halkası"), Prefs.F_GEMINI, "f_gemini");
         row(g2, Icons.PHONE, 0xFF2FB862, L.t("Aramalar"), L.t("Görüşme süresi"), Prefs.F_CALL, "f_call");
         row(g2, Icons.DOWN, 0xFF2E8BFF, L.t("İndirmeler"), L.t("İlerleme halkası"), Prefs.F_PROGRESS, "f_progress");
         row(g2, Icons.VIBRATE, 0xFFE5A01F, L.t("Zil modu"), L.t("Zil, titreşim, sessiz"), Prefs.F_RINGER, "f_ringer");
@@ -920,6 +926,7 @@ public class MainActivity extends Activity {
             case Prefs.F_LOWBAT: return Act.LOWBAT;
             case Prefs.F_TIMER: return Act.TIMER;
             case Prefs.F_NAV: return Act.NAV;
+            case Prefs.F_GEMINI: return Act.GEMINI;
             case Prefs.F_CALL: return Act.CALL;
             case Prefs.F_PROGRESS: return Act.PROGRESS;
             case Prefs.F_RINGER: return Act.RINGER;

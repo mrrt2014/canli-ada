@@ -1,5 +1,11 @@
 # Canlı Ada changelog
 
+## 4.43
+
+• Gemini support: when Hey Google or Gemini opens and during Gemini Live, a ring in Google colors draws itself around the camera from the top and its colors flow in places.
+• Tap to open Gemini; hold for microphone, end and screen sharing buttons.
+• While the screen is shared, the island shows "Sharing screen".
+
 ## 4.42
 
 • Navigation stays in front: notifications during directions no longer replace the island. They show as a small strip below the navigation or stack in a counter to the right of the island; pick on the Navigation page.

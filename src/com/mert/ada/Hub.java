@@ -324,7 +324,34 @@ final class Hub {
     /** Önde açık uygulama: o uygulamanın etkinliği adada gösterilmez (iOS gibi) */
     private volatile String fgPkg;
 
+    static boolean isGeminiPkg(String p) {
+        return "com.google.android.apps.bard".equals(p) || "com.google.android.googlequicksearchbox".equals(p);
+    }
+
+    /** Hey Google / Gemini paneli açıkken adada Gemini halkası */
+    private void updateGeminiOverlay(String pkg) {
+        boolean on = pkg != null && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI);
+        if (on) {
+            for (Act a : live.values()) if (a.type == Act.GEMINI && a.geminiLive) return; // Live zaten gösteriliyor
+            if (live.get("geminiOverlay") != null) return;
+            Act a = new Act(Act.GEMINI);
+            a.key = "geminiOverlay";
+            a.pkg = pkg;
+            a.appIcon = appIcon(pkg);
+            a.title = "Gemini";
+            a.icon = Icons.MIC;
+            a.color = 0xFF4285F4;
+            a.priority = 39;
+            a.since = SystemClock.uptimeMillis();
+            live.put(a.key, a);
+            refresh();
+        } else if (live.remove("geminiOverlay") != null) {
+            refresh();
+        }
+    }
+
     void setForeground(String pkg) {
+        if (pkg != null && !pkg.equals("com.android.systemui")) updateGeminiOverlay(pkg);
         if (pkg == null || pkg.equals("com.android.systemui")) return; // panel ya da bilinmeyen: önceki geçerli
         if (pkg.equals(fgPkg)) return;
         fgPkg = pkg;
@@ -335,6 +362,7 @@ final class Hub {
         if (a == null || a.pkg == null || fgPkg == null || !Prefs.b(app, Prefs.F_HIDE_FG)) return false;
         if (a.pkg.equals(app.getPackageName())) return false; // denemeler ve kendi kartlarımız
         if (a.type == Act.CALL && a.base == 0) return false; // gelen arama her zaman görünür
+        if (a.type == Act.GEMINI) return false; // Gemini açıkken de halka görünür
         return a.pkg.equals(fgPkg);
     }
 
@@ -342,6 +370,7 @@ final class Hub {
         List<Act> l = new ArrayList<>();
         for (Act a : live.values()) {
             if (hiddenByForeground(a)) continue;
+            if (a.type == Act.GEMINI && "geminiOverlay".equals(a.key) && !micActive) continue; // Gemini paneli: dinlerken
             if (a.type == Act.CALL && !Prefs.b(app, Prefs.F_CALL)) continue;
             if (a.type == Act.CALL && a.voip && !micActive) continue; // sesli görüşme: mikrofon açıkken
             if (a.type == Act.MIC && a.cam && (!Prefs.b(app, Prefs.F_CAM) || hasVisibleCall())) continue;
@@ -388,7 +417,7 @@ final class Hub {
     void showTemp(Act a, long ms) {
         if (routeAroundNav(a, ms)) return;
         // özelliğin kendi görünme süresi ayarlandıysa onu kullan (bildirim ve şarjın kendi süre ayarları var)
-        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 17 && Prefs.sp(app).contains("dt" + a.type)) {
+        if (a.type != Act.NOTIF && a.type != Act.CHARGE && a.type > 0 && a.type < 18 && Prefs.sp(app).contains("dt" + a.type)) {
             ms = Prefs.i(app, "dt" + a.type) * 100L;
         }
         a.until = SystemClock.uptimeMillis() + ms;
@@ -1163,7 +1192,7 @@ final class Hub {
         else if (live.get(expandedKey) != null) type = live.get(expandedKey).type;
         else if (charge != null && expandedKey.equals(charge.key)) type = Act.CHARGE;
         if (type == Act.NAV && Prefs.b(app, Prefs.NAV_PIN)) return; // navigasyon kartı yukarı kaydırana kadar açık kalır
-        long ms = type > 0 && type < 17 ? Prefs.i(app, "xt" + type) * 100L : 8000;
+        long ms = type > 0 && type < 18 ? Prefs.i(app, "xt" + type) * 100L : 8000;
         h.postDelayed(autoCollapse, Math.max(1500, ms));
     }
 
@@ -1684,7 +1713,39 @@ final class Hub {
         special(a, -90);
     }
 
+    /** Gemini kartının düğmeleri: önce Gemini'nin kendi bildirim düğmesi, yoksa en yakın çalışan yol */
+    private boolean geminiSpecial(Act a, int code) {
+        if (code > -70 || code < -72) return false;
+        String[][] keys = {{"mute", "unmute", "sessiz", "mikrofon", "microphone", "mic"}, {"end", "bitir", "sonlandır", "kapat", "stop live", "hang"},
+                {"share", "paylaş", "screen", "ekran"}};
+        String[] k = keys[-70 - code];
+        for (int i = 0; a.btns != null && i < a.btns.size(); i++) {
+            String l = L.orig(a.btns.get(i).label).toLowerCase(new java.util.Locale("tr"));
+            for (String w : k) {
+                if (l.contains(w)) {
+                    action(a, i);
+                    return true;
+                }
+            }
+        }
+        if (code == -70) {
+            // Gemini'nin kendi düğmesi yok: telefonun mikrofonunu genel olarak kapat / aç
+            AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) am.setMicrophoneMute(!am.isMicrophoneMute());
+            refresh();
+            return true;
+        }
+        open(a); // bitirme ve ekran paylaşımı yalnız Gemini'nin içinden: uygulamayı aç
+        return true;
+    }
+
+    boolean globalMicMuted() {
+        AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        return am != null && am.isMicrophoneMute();
+    }
+
     void special(Act a, int code) {
+        if (a != null && a.type == Act.GEMINI && geminiSpecial(a, code)) return;
         try {
             if (code >= -12 && code <= -10) {
                 AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
@@ -2420,6 +2481,22 @@ final class Hub {
         boolean micNote = ongoing && !clockLike && !callStyle && (tl.contains("microphone on") || tl.contains("mic on")
                 || tl.contains("mikrofon açık") || tl.contains("mikrofon kullanımda") || tl.contains("listening") || tl.contains("dinliyor"));
         if (micNote) voip = true;
+        if (ongoing && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI)) {
+            String gl = (title + " " + text).toLowerCase(new java.util.Locale("tr"));
+            if (gl.contains("live") || gl.contains("canlı") || micNote) {
+                // Gemini Live: adada Gemini halkası; ekran paylaşımı yazısı
+                Act a = liveAct(key, Act.GEMINI, sbn, title, text);
+                a.geminiLive = true;
+                a.screenShare = gl.contains("paylaş") || gl.contains("shar") || gl.contains("ekran") || gl.contains("screen");
+                a.icon = Icons.MIC;
+                a.color = 0xFF4285F4;
+                a.priority = 39;
+                live.remove("geminiOverlay");
+                live.put(key, a);
+                refresh();
+                return;
+            }
+        }
         if ((Notification.CATEGORY_CALL.equals(n.category) || callStyle || voip) && (ongoing || ringing)) {
             Act a = liveAct(key, Act.CALL, sbn, title, text);
             a.voip = voip;
@@ -3025,6 +3102,36 @@ final class Hub {
             case Act.INFO:
                 showInfo();
                 break;
+            case Act.GEMINI: {
+                final String k = "demoGemini";
+                if (live.remove(k) != null) {
+                    refresh();
+                    break;
+                }
+                final Act ga = new Act(Act.GEMINI);
+                ga.key = k;
+                ga.pkg = app.getPackageName();
+                ga.appIcon = appIcon(ga.pkg);
+                ga.title = "Gemini Live";
+                ga.geminiLive = true;
+                ga.screenShare = true;
+                ga.icon = Icons.MIC;
+                ga.color = 0xFF4285F4;
+                ga.priority = 39;
+                ga.since = SystemClock.uptimeMillis();
+                live.put(k, ga);
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.get(k) == ga) {
+                            live.remove(k);
+                            refresh();
+                        }
+                    }
+                }, 12000);
+                refresh();
+                break;
+            }
             case Act.NAV: {
                 final String k = "demoNav";
                 if (live.remove(k) != null) {
@@ -3164,6 +3271,7 @@ final class Hub {
         boolean running = false;
         switch (type) {
             case Act.TIMER: running = live.containsKey("demoTimer"); break;
+            case Act.GEMINI: running = live.containsKey("demoGemini"); break;
             case Act.NAV: running = live.containsKey("demoNav"); break;
             case Act.MEDIA: running = demoMedia || mediaAct != null; break;
             case Act.PROGRESS: running = live.containsKey("demoProg"); break;

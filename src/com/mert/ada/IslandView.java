@@ -73,8 +73,8 @@ final class IslandView extends View {
     private boolean sfAuto;
     private float smallW = 1f, smallH = 1f, expandH = 1f;
     // özelliğe göre (tür numarasıyla): halka uzaklığı / kalınlığı (px), kart yüksekliği / köşe (%), kart saydamlığı
-    private final float[] rGap = new float[18], rW = new float[18], eH = new float[17], eR = new float[17], eO = new float[17],
-            cW = new float[17], cH = new float[17]; // cW/cH: özelliğin küçük hâli (%)
+    private final float[] rGap = new float[18], rW = new float[18], eH = new float[18], eR = new float[18], eO = new float[18],
+            cW = new float[18], cH = new float[18]; // cW/cH: özelliğin küçük hâli (%)
     private int micColor, camColor, callMine, callOther;
     private boolean micPulse, camPulse, callPhoto;
     private int camSpin = 90, camSeg = 10, edgeSide = 4, edgeTop = 3;
@@ -267,7 +267,7 @@ final class IslandView extends View {
         callSpin = Prefs.i(c, Prefs.CALL_SPIN);
         edgeTop = Prefs.i(c, Prefs.EDGE_TOP);
         camSeg = div100(Prefs.i(c, Prefs.CAM_SEG));
-        for (int k = 1; k < 17; k++) {
+        for (int k = 1; k < 18; k++) {
             eH[k] = Prefs.i(c, "eh" + k) / 100f;
             eR[k] = Prefs.i(c, "er" + k) / 100f;
             eO[k] = Prefs.i(c, "eo" + k);
@@ -308,11 +308,11 @@ final class IslandView extends View {
      * Halka hep kamerada kalır: dikeyde ortası sabit, sola dayalı düzende sol kenar kameraya göre ölçeklenir.
      */
     private float kw(int type) {
-        return smallW * (type > 0 && type < 17 ? cW[type] : 1f);
+        return smallW * (type > 0 && type < 18 ? cW[type] : 1f);
     }
 
     private float kh(int type) {
-        return smallH * (type > 0 && type < 17 ? cH[type] : 1f);
+        return smallH * (type > 0 && type < 18 ? cH[type] : 1f);
     }
 
     private float[] small(float[] a, boolean leftAnchored, float dia, int type) {
@@ -601,10 +601,10 @@ final class IslandView extends View {
                 }
                 w = expandW(m);
                 if (hub.smallCard(m)) { // dokununca açılan küçük kart: simge, başlık, bir satır
-                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 17 ? eH[m.type] : 1f);
+                    h = Math.max(h0 + 8 * d, 62 * d) * (m != null && m.type < 18 ? eH[m.type] : 1f);
                     break;
                 }
-                h = expandedHeight(m, w) * expandH * (m != null && m.type < 17 ? eH[m.type] : 1f);
+                h = expandedHeight(m, w) * expandH * (m != null && m.type < 18 ? eH[m.type] : 1f);
                 break;
             default:
                 if (idleMode == 0) {
@@ -623,13 +623,13 @@ final class IslandView extends View {
         if (s.mode == M_COMPACT) { // küçük ada genişlik / yükseklik: genel ayar x özelliğin kendi ayarı
             w *= kw(ty);
             h *= kh(ty);
-        } else if (s.mode == M_BANNER && ty > 0 && ty < 17) { // bildirim / şarj afişi: özelliğin kendi ayarı
+        } else if (s.mode == M_BANNER && ty > 0 && ty < 18) { // bildirim / şarj afişi: özelliğin kendi ayarı
             w = Math.min(screenW() * 0.98f, w * cW[ty]);
             h *= cH[ty];
         }
         float base = h <= activeH * kh(ty) + 1 ? h / 2f * radiusPct / 100f
                 : (h0 / 2f + (h - h0) * 0.22f) * radiusPct / 100f;
-        if (s.mode == M_EXPANDED && m != null && m.type < 17) base *= eR[m.type]; // karta özel köşe
+        if (s.mode == M_EXPANDED && m != null && m.type < 18) base *= eR[m.type]; // karta özel köşe
         float rad = Math.min(h / 2f, base);
         if (ringMode(s) && look(s) == 2) {
             // sadece kameraya oturan halka: daire, merkezi tam kamera deliğinde
@@ -680,6 +680,11 @@ final class IslandView extends View {
             // mikrofon / arama: kameraya oturan halka; aramada sağda arayanın fotoğrafı
             float dia = ringDia(ringT(m));
             float cov3 = dia / 2f - h0 / 2f;
+            if (m.type == Act.GEMINI && m.screenShare) {
+                float tw = tCompact.measureText(L.t("Ekran paylaşımında")) + 16 * d;
+                float ww = dia + tw;
+                return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
+            }
             if (m.type == Act.CALL) {
                 float photo = callPhoto ? dia * 0.86f * cPhotoS : 0f, gap = callPhoto ? 6 * d : 0f;
                 float right = gap + photo + (callPhoto ? 4 * d : 0f);
@@ -726,6 +731,97 @@ final class IslandView extends View {
     }
 
     /** Kameraya oturan halka: mikrofonda kırmızı, aramada sağ yarı yeşil (sen), sol yarı kırmızı (karşı taraf) */
+    private static final int[] GOOGLE = {0xFF4285F4, 0xFFEA4335, 0xFFFBBC04, 0xFF34A853};
+
+    private static int mix(int a, int b, float k) {
+        k = Math.max(0f, Math.min(1f, k));
+        int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
+        int br = (b >> 16) & 0xFF, bg2 = (b >> 8) & 0xFF, bb = b & 0xFF;
+        return 0xFF000000 | (Math.round(ar + (br - ar) * k) << 16) | (Math.round(ag + (bg2 - ag) * k) << 8) | Math.round(ab + (bb - ab) * k);
+    }
+
+    /**
+     * Gemini halkası: önce tepeden başlayıp saat yönünde kendini çizer. Sonra renkler dönmez; Google'ın
+     * animasyonundaki gibi yer yer akıp birbirine karışır, parıldar ve halka hafifçe nefes alır.
+     */
+    private void drawGeminiRing(Canvas c, float cx, float cy, float rad, float sw, long age, long t) {
+        float draw = Math.min(1f, age / 650f);
+        draw = 1f - (1f - draw) * (1f - draw);
+        int seg = 60;
+        float step = 360f / seg;
+        float ts = t / 1000f;
+        float breathe = 1f + 0.12f * (float) Math.sin(ts * 2.1);
+        stroke.setStrokeWidth(sw * breathe);
+        stroke.setStrokeCap(Paint.Cap.BUTT);
+        for (int i = 0; i < seg; i++) {
+            float a0 = i * step;
+            if (a0 > 360f * draw) break;
+            double ang = Math.toRadians(a0);
+            // iki yavaş dalganın toplamı: renk bölgeleri yerinde genişleyip daralır, kayar ama dönmez
+            float n = (float) (Math.sin(ang * 2 + ts * 0.9) * 0.6 + Math.sin(ang * 3 - ts * 1.3 + 1.7) * 0.4);
+            float pos = (n * 0.5f + 0.5f) * 4f + ts * 0.15f;
+            int ci = ((int) Math.floor(pos)) & 3;
+            float fr = pos - (float) Math.floor(pos);
+            fr = fr * fr * (3f - 2f * fr);
+            int col = mix(GOOGLE[ci], GOOGLE[(ci + 1) & 3], fr);
+            float shimmer = 0.75f + 0.25f * (float) Math.sin(ang * 5 + ts * 3.2);
+            stroke.setColor(withAlpha(col, shimmer));
+            float sweep = Math.min(step + 0.6f, 360f * draw - a0 + 0.6f);
+            c.drawArc(tmp2(cx, cy, rad), -90f + a0, sweep, false, stroke);
+        }
+        // hafif dış parıltı
+        stroke.setStrokeWidth(sw * 2.4f);
+        stroke.setColor(withAlpha(mix(GOOGLE[((int) (ts * 0.5f)) & 3], GOOGLE[((int) (ts * 0.5f) + 1) & 3], (ts * 0.5f) % 1f), 0.14f * draw));
+        c.drawCircle(cx, cy, rad, stroke);
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    /** Gemini kartı: halka ve durum yazısı; altta mikrofon, bitir, ekran paylaşımı */
+    private void drawGeminiExpanded(Canvas c, Act m, RectF r, long t, boolean hits) {
+        float p = 18 * d, iz = 46 * d;
+        float ix = r.left + p + iz / 2f, iy = r.top + p + iz / 2f;
+        drawGeminiRing(c, ix, iy, iz * 0.38f, 4 * d, t - m.since, t);
+        drawAppIcon(c, m.appIcon, ix, iy, iz * 0.5f);
+        String st = m.screenShare ? L.t("Ekran paylaşımında") : m.geminiLive ? L.t("Live açık") : "Gemini";
+        TextPaint tp = tp(tTitle);
+        tp.setColor(Color.WHITE);
+        float tx = ix + iz / 2f + 12 * d;
+        c.drawText(ell(st, tp, r.right - p - tx), tx, baseline(iy, tp), tp);
+        boolean muted = hub.globalMicMuted();
+        int[] icons = {muted ? Icons.MIC_OFF : Icons.MIC, Icons.PHONE_DOWN, Icons.SIZE};
+        int[] codes = {-70, -71, -72};
+        int[] colors = {muted ? 0xFFFF453A : 0xFF2C2D35, 0xFFE5483D, m.screenShare ? 0xFF2E7BFF : 0xFF2C2D35};
+        float bd = 52 * d, y = r.bottom - p - bd / 2f;
+        float span = r.width() - 2 * p, gap = Math.min(70 * d, (span - 3 * bd) / 2f);
+        float x0 = r.centerX() - (3 * bd + 2 * gap) / 2f + bd / 2f;
+        for (int i = 0; i < 3; i++) {
+            float x = x0 + i * (bd + gap);
+            fill.setColor(colors[i]);
+            c.drawCircle(x, y, bd / 2f, fill);
+            if (icons[i] == Icons.SIZE) {
+                // ekran paylaşımı simgesi: ekran çerçevesi ve yukarı ok
+                stroke.setStrokeWidth(2f * d);
+                stroke.setColor(Color.WHITE);
+                tmp.set(x - bd * 0.22f, y - bd * 0.16f, x + bd * 0.22f, y + bd * 0.14f);
+                c.drawRoundRect(tmp, 3 * d, 3 * d, stroke);
+                c.drawLine(x, y + bd * 0.06f, x, y - bd * 0.08f, stroke);
+                c.drawLine(x - bd * 0.06f, y - bd * 0.02f, x, y - bd * 0.08f, stroke);
+                c.drawLine(x + bd * 0.06f, y - bd * 0.02f, x, y - bd * 0.08f, stroke);
+            } else {
+                Icons.draw(c, icons[i], x, y, bd * 0.46f, Color.WHITE, 0);
+            }
+            if (hits && i < hitBtns.length) {
+                hitBtns[i].set(x - bd / 2f, y - bd / 2f, x + bd / 2f, y + bd / 2f);
+                btnCodes[i] = codes[i];
+            }
+        }
+        if (hits) {
+            btnCount = 3;
+            hitOpen.setEmpty();
+            hitClose.setEmpty();
+        }
+    }
+
     private void drawCamRing(Canvas c, Act m, RectF r, long t) {
         float dia = ringDia(ringT(m));
         // kamera merkezi: adanın sol tarafındaki halka dairesinin merkezi
@@ -748,6 +844,14 @@ final class IslandView extends View {
             }
         }
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
+        if (m.type == Act.GEMINI) {
+            drawGeminiRing(c, ccx, ccy, rad, sw, t - m.since, t);
+            if (m.screenShare) {
+                tCompact.setColor(Color.WHITE);
+                c.drawText(ell(L.t("Ekran paylaşımında"), tCompact, r.right - (ccx + rad + 8 * d) - 6 * d), ccx + rad + 8 * d, baseline(ccy, tCompact), tCompact);
+            }
+            return;
+        }
         if (m.type == Act.LOWBAT) {
             // düşük pil: parlaklığı %10 ile %100 arasında gidip gelen kırmızı halka
             float a = 0.1f + 0.9f * (0.5f + 0.5f * (float) Math.sin(t / 500.0));
@@ -961,6 +1065,7 @@ final class IslandView extends View {
         if (s == null || s.mode != M_COMPACT || s.main == null) return 0;
         Act m = s.main;
         if (m.type == Act.MIC && !hub.intro(m)) return 1;
+        if (m.type == Act.GEMINI) return 1;
         if (m.type == Act.LOWBAT && m.lowRing) return 1;
         if (m.type == Act.CALL && callRing && (m.base > 0 || m.voip) && (callPop || !hub.intro(m))) return 1;
         if (ringMode(s) && hub.ringOnly(m)) return 2;
@@ -987,6 +1092,8 @@ final class IslandView extends View {
         switch (m.type) {
             case Act.MEDIA:
                 return mediaH;
+            case Act.GEMINI:
+                return p + 46 * d + 18 * d + 56 * d + p;
             case Act.NAV:
                 return p + 46 * d + 16 * d + (nav3d ? 128 * d : 0) + extraRow(m) + p;
             case Act.NOTIF: {
@@ -1131,7 +1238,7 @@ final class IslandView extends View {
         else bgK += (bgTarget - bgK) * 0.22f;
 
         if (alpha > 0.005f && w > 1 && h > 1) {
-            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 17 ? Math.round(eO[cur.main.type]) : opacity;
+            int op = cur.main != null && cur.mode != M_IDLE && cur.main.type < 18 ? Math.round(eO[cur.main.type]) : opacity;
             int bgc = withAlpha(bg, op / 100f * alpha * bgK);
             Act m = cur.main;
             int ac = m != null ? colorOf(m) : accent;
@@ -1252,6 +1359,7 @@ final class IslandView extends View {
         if (isMediaPlaying(m) || isMediaPlaying(cur.second)) return true; // dönen kapak
         if (m != null && (m.type == Act.MIC || m.type == Act.CALL || m.lowRing)) return true; // nabız / ses halkası
         if (m != null && m.type == Act.NAV && nav3d && cur.mode == M_EXPANDED) return true; // 3B yol akar
+        if (m != null && m.type == Act.GEMINI) return true; // Gemini halkası
         if (sliding(t)) return true; // müzik kaydırma animasyonu
         if (belowK > 0.01f && belowK < 0.99f) return true; // alttaki şerit beliriyor / sönüyor
         if (m != null && m.type == Act.CHARGE && cRing && cRingGlow) return true; // şarj halkası parıltısı
@@ -1314,6 +1422,7 @@ final class IslandView extends View {
             case M_EXPANDED:
                 if (hub.smallCard(m) && !(inNew && ringingCall(m))) drawSmallCard(c, m, r, t);
                 else if (m.type == Act.MEDIA) drawMediaExpanded(c, m, r, t, isCur);
+                else if (m.type == Act.GEMINI) drawGeminiExpanded(c, m, r, t, isCur);
                 else if (m.type == Act.NOTIF) drawNotifExpanded(c, m, r, isCur);
                 else if (inNew && ringingCall(m)) drawIncoming(c, m, r, t, isCur);
                 else if (m.type == Act.CHARGE || m.type == Act.TIMER || m.type == Act.CALL || m.type == Act.PROGRESS || m.type == Act.NAV)
@@ -2327,6 +2436,7 @@ final class IslandView extends View {
             case Act.MIC: return m.cam ? L.t("Kamera kullanımda") : L.t("Mikrofon kullanımda");
             case Act.MODE: return L.t("Mod");
             case Act.NAV: return L.t("Navigasyon");
+            case Act.GEMINI: return "Gemini";
             default: return "Canlı Ada";
         }
     }
