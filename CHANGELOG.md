@@ -1,5 +1,10 @@
 # Canlı Ada changelog
 
+## 4.38
+
+• Long press is more reliable: the card opens even if your finger moves a little or the island grows meanwhile.
+• The island doesn't move while your finger is on it.
+
 ## 4.37
 
 • Each version now shows what changed: in the update prompt and the first time you open the new version.

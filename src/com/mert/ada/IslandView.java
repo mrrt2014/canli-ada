@@ -33,6 +33,9 @@ final class IslandView extends View {
         void requestSize(int halfW, int h, boolean touchable);
 
         int screenWidth();
+
+        /** Parmak kalktı: dokunma sırasında ertelenen boyut değişikliği uygulanabilir */
+        void touchEnded();
     }
 
     private final Hub hub;
@@ -143,6 +146,7 @@ final class IslandView extends View {
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         loadPrefsOnly();
+        longSlop = 22 * d;
         gd = new GestureDetector(c, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDown(MotionEvent e) {
@@ -151,19 +155,14 @@ final class IslandView extends View {
 
             @Override
             public boolean onSingleTapUp(MotionEvent e) {
+                if (longFired || moved) return true;
                 onTap(e.getX(), e.getY());
                 return true;
             }
 
             @Override
-            public void onLongPress(MotionEvent e) {
-                buzz(HapticFeedbackConstants.LONG_PRESS);
-                Act m = cur != null ? cur.main : null;
-                hub.longPress(m); // boştaysa saat kartı açılır
-            }
-
-            @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                if (longFired) return true;
                 Act m = cur != null ? cur.main : null;
                 if (Math.abs(vy) > Math.abs(vx)) {
                     if (vy < -600) {
@@ -197,6 +196,7 @@ final class IslandView extends View {
                 return false;
             }
         });
+        gd.setIsLongpressEnabled(false);
     }
 
     int pad() {
@@ -2362,6 +2362,26 @@ final class IslandView extends View {
 
     // ------------------------------------------------------------------ dokunma
 
+    // Basılı tutma: GestureDetector'ınki yerine kendi sayacımız. Ekran koordinatıyla ölçülür, böylece ada
+    // ya da pencere parmak altındayken kayıp büyüse de iptal olmaz; küçük titremeler (22 dp'ye kadar) sayılmaz.
+    private static final long LONG_MS = 420;
+    private float longSlop, downRawX, downRawY;
+    private boolean longFired, moved, touching;
+    private final Runnable longRun = new Runnable() {
+        @Override
+        public void run() {
+            if (!touching || moved) return;
+            longFired = true;
+            buzz(HapticFeedbackConstants.LONG_PRESS);
+            Act m = cur != null ? cur.main : null;
+            hub.longPress(m); // boştaysa saat kartı açılır
+        }
+    };
+
+    boolean isTouching() {
+        return touching;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int a = e.getActionMasked();
@@ -2369,11 +2389,26 @@ final class IslandView extends View {
             boolean inIsland = tmpContains(island, e.getX(), e.getY(), 10 * d)
                     || (bubbleR > 0 && dist(e.getX(), e.getY(), bubbleX, bubbleY) < bubbleR + 8 * d);
             if (!inIsland) return false;
+            touching = true;
+            longFired = false;
+            moved = false;
+            downRawX = e.getRawX();
+            downRawY = e.getRawY();
+            removeCallbacks(longRun);
+            postDelayed(longRun, LONG_MS);
             pressTo = cur != null && cur.mode == M_EXPANDED ? 0.985f : 0.94f;
             invalidate();
+        } else if (a == MotionEvent.ACTION_MOVE) {
+            if (!moved && dist(e.getRawX(), e.getRawY(), downRawX, downRawY) > longSlop) {
+                moved = true;
+                removeCallbacks(longRun);
+            }
         } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+            touching = false;
+            removeCallbacks(longRun);
             pressTo = 1f;
             invalidate();
+            if (host != null) host.touchEnded();
         }
         gd.onTouchEvent(e);
         return true;

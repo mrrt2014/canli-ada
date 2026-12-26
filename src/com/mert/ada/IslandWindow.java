@@ -166,6 +166,18 @@ final class IslandWindow implements IslandView.Host {
     public void requestSize(int hw, int h, boolean touch) {
         hw = Math.max(1, hw);
         h = Math.max(1, h);
+        if (view.isTouching()) {
+            // parmak adadayken pencere yer değiştirmesin (basılı tutma ve dokunma kaçmasın): büyümeye izin ver,
+            // küçülmeyi parmak kalkınca uygula
+            wantW = hw;
+            wantH = h;
+            pendTouch = touch;
+            pend = true;
+            if (hw <= halfW && h <= height) return;
+            hw = Math.max(hw, halfW);
+            h = Math.max(h, height);
+            touch = true;
+        }
         if (!split) {
             // yedek modda pencere her boyut değişiminde yeniden konumlanır ve bir kare eski görüntü kayık görünür:
             // büyürken hemen büyü, küçülmeyi animasyon bitene kadar beklet
@@ -186,6 +198,21 @@ final class IslandWindow implements IslandView.Host {
     }
 
     private int wantW = 1, wantH = 1;
+    private boolean pend, pendTouch;
+
+    @Override
+    public void touchEnded() {
+        if (!pend) return;
+        pend = false;
+        final int w = wantW, h = wantH;
+        final boolean t = pendTouch;
+        view.post(new Runnable() {
+            @Override
+            public void run() {
+                requestSize(w, h, t);
+            }
+        });
+    }
     private final Runnable shrink = new Runnable() {
         @Override
         public void run() {
