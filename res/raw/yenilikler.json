@@ -1,4 +1,11 @@
 {
+ "4.46": {
+  "tr": "• Navigasyonda yürüyüş artık araba sanılmıyor: bildirimde kelime yoksa varış süresi ve kalan yoldan hız hesaplanır, yürüme hızındaysa yürüyüş seçilir.",
+  "en": "• Walking navigation is no longer mistaken for driving: if the notification has no clue word, speed is worked out from the arrival time and remaining distance, and walking speed picks walking.",
+  "de": "• Fußwege werden in der Navigation nicht mehr für Autofahrten gehalten: Fehlt ein Hinweiswort, wird die Geschwindigkeit aus Ankunftszeit und Restweg berechnet; Gehtempo wählt Zu Fuß.",
+  "es": "• La navegación a pie ya no se confunde con coche: si la notificación no tiene una palabra clave, la velocidad se calcula con la hora de llegada y la distancia restante, y a ritmo de paseo se elige A pie.",
+  "fr": "• La navigation à pied n'est plus prise pour la voiture : sans mot indicatif dans la notification, la vitesse est calculée à partir de l'heure d'arrivée et de la distance restante, et une allure de marche choisit À pied."
+ },
  "4.45": {
   "tr": "• Navigasyonda yolculuk tarzları: araba, yürüyüş, bisiklet ve toplu taşıma. Tarz bildirimden anlaşılır, istersen sabitlersin.\n• Ortama Oto modu: ortam yolculuk tarzına göre değişir. Yeni Park ortamı.\n• Her tarzın kendi ayarları (görünüm, renk, ortam, yol rengi); başlığa dokununca aşağı açılır.\n• Yürüyen kişi, bisikletli, otobüs ve tramvay modelleri.\n• Hareket etmeyince sahne de durur: mesafe bir süre değişmezse yol ve ağaçlar yavaşlayıp durur, gidince yeniden akar.",
   "en": "• Travel modes in navigation: car, walking, bike and transit. The mode is read from the notification, or you can fix it.\n• Auto scene: the scene changes with the travel mode. New Park scene.\n• Each mode has its own settings (look, color, scene, road color) that fold open when you tap the heading.\n• Walker, cyclist, bus and tram models.\n• The scene stops when you stop: if the distance doesn't change for a while, the road and trees slow down and stop, and flow again when you move.",

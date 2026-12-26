@@ -2533,7 +2533,9 @@ final class Hub {
             a.side = navDistance(title, text);
             String sub = str(ex.getCharSequence(Notification.EXTRA_SUB_TEXT));
             if (!sub.isEmpty()) a.text = a.text.isEmpty() ? sub : a.text + "\n" + sub;
-            int tm = navTravel(title + " " + text + " " + sub + " " + str(ex.getCharSequence(Notification.EXTRA_BIG_TEXT)));
+            String big = str(ex.getCharSequence(Notification.EXTRA_BIG_TEXT));
+            int tm = navTravel(title + " " + text + " " + sub + " " + big);
+            if (tm < 0) tm = etaTravel(sub, text, big, title); // kelime yoksa: varış süresi ve kalan yoldan hız
             if (tm >= 0) a.travel = tm; // bulunamazsa önceki tarz kalır
             // hareket: mesafe ya da sıradaki dönüş değişince gidiyoruz; mesafeden hız tahmini
             long nowM = SystemClock.uptimeMillis();
@@ -3322,7 +3324,30 @@ final class Hub {
         if (has(s, "otobüs", "metro", "tramvay", "tren", "vapur", "durak", "aktarma", "istasyon", " bus ", "bus ", "train", "tram",
                 "subway", "transit", "board ", "get off", "station", "haltestelle", "bahn", "autobús", "parada", "arrêt", "gare", "métro")) return 3;
         if (has(s, "yürü", "yaya", "walk", "zu fuß", "gehen sie", "caminar", "camina", "a pie", "marche", "à pied", "marchez")) return 1;
-        if (has(s, "sür", "drive", "fahren", "conduc", "conduis", "otoyol", "highway", "autobahn")) return 0;
+        return -1;
+    }
+
+    private static final java.util.regex.Pattern P_MIN = java.util.regex.Pattern.compile(
+            "(?:(\\d+)\\s?(?:sa|saat|h|hr|hrs|hour|hours|std\\.?|stunden?|horas?|heures?)\\.?\\s*)?(\\d+)\\s?(?:dk|dakika|min|mins|minutes?|minuten|minutos)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern P_DIST = java.util.regex.Pattern.compile(
+            "(\\d+(?:[.,]\\d+)?)\\s?(km|m|mi|ft|yd)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** "13 dk · 1,1 km": kalan yol / kalan süre yürüme hızındaysa yürüyüş (1), yoksa -1 */
+    static int etaTravel(String... parts) {
+        for (String s : parts) {
+            if (s == null || s.isEmpty()) continue;
+            java.util.regex.Matcher mm = P_MIN.matcher(s);
+            if (!mm.find()) continue;
+            float min = Float.parseFloat(mm.group(2)) + (mm.group(1) != null ? Float.parseFloat(mm.group(1)) * 60f : 0f);
+            java.util.regex.Matcher md = P_DIST.matcher(s);
+            float m = -1;
+            while (md.find()) m = NavScene.meters(md.group(1) + " " + md.group(2)); // süreyle aynı satırdaki son mesafe: kalan yol
+            if (m < 80 || min < 2) continue;
+            float v = m / (min * 60f);
+            if (v < 2.4f) return 1; // saatte 8,6 km'den yavaş: yürüyüş
+            return -1;
+        }
         return -1;
     }
 

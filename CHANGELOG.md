@@ -1,5 +1,9 @@
 # Canlı Ada changelog
 
+## 4.46
+
+• Walking navigation is no longer mistaken for driving: if the notification has no clue word, speed is worked out from the arrival time and remaining distance, and walking speed picks walking.
+
 ## 4.45
 
 • Travel modes in navigation: car, walking, bike and transit. The mode is read from the notification, or you can fix it.
