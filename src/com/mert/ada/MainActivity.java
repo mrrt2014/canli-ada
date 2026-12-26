@@ -264,6 +264,18 @@ public class MainActivity extends Activity {
                 featurePage("Gemini", Icons.MIC, 0xFF4285F4, Prefs.F_GEMINI,
                         L.t("Hey Google ya da Gemini açılınca ve Gemini Live sürerken kameranın etrafında Google renklerinde bir halka tepeden başlayıp kendini çizer, renkleri yer yer akıp değişir. Dokununca Gemini açılır. Basılı tutunca kart açılır: solda mikrofon, ortada bitir, sağda ekran paylaşımı. Ekran paylaşımı sürerken adada yazar. Bitir ve ekran paylaşımı için Gemini kendi düğmesini vermiyorsa Gemini açılır; mikrofon düğmesi o zaman telefonun mikrofonunu kapatıp açar. Erişilebilirlik ve bildirim erişimi açık olmalı."),
                         Act.GEMINI);
+                LinearLayout gm = card(L.t("Görünüm"));
+                gm.addView(label(L.t("Halka renkleri")));
+                gm.addView(segment(Prefs.GEM_STYLE, new String[]{L.t("Google"), "Gemini", L.t("Vurgu rengi")}));
+                gm.addView(slider(L.t("Renk akışının hızı"), Prefs.GEM_SPEED, 25, 300, "%"));
+                gm.addView(sw(L.t("Halka tepeden çizilerek açılsın"), Prefs.GEM_DRAWIN));
+                gm.addView(sw(L.t("Halkanın çevresinde parıltı"), Prefs.GEM_GLOW));
+                gm.addView(sw(L.t("Ekran paylaşımında yazısı (kapalıyken küçük mavi nokta)"), Prefs.GEM_SHARE_TEXT));
+                LinearLayout gw = card(L.t("Ne zaman ve nasıl"));
+                gw.addView(sw(L.t("Hey Google / Gemini paneli açılınca göster"), Prefs.GEM_OVERLAY));
+                gw.addView(sw(L.t("Gemini Live sürerken göster"), Prefs.GEM_LIVE));
+                gw.addView(label(L.t("Tek dokunuş")));
+                gw.addView(segment(Prefs.GEM_TAP, new String[]{L.t("Gemini'yi aç"), L.t("Kartı aç")}));
                 break;
             case "f_call":
                 featurePage(L.t("Aramalar"), Icons.PHONE, 0xFF5BE38C, Prefs.F_CALL,
@@ -710,6 +722,8 @@ public class MainActivity extends Activity {
                 return new String[]{Prefs.NOTIF_SEC, Prefs.F_HIDE_HEADSUP};
             case Prefs.F_LOWBAT:
                 return new String[]{Prefs.LOWBAT_AT};
+            case Prefs.F_GEMINI:
+                return new String[]{Prefs.GEM_STYLE, Prefs.GEM_SPEED, Prefs.GEM_GLOW, Prefs.GEM_DRAWIN, Prefs.GEM_SHARE_TEXT, Prefs.GEM_OVERLAY, Prefs.GEM_LIVE, Prefs.GEM_TAP};
             case Prefs.F_NAV:
                 return new String[]{Prefs.NAV_PIN, Prefs.NAV_NOTIF, Prefs.NAV_3D, Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD};
             case Prefs.F_MIC:

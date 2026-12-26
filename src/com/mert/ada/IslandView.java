@@ -65,6 +65,8 @@ final class IslandView extends View {
     private float cRingW;
     private boolean cRing, cRingGlow, cRingPct;
     private boolean nav3d = true;
+    private int gemStyle, gemSpeed = 100;
+    private boolean gemGlow = true, gemDrawIn = true, gemShareText = true;
     private int navCar, navCarColor = 0xFFE53935, navEnv, navRoad = 0xFF3A3D46;
     private int chargeColor, sfColor;
     private boolean ringRound = true, callSolo = false, callPop = true, inNew = true;
@@ -296,6 +298,11 @@ final class IslandView extends View {
         cRingW = Math.max(1f, Prefs.i(c, Prefs.CRING_W) / 10f) * d;
         cRingGlow = Prefs.b(c, Prefs.CRING_GLOW);
         nav3d = Prefs.b(c, Prefs.NAV_3D);
+        gemStyle = Prefs.i(c, Prefs.GEM_STYLE);
+        gemSpeed = Math.max(10, Prefs.i(c, Prefs.GEM_SPEED));
+        gemGlow = Prefs.b(c, Prefs.GEM_GLOW);
+        gemDrawIn = Prefs.b(c, Prefs.GEM_DRAWIN);
+        gemShareText = Prefs.b(c, Prefs.GEM_SHARE_TEXT);
         navCar = Prefs.i(c, Prefs.NAV_CAR);
         navCarColor = Prefs.i(c, Prefs.NAV_CAR_COLOR);
         navEnv = Prefs.i(c, Prefs.NAV_ENV);
@@ -680,7 +687,7 @@ final class IslandView extends View {
             // mikrofon / arama: kameraya oturan halka; aramada sağda arayanın fotoğrafı
             float dia = ringDia(ringT(m));
             float cov3 = dia / 2f - h0 / 2f;
-            if (m.type == Act.GEMINI && m.screenShare) {
+            if (m.type == Act.GEMINI && m.screenShare && gemShareText) {
                 float tw = tCompact.measureText(L.t("Ekran paylaşımında")) + 16 * d;
                 float ww = dia + tw;
                 return new float[]{ww, dia, dia / 2f, 1f, b, cov3, (ww - dia) / 2f};
@@ -732,6 +739,16 @@ final class IslandView extends View {
 
     /** Kameraya oturan halka: mikrofonda kırmızı, aramada sağ yarı yeşil (sen), sol yarı kırmızı (karşı taraf) */
     private static final int[] GOOGLE = {0xFF4285F4, 0xFFEA4335, 0xFFFBBC04, 0xFF34A853};
+    private static final int[] GEMINI_COLS = {0xFF4796E3, 0xFF6F7FE0, 0xFF9177C7, 0xFFCA6673};
+
+    private int[] gemPalette() {
+        if (gemStyle == 1) return GEMINI_COLS;
+        if (gemStyle == 2) {
+            int a = accent | 0xFF000000;
+            return new int[]{a, darken(a, 0.7f), a, mix(a, 0xFFFFFFFF, 0.35f)};
+        }
+        return GOOGLE;
+    }
 
     private static int mix(int a, int b, float k) {
         k = Math.max(0f, Math.min(1f, k));
@@ -745,11 +762,12 @@ final class IslandView extends View {
      * animasyonundaki gibi yer yer akıp birbirine karışır, parıldar ve halka hafifçe nefes alır.
      */
     private void drawGeminiRing(Canvas c, float cx, float cy, float rad, float sw, long age, long t) {
-        float draw = Math.min(1f, age / 650f);
+        float draw = gemDrawIn ? Math.min(1f, age / 650f) : 1f;
         draw = 1f - (1f - draw) * (1f - draw);
         int seg = 60;
         float step = 360f / seg;
-        float ts = t / 1000f;
+        float ts = t / 1000f * gemSpeed / 100f;
+        int[] pal = gemPalette();
         float breathe = 1f + 0.12f * (float) Math.sin(ts * 2.1);
         stroke.setStrokeWidth(sw * breathe);
         stroke.setStrokeCap(Paint.Cap.BUTT);
@@ -763,16 +781,17 @@ final class IslandView extends View {
             int ci = ((int) Math.floor(pos)) & 3;
             float fr = pos - (float) Math.floor(pos);
             fr = fr * fr * (3f - 2f * fr);
-            int col = mix(GOOGLE[ci], GOOGLE[(ci + 1) & 3], fr);
+            int col = mix(pal[ci], pal[(ci + 1) & 3], fr);
             float shimmer = 0.75f + 0.25f * (float) Math.sin(ang * 5 + ts * 3.2);
             stroke.setColor(withAlpha(col, shimmer));
             float sweep = Math.min(step + 0.6f, 360f * draw - a0 + 0.6f);
             c.drawArc(tmp2(cx, cy, rad), -90f + a0, sweep, false, stroke);
         }
-        // hafif dış parıltı
-        stroke.setStrokeWidth(sw * 2.4f);
-        stroke.setColor(withAlpha(mix(GOOGLE[((int) (ts * 0.5f)) & 3], GOOGLE[((int) (ts * 0.5f) + 1) & 3], (ts * 0.5f) % 1f), 0.14f * draw));
-        c.drawCircle(cx, cy, rad, stroke);
+        if (gemGlow) { // hafif dış parıltı
+            stroke.setStrokeWidth(sw * 2.4f);
+            stroke.setColor(withAlpha(mix(pal[((int) (ts * 0.5f)) & 3], pal[((int) (ts * 0.5f) + 1) & 3], (ts * 0.5f) % 1f), 0.14f * draw));
+            c.drawCircle(cx, cy, rad, stroke);
+        }
         stroke.setStrokeCap(Paint.Cap.ROUND);
     }
 
@@ -846,7 +865,11 @@ final class IslandView extends View {
         tmp.set(ccx - rad, ccy - rad, ccx + rad, ccy + rad);
         if (m.type == Act.GEMINI) {
             drawGeminiRing(c, ccx, ccy, rad, sw, t - m.since, t);
-            if (m.screenShare) {
+            if (m.screenShare && !gemShareText) { // yazı kapalıyken: halkanın altında küçük mavi nokta
+                fill.setColor(0xFF2E7BFF);
+                c.drawCircle(ccx + rad * 0.72f, ccy + rad * 0.72f, Math.max(2.5f * d, sw * 0.9f), fill);
+            }
+            if (m.screenShare && gemShareText) {
                 tCompact.setColor(Color.WHITE);
                 c.drawText(ell(L.t("Ekran paylaşımında"), tCompact, r.right - (ccx + rad + 8 * d) - 6 * d), ccx + rad + 8 * d, baseline(ccy, tCompact), tCompact);
             }
@@ -1446,6 +1469,10 @@ final class IslandView extends View {
         float at = Math.min(1f, (t - contentStart) / (900f * 100f / speed));
         tCompact.setColor(col);
         if (m.lowRing && lk == 1) {
+            drawCamRing(c, m, r, t);
+            return;
+        }
+        if (m.type == Act.GEMINI) { // her zaman kameraya oturan Gemini halkası
             drawCamRing(c, m, r, t);
             return;
         }

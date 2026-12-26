@@ -25,7 +25,7 @@ final class Prefs {
     static final String NOTIF_SEC = "notifSec";
     // Özellikler
     static final String F_NOTIF = "fNotif", F_MEDIA = "fMedia", F_CHARGE = "fCharge", F_CHARGE_STAY = "fChargeStay",
-            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_HIDE_FG = "fHideFg", F_NAV = "fNav", F_GEMINI = "fGemini", NAV_PIN = "navPin", NAV_NOTIF = "navNotif", NAV_3D = "nav3d", NAV_CAR = "navCar", NAV_CAR_COLOR = "navCarColor", NAV_ENV = "navEnv", NAV_ROAD = "navRoad", F_CALL = "fCall", F_PROGRESS = "fProgress",
+            F_LOWBAT = "fLowBat", F_RINGER = "fRinger", F_TIMER = "fTimer", F_HIDE_FG = "fHideFg", F_NAV = "fNav", F_GEMINI = "fGemini", GEM_STYLE = "gemStyle", GEM_SPEED = "gemSpeed", GEM_GLOW = "gemGlow", GEM_DRAWIN = "gemDrawIn", GEM_SHARE_TEXT = "gemShareText", GEM_OVERLAY = "gemOverlay", GEM_LIVE = "gemLive", GEM_TAP = "gemTap", NAV_PIN = "navPin", NAV_NOTIF = "navNotif", NAV_3D = "nav3d", NAV_CAR = "navCar", NAV_CAR_COLOR = "navCarColor", NAV_ENV = "navEnv", NAV_ROAD = "navRoad", F_CALL = "fCall", F_PROGRESS = "fProgress",
             F_AUDIO = "fAudio", F_UNLOCK = "fUnlock", F_VOLUME = "fVolume", F_IDLE_TAP = "fIdleTap",
             F_LOCK = "fLock", F_LANDSCAPE = "fLandscape", F_SWIPE_CLEAR = "fSwipeClear", F_ONGOING = "fOngoing",
             F_PRIVATE = "fPrivate", ENABLED = "enabled",
@@ -205,6 +205,7 @@ final class Prefs {
             case EXPAND_H: return 100;     // açılan kartların yüksekliği (%), genel
             case SMALL_W: return 100;      // kamera boyutundaki küçük adanın genişliği (%)
             case SMALL_H: return 100;      // ve yüksekliği (%)
+            case GEM_SPEED: return 100;
             case NAV_CAR_COLOR: return 0xFFE53935;
             case NAV_ROAD: return 0xFF3A3D46;
             case LOWBAT_AT: return 20;     // düşük pil uyarısı (%)

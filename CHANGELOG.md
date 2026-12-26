@@ -1,5 +1,10 @@
 # Canlı Ada changelog
 
+## 4.44
+
+• Gemini's small view is now just the ring around the camera; the long empty black pill is gone.
+• New options on the Gemini page: ring colors (Google, Gemini, accent), color flow speed, draw-in from the top, glow, "Sharing screen" text or a small dot, showing for Hey Google and Live separately, and opening Gemini or the card on a single tap.
+
 ## 4.43
 
 • Gemini support: when Hey Google or Gemini opens and during Gemini Live, a ring in Google colors draws itself around the camera from the top and its colors flow in places.

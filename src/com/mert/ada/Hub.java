@@ -330,7 +330,7 @@ final class Hub {
 
     /** Hey Google / Gemini paneli açıkken adada Gemini halkası */
     private void updateGeminiOverlay(String pkg) {
-        boolean on = pkg != null && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI);
+        boolean on = pkg != null && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI) && Prefs.b(app, Prefs.GEM_OVERLAY);
         if (on) {
             for (Act a : live.values()) if (a.type == Act.GEMINI && a.geminiLive) return; // Live zaten gösteriliyor
             if (live.get("geminiOverlay") != null) return;
@@ -1131,6 +1131,10 @@ final class Hub {
         }
         if (a.type == Act.LOWBAT && a.lowRing) { // halkaya dokun: düşük pil kartı yeniden açılır
             showLowBat(level > 0 ? level : Prefs.i(app, Prefs.LOWBAT_AT));
+            return;
+        }
+        if (a.type == Act.GEMINI && Prefs.i(app, Prefs.GEM_TAP) == 1 && !a.key.equals(expandedKey)) {
+            longPress(a); // ayar: dokununca Gemini kartı açılsın
             return;
         }
         if (canOpen(a)) { // tek dokunuş: kaynağı olan her şeyde uygulaması doğrudan açılır (müzik, bildirim, arama...)
@@ -2481,7 +2485,7 @@ final class Hub {
         boolean micNote = ongoing && !clockLike && !callStyle && (tl.contains("microphone on") || tl.contains("mic on")
                 || tl.contains("mikrofon açık") || tl.contains("mikrofon kullanımda") || tl.contains("listening") || tl.contains("dinliyor"));
         if (micNote) voip = true;
-        if (ongoing && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI)) {
+        if (ongoing && isGeminiPkg(pkg) && Prefs.b(app, Prefs.F_GEMINI) && Prefs.b(app, Prefs.GEM_LIVE)) {
             String gl = (title + " " + text).toLowerCase(new java.util.Locale("tr"));
             if (gl.contains("live") || gl.contains("canlı") || micNote) {
                 // Gemini Live: adada Gemini halkası; ekran paylaşımı yazısı
@@ -3114,7 +3118,16 @@ final class Hub {
                 ga.appIcon = appIcon(ga.pkg);
                 ga.title = "Gemini Live";
                 ga.geminiLive = true;
-                ga.screenShare = true;
+                ga.screenShare = false;
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.get(k) == ga) {
+                            ga.screenShare = true; // denemede birkaç saniye sonra ekran paylaşımı da görünür
+                            refresh();
+                        }
+                    }
+                }, 5000);
                 ga.icon = Icons.MIC;
                 ga.color = 0xFF4285F4;
                 ga.priority = 39;
