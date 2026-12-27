@@ -1383,6 +1383,13 @@ final class IslandView extends View {
             if (na > 0.01f) drawContent(c, cur, r, na * alpha, t, true);
             c.restoreToCount(sv);
         }
+        // Gemini halkası diğer etkinliğin üstünde: kameranın etrafında, içeriğin üstüne çizilir
+        if (cur.ring != null && alpha > 0.005f && cur.mode != M_EXPANDED) {
+            float gsw = ringW(Act.GEMINI);
+            float gcx = host != null ? camX() : r.centerX(), gcy = host != null ? camY() : r.centerY();
+            float grad = host != null ? ringRadFixed(Act.GEMINI) : ringRad(Act.GEMINI, Math.min(r.height(), activeH));
+            drawGeminiRing(c, gcx, gcy, grad, gsw, t - cur.ring.since, t);
+        }
         drawNavExtras(c, t);
 
         if (active && getVisibility() == VISIBLE) {
@@ -1414,6 +1421,7 @@ final class IslandView extends View {
         if (m != null && (m.type == Act.MIC || m.type == Act.CALL || m.lowRing)) return true; // nabız / ses halkası
         if (m != null && m.type == Act.NAV && nav3d && cur.mode == M_EXPANDED) return true; // 3B yol akar
         if (m != null && m.type == Act.GEMINI) return true; // Gemini halkası
+        if (cur.ring != null) return true; // üstteki Gemini halkası
         if (t - ringOpenAt < 1200) return true; // halka tepeden dönerek açılıyor
         if (sliding(t)) return true; // müzik kaydırma animasyonu
         if (belowK > 0.01f && belowK < 0.99f) return true; // alttaki şerit beliriyor / sönüyor

@@ -202,6 +202,7 @@ final class Hub {
         int look = -1; // IslandView: 0 normal, 1 kamera halkası, 2 sadece indirme halkası (geçişte sabitlenir)
         Act below;     // navigasyon açıkken gelen bildirim: adanın altında küçük şerit
         int queued;    // navigasyon açıkken biriken bildirim sayısı (sağdaki sayaç)
+        Act ring;      // Gemini halkası: diğer etkinliğin üstünde, kameranın etrafında
     }
 
     // ---- navigasyon hep önde: bildirimler önüne geçmez
@@ -299,6 +300,17 @@ final class Hub {
         long now = SystemClock.uptimeMillis();
         if (temp != null && temp.until > 0 && temp.until <= now) temp = null;
         List<Act> lv = liveSorted();
+        // Gemini halkası diğer etkinlikleri kapatmaz: başka bir şey varsa onun üstünde halka olarak durur
+        if (Prefs.b(app, Prefs.GEM_OVER) && (temp != null || lv.size() > 1)) {
+            for (int i = 0; i < lv.size(); i++) {
+                Act g = lv.get(i);
+                if (g.type == Act.GEMINI && (expandedKey == null || !expandedKey.equals(g.key))) {
+                    s.ring = g;
+                    lv.remove(i);
+                    break;
+                }
+            }
+        }
         if (temp != null) {
             s.main = temp;
             if (expandedKey != null && expandedKey.equals(temp.key)) s.mode = IslandView.M_EXPANDED;

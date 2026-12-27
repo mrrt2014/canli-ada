@@ -1,4 +1,11 @@
 {
+ "4.53": {
+  "tr": "• Gemini halkası artık diğer etkinlikleri kapatmıyor: müzik, navigasyon, zamanlayıcı gibi bir şey varken o yerinde kalıyor, Gemini halkası onun üstünde kameranın etrafında dönüyor. Gemini sayfasından kapatılabilir.",
+  "en": "• The Gemini ring no longer replaces other activities: if music, navigation, a timer or similar is showing, it stays, and the Gemini ring sits on top of it around the camera. You can turn this off on the Gemini page.",
+  "de": "• Der Gemini-Ring verdrängt andere Aktivitäten nicht mehr: Musik, Navigation, ein Timer usw. bleiben, und der Gemini-Ring liegt darüber um die Kamera. Auf der Gemini-Seite abschaltbar.",
+  "es": "• El anillo de Gemini ya no reemplaza otras actividades: si hay música, navegación, un temporizador u otra cosa, se queda, y el anillo de Gemini va encima alrededor de la cámara. Se puede desactivar en la página Gemini.",
+  "fr": "• L'anneau Gemini ne remplace plus les autres activités : musique, navigation, minuteur, etc. restent affichés et l'anneau Gemini se place par-dessus autour de la caméra. Désactivable dans la page Gemini."
+ },
  "4.52": {
   "tr": "• Ekran paylaşımı ve kaydı için bordo halka: tepeden saat yönünde çizilir, sonra sağına açılan çıkıntıda paylaşımı yapan uygulamanın logosu ayarlanan süre kadar görünür. Rengi ve süresi Ekran paylaşımı sayfasından seçilir.\n• Bütün halkalar tepeden saat yönünde dönerek açılıyor, biterken tepeden geri (sola) dönerek kapanıyor.\n• Hey Google: panel artık Gemini/Google uygulamasının pencere olayından ve mikrofondan da yakalanıyor; pencere listesinde görünmese de halka çıkmalı.",
   "en": "• A maroon ring for screen sharing and recording: it draws itself clockwise from the top, then a tab opens on its right with the sharing app's logo for the time you set. Color and time are on the Screen sharing page.\n• Every ring now opens by winding clockwise from the top and closes by winding back (to the left) to the top.\n• Hey Google: the panel is also caught from the Gemini/Google app's window events and the microphone, so the ring should show even when the panel isn't in the window list.",

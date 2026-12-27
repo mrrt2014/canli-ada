@@ -314,6 +314,7 @@ public class MainActivity extends Activity {
                 LinearLayout gw = card(L.t("Ne zaman ve nasıl"));
                 gw.addView(sw(L.t("Hey Google / Gemini paneli açılınca göster"), Prefs.GEM_OVERLAY));
                 gw.addView(sw(L.t("Gemini Live sürerken göster"), Prefs.GEM_LIVE));
+                gw.addView(sw(L.t("Diğer etkinliklerin üstünde dursun (müzik, navigasyon kapanmaz)"), Prefs.GEM_OVER));
                 gw.addView(label(L.t("Tek dokunuş")));
                 gw.addView(segment(Prefs.GEM_TAP, new String[]{L.t("Gemini'yi aç"), L.t("Kartı aç")}));
                 break;
@@ -776,7 +777,7 @@ public class MainActivity extends Activity {
             case Prefs.F_SHARE:
                 return new String[]{Prefs.SHARE_SEC, Prefs.SHARE_COLOR};
             case Prefs.F_GEMINI:
-                return new String[]{Prefs.GEM_STYLE, Prefs.GEM_SPEED, Prefs.GEM_GLOW, Prefs.GEM_DRAWIN, Prefs.GEM_SHARE_TEXT, Prefs.GEM_OVERLAY, Prefs.GEM_LIVE, Prefs.GEM_TAP};
+                return new String[]{Prefs.GEM_STYLE, Prefs.GEM_SPEED, Prefs.GEM_GLOW, Prefs.GEM_DRAWIN, Prefs.GEM_SHARE_TEXT, Prefs.GEM_OVERLAY, Prefs.GEM_LIVE, Prefs.GEM_TAP, Prefs.GEM_OVER};
             case Prefs.F_NAV:
                 return new String[]{Prefs.NAV_PIN, Prefs.NAV_NOTIF, Prefs.NAV_3D, Prefs.NAV_ENV_G, Prefs.NAV_TRAVEL,
                         Prefs.NAV_CAR, Prefs.NAV_CAR_COLOR, Prefs.NAV_ENV, Prefs.NAV_ROAD,

@@ -1,5 +1,9 @@
 # Canlı Ada changelog
 
+## 4.53
+
+• The Gemini ring no longer replaces other activities: if music, navigation, a timer or similar is showing, it stays, and the Gemini ring sits on top of it around the camera. You can turn this off on the Gemini page.
+
 ## 4.52
 
 • A maroon ring for screen sharing and recording: it draws itself clockwise from the top, then a tab opens on its right with the sharing app's logo for the time you set. Color and time are on the Screen sharing page.
