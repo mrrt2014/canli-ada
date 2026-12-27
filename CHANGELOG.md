@@ -1,5 +1,10 @@
 # Canlı Ada changelog
 
+## 4.54
+
+• Camera support in Gemini Live: when Live turns the camera on, a small camera icon appears by the ring, the card says "Live on · camera", and the camera has its own button (mic, camera, end, screen share).
+• While Gemini or Live is on, the separate mic and camera rings no longer show.
+
 ## 4.53
 
 • The Gemini ring no longer replaces other activities: if music, navigation, a timer or similar is showing, it stays, and the Gemini ring sits on top of it around the camera. You can turn this off on the Gemini page.

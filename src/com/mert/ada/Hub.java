@@ -419,7 +419,11 @@ final class Hub {
 
     private List<Act> liveSorted() {
         List<Act> l = new ArrayList<>();
+        boolean gemOn = false; // Gemini / Live açıkken ayrı mikrofon ve kamera halkası çıkmaz
+        for (Act g : live.values())
+            if (g.type == Act.GEMINI && (!"geminiOverlay".equals(g.key) || geminiPanelOn())) gemOn = true;
         for (Act a : live.values()) {
+            if (gemOn && a.type == Act.MIC) continue;
             if (hiddenByForeground(a)) continue;
             if (a.type == Act.GEMINI && "geminiOverlay".equals(a.key)) {
                 boolean on = geminiPanelOn();
@@ -646,6 +650,12 @@ final class Hub {
     private boolean camWatching;
 
     /** Kamera açıkken mikrofon halkası yerine kamera halkası gösterilir (video çekimi ikisini birden açar) */
+    /** Herhangi bir kamera şu an kullanımda mı */
+    boolean cameraBusy() {
+        startCamWatch();
+        return !camsBusy.isEmpty();
+    }
+
     private boolean camShown() {
         if (!Prefs.b(app, Prefs.F_CAM)) return false;
         for (Act a : live.values()) if (a.type == Act.MIC && a.cam) return true;
@@ -1812,9 +1822,11 @@ final class Hub {
 
     /** Gemini kartının düğmeleri: önce Gemini'nin kendi bildirim düğmesi, yoksa en yakın çalışan yol */
     private boolean geminiSpecial(Act a, int code) {
-        if (code > -70 || code < -72) return false;
-        String[][] keys = {{"mute", "unmute", "sessiz", "mikrofon", "microphone", "mic"}, {"end", "bitir", "sonlandır", "kapat", "stop live", "hang"},
-                {"share", "paylaş", "screen", "ekran"}};
+        if (code > -70 || code < -73) return false;
+        String[][] keys = {{"mute", "unmute", "sessiz", "mikrofon", "microphone", "mic", "stumm", "silenciar", "micro"},
+                {"end", "bitir", "sonlandır", "kapat", "stop live", "hang", "beenden", "finalizar", "terminer"},
+                {"share", "paylaş", "screen", "ekran", "teilen", "compartir", "partager"},
+                {"camera", "kamera", "video", "cámara", "caméra"}};
         String[] k = keys[-70 - code];
         for (int i = 0; a.btns != null && i < a.btns.size(); i++) {
             String l = L.orig(a.btns.get(i).label).toLowerCase(new java.util.Locale("tr"));
@@ -2592,6 +2604,7 @@ final class Hub {
                 // Gemini Live: adada Gemini halkası; ekran paylaşımı yazısı
                 Act a = liveAct(key, Act.GEMINI, sbn, title, text);
                 a.geminiLive = true;
+                startCamWatch();
                 a.screenShare = gl.contains("paylaş") || gl.contains("shar") || gl.contains("ekran") || gl.contains("screen");
                 a.icon = Icons.MIC;
                 a.color = 0xFF4285F4;
@@ -3257,6 +3270,15 @@ final class Hub {
                 ga.title = "Gemini Live";
                 ga.geminiLive = true;
                 ga.screenShare = false;
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (live.get(k) == ga) {
+                            ga.liveCam = true; // denemede önce kamera açılır
+                            refresh();
+                        }
+                    }
+                }, 2500);
                 h.postDelayed(new Runnable() {
                     @Override
                     public void run() {

@@ -1,4 +1,11 @@
 {
+ "4.54": {
+  "tr": "• Gemini Live'da kamera desteği: Live kamerayı açınca halkanın yanında küçük bir kamera simgesi çıkıyor, kartta \"Live açık · kamera\" yazıyor ve kameraya kendi düğmesi geldi (mikrofon, kamera, bitir, ekran paylaşımı).\n• Gemini ya da Live açıkken ayrı mikrofon ve kamera halkaları artık çıkmıyor.",
+  "en": "• Camera support in Gemini Live: when Live turns the camera on, a small camera icon appears by the ring, the card says \"Live on · camera\", and the camera has its own button (mic, camera, end, screen share).\n• While Gemini or Live is on, the separate mic and camera rings no longer show.",
+  "de": "• Kameraunterstützung in Gemini Live: Schaltet Live die Kamera ein, erscheint ein kleines Kamerasymbol am Ring, die Karte zeigt „Live an · Kamera“, und die Kamera hat eine eigene Taste (Mikrofon, Kamera, Beenden, Bildschirmfreigabe).\n• Solange Gemini oder Live läuft, erscheinen keine eigenen Mikrofon- und Kameraringe mehr.",
+  "es": "• Cámara en Gemini Live: cuando Live enciende la cámara, aparece un pequeño icono de cámara junto al anillo, la tarjeta dice \"Live activo · cámara\" y la cámara tiene su propio botón (micrófono, cámara, terminar, compartir pantalla).\n• Con Gemini o Live activo ya no aparecen los anillos de micrófono y cámara.",
+  "fr": "• Caméra dans Gemini Live : quand Live allume la caméra, une petite icône caméra apparaît près de l'anneau, la carte indique « Live actif · caméra » et la caméra a son propre bouton (micro, caméra, terminer, partage d'écran).\n• Tant que Gemini ou Live est actif, les anneaux micro et caméra séparés n'apparaissent plus."
+ },
  "4.53": {
   "tr": "• Gemini halkası artık diğer etkinlikleri kapatmıyor: müzik, navigasyon, zamanlayıcı gibi bir şey varken o yerinde kalıyor, Gemini halkası onun üstünde kameranın etrafında dönüyor. Gemini sayfasından kapatılabilir.",
   "en": "• The Gemini ring no longer replaces other activities: if music, navigation, a timer or similar is showing, it stays, and the Gemini ring sits on top of it around the camera. You can turn this off on the Gemini page.",

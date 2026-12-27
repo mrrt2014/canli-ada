@@ -302,7 +302,7 @@ public class MainActivity extends Activity {
                 break;
             case "f_gemini":
                 featurePage("Gemini", Icons.MIC, 0xFF4285F4, Prefs.F_GEMINI,
-                        L.t("Hey Google ya da Gemini açılınca ve Gemini Live sürerken kameranın etrafında Google renklerinde bir halka tepeden başlayıp kendini çizer, renkleri yer yer akıp değişir. Dokununca Gemini açılır. Basılı tutunca kart açılır: solda mikrofon, ortada bitir, sağda ekran paylaşımı. Ekran paylaşımı sürerken adada yazar. Bitir ve ekran paylaşımı için Gemini kendi düğmesini vermiyorsa Gemini açılır; mikrofon düğmesi o zaman telefonun mikrofonunu kapatıp açar. Erişilebilirlik ve bildirim erişimi açık olmalı."),
+                        L.t("Hey Google ya da Gemini açılınca ve Gemini Live sürerken kameranın etrafında Google renklerinde bir halka tepeden başlayıp kendini çizer, renkleri yer yer akıp değişir. Gemini açıkken ayrı mikrofon ve kamera halkası çıkmaz. Live'da kamera açılınca halkanın yanında küçük bir kamera simgesi görünür. Dokununca Gemini açılır. Basılı tutunca kart açılır: mikrofon, kamera, bitir ve ekran paylaşımı. Ekran paylaşımı sürerken adada yazar. Gemini kendi düğmesini vermiyorsa Gemini açılır; mikrofon düğmesi o zaman telefonun mikrofonunu kapatıp açar. Erişilebilirlik ve bildirim erişimi açık olmalı."),
                         Act.GEMINI);
                 LinearLayout gm = card(L.t("Görünüm"));
                 gm.addView(label(L.t("Halka renkleri")));

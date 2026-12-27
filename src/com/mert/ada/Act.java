@@ -26,7 +26,7 @@ final class Act {
     boolean navAsking, navAnswered;
     boolean shareBump; // ekran paylaşımı: halkanın sağındaki çıkıntı açık // navigasyon başında "nasıl gidiyorsun?" sorusu
     float navLastM = -1, navSpeed; long navMoveAt; String navLastTitle; // navigasyon yolculuk tarzı: 0 araba, 1 yürüyüş, 2 bisiklet, 3 toplu taşıma
-    boolean geminiLive, screenShare; // Gemini Live açık / ekran paylaşımında
+    boolean geminiLive, screenShare, liveCam; // liveCam: denemede kamera açık // Gemini Live açık / ekran paylaşımında
     boolean micNote;       // uygulamanın "mikrofon açık" bildirimi (ör. Claude sesli görüşme)
     int appMuted = -1;     // o bildirimin düğmesine göre: 1 sessizde, 0 açık, -1 bilinmiyor       // LOWBAT türünde: karta dokunulmadı, kamerada nabız gibi kırmızı halka
     float progress = -1f;  // 0..1, yoksa -1

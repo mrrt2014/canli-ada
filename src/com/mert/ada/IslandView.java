@@ -815,19 +815,22 @@ final class IslandView extends View {
         float ix = r.left + p + iz / 2f, iy = r.top + p + iz / 2f;
         drawGeminiRing(c, ix, iy, iz * 0.38f, 4 * d, t - m.since, t);
         drawAppIcon(c, m.appIcon, ix, iy, iz * 0.5f);
-        String st = m.screenShare ? L.t("Ekran paylaşımında") : m.geminiLive ? L.t("Live açık") : "Gemini";
+        boolean camOn = m.liveCam || (m.geminiLive && hub.cameraBusy());
+        String st = m.screenShare ? L.t("Ekran paylaşımında") : camOn ? L.t("Live açık · kamera") : m.geminiLive ? L.t("Live açık") : "Gemini";
         TextPaint tp = tp(tTitle);
         tp.setColor(Color.WHITE);
         float tx = ix + iz / 2f + 12 * d;
         c.drawText(ell(st, tp, r.right - p - tx), tx, baseline(iy, tp), tp);
         boolean muted = hub.globalMicMuted();
-        int[] icons = {muted ? Icons.MIC_OFF : Icons.MIC, Icons.PHONE_DOWN, Icons.SIZE};
-        int[] codes = {-70, -71, -72};
-        int[] colors = {muted ? 0xFFFF453A : 0xFF2C2D35, 0xFFE5483D, m.screenShare ? 0xFF2E7BFF : 0xFF2C2D35};
-        float bd = 52 * d, y = r.bottom - p - bd / 2f;
-        float span = r.width() - 2 * p, gap = Math.min(70 * d, (span - 3 * bd) / 2f);
-        float x0 = r.centerX() - (3 * bd + 2 * gap) / 2f + bd / 2f;
-        for (int i = 0; i < 3; i++) {
+        // solda mikrofon ve kamera, ortada bitir, sağda ekran paylaşımı
+        int[] icons = {muted ? Icons.MIC_OFF : Icons.MIC, Icons.CAMERA, Icons.PHONE_DOWN, Icons.SIZE};
+        int[] codes = {-70, -73, -71, -72};
+        int[] colors = {muted ? 0xFFFF453A : 0xFF2C2D35, camOn ? 0xFF2E7BFF : 0xFF2C2D35, 0xFFE5483D, m.screenShare ? 0xFF2E7BFF : 0xFF2C2D35};
+        int nb = 4;
+        float bd = 50 * d, y = r.bottom - p - bd / 2f;
+        float span = r.width() - 2 * p, gap = Math.min(40 * d, (span - nb * bd) / (nb - 1));
+        float x0 = r.centerX() - (nb * bd + (nb - 1) * gap) / 2f + bd / 2f;
+        for (int i = 0; i < nb; i++) {
             float x = x0 + i * (bd + gap);
             fill.setColor(colors[i]);
             c.drawCircle(x, y, bd / 2f, fill);
@@ -849,7 +852,7 @@ final class IslandView extends View {
             }
         }
         if (hits) {
-            btnCount = 3;
+            btnCount = nb;
             hitOpen.setEmpty();
             hitClose.setEmpty();
         }
@@ -890,6 +893,12 @@ final class IslandView extends View {
         }
         if (m.type == Act.GEMINI) {
             drawGeminiRing(c, ccx, ccy, rad, sw, t - m.since, t);
+            if (m.liveCam || (m.geminiLive && hub.cameraBusy())) { // Live kamerayla: halkanın sol altında küçük kamera
+                float bz = Math.max(9 * d, rad * 0.9f);
+                fill.setColor(0xFF1E1F24);
+                c.drawCircle(ccx - rad * 0.72f, ccy + rad * 0.72f, bz * 0.62f, fill);
+                Icons.draw(c, Icons.CAMERA, ccx - rad * 0.72f, ccy + rad * 0.72f, bz * 0.8f, Color.WHITE, 0);
+            }
             if (m.screenShare && !gemShareText) { // yazı kapalıyken: halkanın altında küçük mavi nokta
                 fill.setColor(0xFF2E7BFF);
                 c.drawCircle(ccx + rad * 0.72f, ccy + rad * 0.72f, Math.max(2.5f * d, sw * 0.9f), fill);
