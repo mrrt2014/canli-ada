@@ -1,4 +1,11 @@
 {
+ "4.55": {
+  "tr": "• Şarjdayken adaya basılı tutunca şarj kartı artık açılıyor (şarjda kalan etkinliğin kimliği yoktu, o yüzden açılamıyordu).",
+  "en": "• Long-pressing the island while charging now opens the charging card (the lasting charging activity had no ID, so it couldn't open).",
+  "de": "• Langes Drücken auf die Insel beim Laden öffnet jetzt die Ladekarte (die dauerhafte Ladeaktivität hatte keine Kennung).",
+  "es": "• Mantener pulsada la isla mientras carga ya abre la tarjeta de carga (la actividad de carga no tenía identificador).",
+  "fr": "• Un appui long sur l'île pendant la charge ouvre maintenant la carte de charge (l'activité de charge n'avait pas d'identifiant)."
+ },
  "4.54": {
   "tr": "• Gemini Live'da kamera desteği: Live kamerayı açınca halkanın yanında küçük bir kamera simgesi çıkıyor, kartta \"Live açık · kamera\" yazıyor ve kameraya kendi düğmesi geldi (mikrofon, kamera, bitir, ekran paylaşımı).\n• Gemini ya da Live açıkken ayrı mikrofon ve kamera halkaları artık çıkmıyor.",
   "en": "• Camera support in Gemini Live: when Live turns the camera on, a small camera icon appears by the ring, the card says \"Live on · camera\", and the camera has its own button (mic, camera, end, screen share).\n• While Gemini or Live is on, the separate mic and camera rings no longer show.",

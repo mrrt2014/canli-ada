@@ -2366,7 +2366,10 @@ final class Hub {
 
     private void updateCharge() {
         if (plugged > 0 && Prefs.b(app, Prefs.F_CHARGE) && Prefs.b(app, Prefs.F_CHARGE_STAY)) {
-            if (charge == null) charge = chargeAct(false);
+            if (charge == null) {
+                charge = chargeAct(false);
+                charge.key = "chargeStay"; // anahtarsız etkinlik basılı tutunca açılamıyordu
+            }
             Act n = chargeAct(false);
             charge.progress = n.progress;
             charge.side = n.side;

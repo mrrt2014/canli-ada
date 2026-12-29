@@ -1,5 +1,9 @@
 # Canlı Ada changelog
 
+## 4.55
+
+• Long-pressing the island while charging now opens the charging card (the lasting charging activity had no ID, so it couldn't open).
+
 ## 4.54
 
 • Camera support in Gemini Live: when Live turns the camera on, a small camera icon appears by the ring, the card says "Live on · camera", and the camera has its own button (mic, camera, end, screen share).
