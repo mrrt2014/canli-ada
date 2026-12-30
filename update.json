@@ -1,13 +1,13 @@
 {
-  "versionCode": 90,
-  "versionName": "4.55",
-  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.55.apk",
-  "notes": "• Long-pressing the island while charging now opens the charging card (the lasting charging activity had no ID, so it couldn't open).",
+  "versionCode": 91,
+  "versionName": "4.56",
+  "apk": "https://raw.githubusercontent.com/mrrt2014/canli-ada/main/apk/CanliAda-4.56.apk",
+  "notes": "• New \"Report a bug\" page (Home > Other): pick a topic, describe what happened, optionally add device info and the last crash log, and edit the text in the preview. \"Open on GitHub\" opens a filled-in issue that you send yourself; Copy and Share are there too. Nothing is sent automatically.\n• If the app crashed, the next launch asks once whether you want to report it.",
   "changes": {
-    "tr": "• Şarjdayken adaya basılı tutunca şarj kartı artık açılıyor (şarjda kalan etkinliğin kimliği yoktu, o yüzden açılamıyordu).",
-    "en": "• Long-pressing the island while charging now opens the charging card (the lasting charging activity had no ID, so it couldn't open).",
-    "de": "• Langes Drücken auf die Insel beim Laden öffnet jetzt die Ladekarte (die dauerhafte Ladeaktivität hatte keine Kennung).",
-    "es": "• Mantener pulsada la isla mientras carga ya abre la tarjeta de carga (la actividad de carga no tenía identificador).",
-    "fr": "• Un appui long sur l'île pendant la charge ouvre maintenant la carte de charge (l'activité de charge n'avait pas d'identifiant)."
+    "tr": "• Yeni \"Hata bildir\" sayfası (Ana sayfa > Diğer): konu seç, ne olduğunu yaz, istersen cihaz bilgisini ve son çökme kaydını ekle, gönderilecek metni önizlemede düzenle. \"GitHub'da aç\" hazır bir bildirim açar, sen gönderirsin; ayrıca Kopyala ve Paylaş var. Hiçbir şey kendiliğinden gönderilmez.\n• Uygulama çöktüyse sonraki açılışta bir kez bildirmek isteyip istemediğin soruluyor.",
+    "en": "• New \"Report a bug\" page (Home > Other): pick a topic, describe what happened, optionally add device info and the last crash log, and edit the text in the preview. \"Open on GitHub\" opens a filled-in issue that you send yourself; Copy and Share are there too. Nothing is sent automatically.\n• If the app crashed, the next launch asks once whether you want to report it.",
+    "de": "• Neue Seite „Fehler melden“ (Start > Sonstiges): Thema wählen, beschreiben, was passiert ist, optional Geräteinfos und das letzte Absturzprotokoll anfügen und den Text in der Vorschau bearbeiten. „Auf GitHub öffnen“ öffnet eine ausgefüllte Meldung, die du selbst abschickst; Kopieren und Teilen gibt es auch. Nichts wird automatisch gesendet.\n• Nach einem Absturz fragt die App beim nächsten Start einmal, ob du ihn melden möchtest.",
+    "es": "• Nueva página \"Informar de un error\" (Inicio > Otro): elige un tema, describe qué pasó, añade si quieres la información del dispositivo y el último registro de fallo, y edita el texto en la vista previa. \"Abrir en GitHub\" abre un informe ya rellenado que envías tú; también hay Copiar y Compartir. No se envía nada automáticamente.\n• Si la app falló, al abrirla de nuevo pregunta una vez si quieres informarlo.",
+    "fr": "• Nouvelle page « Signaler un bug » (Accueil > Autre) : choisis un sujet, décris ce qui s'est passé, ajoute si tu veux les infos de l'appareil et le dernier journal de plantage, et modifie le texte dans l'aperçu. « Ouvrir sur GitHub » ouvre un signalement prérempli que tu envoies toi-même ; Copier et Partager sont aussi là. Rien n'est envoyé automatiquement.\n• Si l'app a planté, le lancement suivant demande une fois si tu veux le signaler."
   }
 }

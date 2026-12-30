@@ -1,5 +1,10 @@
 # Canlı Ada changelog
 
+## 4.56
+
+• New "Report a bug" page (Home > Other): pick a topic, describe what happened, optionally add device info and the last crash log, and edit the text in the preview. "Open on GitHub" opens a filled-in issue that you send yourself; Copy and Share are there too. Nothing is sent automatically.
+• If the app crashed, the next launch asks once whether you want to report it.
+
 ## 4.55
 
 • Long-pressing the island while charging now opens the charging card (the lasting charging activity had no ID, so it couldn't open).

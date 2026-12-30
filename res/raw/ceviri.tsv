@@ -154,7 +154,7 @@ Bisiklet	Bike	Fahrrad	Bici	Vélo
 Toplu taşıma	Transit	ÖPNV	Transporte público	Transports en commun
 Aç	Open	Öffnen	Abrir	Ouvrir
 Şarj	Charging	Laden	Carga	Charge
-Arama	Call	Anruf	Llamada	Appel
+Arama	Calls	Anrufe	Llamadas	Appels
 İndiriliyor	Downloading	Wird geladen	Descargando	Téléchargement
 Ses	Volume	Lautstärke	Volumen	Volume
 Navigasyon	Navigation	Navigation	Navegación	Navigation
@@ -312,9 +312,11 @@ Kırmızı ve mavi halka	Red and blue ring	Roter und blauer Ring	Anillo rojo y a
 Kamerada dönen halka ve modun simgesi	Spinning camera ring and mode icon	Drehender Kameraring und Modussymbol	Anillo giratorio y icono del modo	Anneau tournant et icône du mode
 Deneysel	Experimental	Experimentell	Experimental	Expérimental
 Saat ve pil	Time and battery	Uhrzeit und Akku	Hora y batería	Heure et batterie
-Diğer	Other	Sonstiges	Otros	Autres
+Diğer	Other	Sonstiges	Otro	Autre
 Güncellemeler	Updates	Updates	Actualizaciones	Mises à jour
 Sürüm 	Version 	Version 	Versión 	Version 
+Hata bildir	Report a bug	Fehler melden	Informar de un error	Signaler un bug
+Sorunu anlat, GitHub'a gönder	Describe the problem, send it to GitHub	Problem beschreiben, an GitHub senden	Describe el problema y envíalo a GitHub	Décris le problème, envoie-le sur GitHub
 Hareketler	Gestures	Gesten	Gestos	Gestes
 Dokun, basılı tut, kaydır	Tap, hold, swipe	Tippen, halten, wischen	Tocar, mantener, deslizar	Toucher, maintenir, glisser
 Varsayılanlara dön	Restore defaults	Standard wiederherstellen	Restaurar valores	Rétablir les valeurs
@@ -439,6 +441,29 @@ Açılışta ve günde bir kez kendiliğinden denetle	Check automatically on lau
 Güncelleme kurma iznini ver	Allow installing updates	Installation von Updates erlauben	Permitir instalar actualizaciones	Autoriser l'installation des mises à jour
 Yeni sürümler GitHub'daki 	New versions come from the GitHub repo 	Neue Versionen kommen aus dem GitHub-Repo 	Las nuevas versiones vienen del repositorio de GitHub 	Les nouvelles versions viennent du dépôt GitHub 
  deposundan gelir (depo herkese açık olmalı). Kurulumu Android her seferinde senden onaylatır.	 (the repo must be public). Android asks you to confirm each install.	 (das Repo muss öffentlich sein). Android lässt dich jede Installation bestätigen.	 (debe ser público). Android te pide confirmar cada instalación.	 (il doit être public). Android te demande de confirmer chaque installation.
+Uygulama geçen sefer çöktü. Bildirmek ister misin?	The app crashed last time. Do you want to report it?	Die App ist letztes Mal abgestürzt. Möchtest du es melden?	La app se cerró por un error la última vez. ¿Quieres informarlo?	L'app a planté la dernière fois. Veux-tu le signaler ?
+Bildir	Report	Melden	Informar	Signaler
+Konu	Topic	Thema	Tema	Sujet
+Ne oldu?	What happened?	Was ist passiert?	¿Qué pasó?	Que s'est-il passé ?
+Ne gördün, ne bekliyordun?	What did you see, and what did you expect?	Was hast du gesehen, was hast du erwartet?	¿Qué viste y qué esperabas?	Qu'as-tu vu, et qu'attendais-tu ?
+Nasıl tekrar oluyor? (isteğe bağlı)	How does it happen again? (optional)	Wie passiert es erneut? (optional)	¿Cómo se repite? (opcional)	Comment le reproduire ? (facultatif)
+Adım adım: önce şunu açtım, sonra…	Step by step: first I opened this, then…	Schritt für Schritt: zuerst habe ich das geöffnet, dann…	Paso a paso: primero abrí esto, luego…	Étape par étape : d'abord j'ai ouvert ceci, puis…
+Cihaz bilgisini ekle	Add device info	Geräteinfos anfügen	Añadir información del dispositivo	Ajouter les infos de l'appareil
+Uygulama sürümü, telefon modeli, Android ve One UI sürümü, dil, izinler ve açık özellikler.	App version, phone model, Android and One UI version, language, permissions and features that are on.	App-Version, Telefonmodell, Android- und One-UI-Version, Sprache, Berechtigungen und aktive Funktionen.	Versión de la app, modelo de teléfono, versión de Android y One UI, idioma, permisos y funciones activas.	Version de l'app, modèle du téléphone, version d'Android et de One UI, langue, autorisations et fonctions activées.
+Son çökme kaydını ekle	Add the last crash log	Letztes Absturzprotokoll anfügen	Añadir el último registro de fallo	Ajouter le dernier journal de plantage
+Gönderilecek metin	Text to send	Zu sendender Text	Texto que se enviará	Texte à envoyer
+Düzenleyebilirsin. Göndermeden önce kişi adı, telefon numarası, bildirim içeriği, şarkı adı ya da adres olmadığını kontrol et.	You can edit it. Before sending, check it has no contact names, phone numbers, notification content, song titles or addresses.	Du kannst ihn bearbeiten. Prüfe vor dem Senden, dass keine Kontaktnamen, Telefonnummern, Benachrichtigungsinhalte, Songtitel oder Adressen darin sind.	Puedes editarlo. Antes de enviarlo, comprueba que no haya nombres de contactos, números de teléfono, contenido de notificaciones, títulos de canciones ni direcciones.	Tu peux le modifier. Avant d'envoyer, vérifie qu'il ne contient ni noms de contacts, ni numéros, ni contenu de notifications, ni titres de chansons, ni adresses.
+Baştan oluştur	Rebuild from scratch	Neu erstellen	Volver a generar	Régénérer
+GitHub'daki bildirimler herkese açıktır.	Reports on GitHub are public.	Meldungen auf GitHub sind öffentlich.	Los informes en GitHub son públicos.	Les signalements sur GitHub sont publics.
+GitHub'da aç	Open on GitHub	Auf GitHub öffnen	Abrir en GitHub	Ouvrir sur GitHub
+Kopyala	Copy	Kopieren	Copiar	Copier
+Paylaş	Share	Teilen	Compartir	Partager
+GitHub hesabın yoksa metni kopyalayıp ya da paylaşıp bana başka yoldan gönderebilirsin.	No GitHub account? Copy or share the text and send it another way.	Kein GitHub-Konto? Kopiere oder teile den Text und schicke ihn auf anderem Weg.	¿Sin cuenta de GitHub? Copia o comparte el texto y envíalo por otra vía.	Pas de compte GitHub ? Copie ou partage le texte et envoie-le autrement.
+(kısaltıldı; tam metin panoya kopyalandı, buraya yapıştırabilirsin)	(shortened; the full text was copied to the clipboard, you can paste it here)	(gekürzt; der ganze Text ist in der Zwischenablage, du kannst ihn hier einfügen)	(acortado; el texto completo se copió al portapapeles, puedes pegarlo aquí)	(raccourci ; le texte complet est dans le presse-papiers, tu peux le coller ici)
+Metin çok uzundu: kısalttım ve tamamını panoya kopyaladım. GitHub'da yapıştırabilirsin.	The text was too long: I shortened it and copied all of it to the clipboard. You can paste it on GitHub.	Der Text war zu lang: Ich habe ihn gekürzt und vollständig in die Zwischenablage kopiert. Du kannst ihn auf GitHub einfügen.	El texto era demasiado largo: lo acorté y copié todo al portapapeles. Puedes pegarlo en GitHub.	Le texte était trop long : je l'ai raccourci et copié en entier dans le presse-papiers. Tu peux le coller sur GitHub.
+Tarayıcı açılamadı.	Couldn't open the browser.	Browser konnte nicht geöffnet werden.	No se pudo abrir el navegador.	Impossible d'ouvrir le navigateur.
+Panoya kopyalandı.	Copied to the clipboard.	In die Zwischenablage kopiert.	Copiado al portapapeles.	Copié dans le presse-papiers.
+Önce ne olduğunu yaz.	First write what happened.	Schreib zuerst, was passiert ist.	Primero escribe qué pasó.	Écris d'abord ce qui s'est passé.
 • Dokun: büyüt / küçült\n• Basılı tut: her özellikte büyük kartı aç (boştayken saat ve pil kartı)\n	• Tap: expand / shrink\n• Hold: open the big card for any feature (time and battery card when idle)\n	• Tippen: vergrößern / verkleinern\n• Halten: große Karte jeder Funktion öffnen (im Ruhezustand Uhrzeit und Akku)\n	• Tocar: ampliar / reducir\n• Mantener: abrir la tarjeta grande de cada función (en reposo, hora y batería)\n	• Toucher : agrandir / réduire\n• Maintenir : ouvrir la grande carte de chaque fonction (au repos, heure et batterie)\n
 • Büyük kart açıkken basılı tut: uygulamayı aç\n	• Hold while the big card is open: open the app\n	• Halten bei geöffneter großer Karte: App öffnen\n	• Mantener con la tarjeta grande abierta: abrir la app\n	• Maintenir quand la grande carte est ouverte : ouvrir l'appli\n
 • Zamanlayıcı, arama, indirme kartlarında bildirimin kendi düğmeleri (duraklat, durdur...) çıkar\n	• Timer, call and download cards show the notification's own buttons (pause, stop...)\n	• Timer-, Anruf- und Downloadkarten zeigen die Tasten der Benachrichtigung (Pause, Stopp...)\n	• Las tarjetas de temporizador, llamada y descarga muestran los botones de la notificación (pausa, detener...)\n	• Les cartes minuteur, appel et téléchargement affichent les boutons de la notification (pause, arrêt...)\n

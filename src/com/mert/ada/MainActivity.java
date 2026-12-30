@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
         show(stack.get(stack.size() - 1), 0);
         Prefs.sp(this).edit().putBoolean("reopenPending", false).apply(); // açıldı: yeniden açmaya gerek yok
         if (!askLang) Updater.showWhatsNew(this); // son görüleni kendisi tutar: kayıtlı durumdan açılsa da gösterir
+        if (!askLang) askAboutCrash();
         else if (askLang) Prefs.sp(this).edit().putInt("seenCode", Updater.currentCode(this)).apply();
         if (b == null && Prefs.b(this, Prefs.UPD_AUTO)) {
             Updater.check(this, new Updater.Result() {
@@ -152,6 +153,10 @@ public class MainActivity extends Activity {
     /** dir: 1 ileri, -1 geri, 0 animasyonsuz */
     private void show(String id, int dir) {
         refreshers.clear();
+        if (bugListener != null) {
+            Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(bugListener);
+            bugListener = null;
+        }
         liveDemo = 0;
         currentId = id;
         ScrollView sv = new ScrollView(this);
@@ -195,6 +200,7 @@ public class MainActivity extends Activity {
             case "anim": animPage(); break;
             case "help": helpPage(); break;
             case "update": updatePage(); break;
+            case "bug": bugPage(); break;
             case "f_notif": notifPage(); break;
             case "f_media":
                 featurePage(L.t("Müzik ve medya"), Icons.PLAY, 0xFFB46CFF, Prefs.F_MEDIA,
@@ -492,6 +498,7 @@ public class MainActivity extends Activity {
 
         LinearLayout g3 = group(L.t("Diğer"));
         row(g3, Icons.DOWN, 0xFF2E8BFF, L.t("Güncellemeler"), L.t("Sürüm ") + Updater.currentVersion(this), null, "update");
+        row(g3, Icons.BELL, 0xFFD9443A, L.t("Hata bildir"), L.t("Sorunu anlat, GitHub'a gönder"), null, "bug");
         row(g3, Icons.HAND, 0xFF6B6F7E, L.t("Hareketler"), L.t("Dokun, basılı tut, kaydır"), null, "help");
         View reset = row(g3, Icons.RESET, 0xFF7A2E35, L.t("Varsayılanlara dön"), L.t("Tüm ayarları sıfırla"), null, null);
         reset.setOnClickListener(new View.OnClickListener() {
@@ -1237,6 +1244,218 @@ public class MainActivity extends Activity {
         if (getIntent() != null && getIntent().getBooleanExtra("update", false)) {
             getIntent().removeExtra("update");
             chk.performClick();
+        }
+    }
+
+    // ---------------------------------------------------------------- hata bildir
+
+    /** Uygulama çöktüyse sonraki açılışta bir kez sorar; aynı çökme için tekrar sormaz */
+    private void askAboutCrash() {
+        String crash = App.lastCrash(this);
+        if (crash == null || crash.trim().isEmpty()) return;
+        String id = crash.length() > 60 ? crash.substring(0, 60) : crash;
+        final android.content.SharedPreferences sp = Prefs.sp(this);
+        if (id.equals(sp.getString("crashAsked", null))) return;
+        sp.edit().putString("crashAsked", id).apply();
+        try {
+            new AlertDialog.Builder(this)
+                    .setMessage(L.t("Uygulama geçen sefer çöktü. Bildirmek ister misin?"))
+                    .setPositiveButton(L.t("Bildir"), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dd, int w) {
+                            Prefs.put(MainActivity.this, "bugCrash", true);
+                            open("bug");
+                        }
+                    })
+                    .setNegativeButton(L.t("Vazgeç"), null)
+                    .show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private android.widget.EditText field(String hint, int minLines) {
+        android.widget.EditText e = new android.widget.EditText(this);
+        e.setHint(hint);
+        e.setHintTextColor(0xFF6E7180);
+        e.setTextColor(TXT);
+        e.setTextSize(15);
+        e.setMinLines(minLines);
+        e.setGravity(Gravity.TOP | Gravity.START);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        e.setPadding(dp(14), dp(12), dp(14), dp(12));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xFF23252E);
+        g.setCornerRadius(dp(14));
+        e.setBackground(g);
+        return e;
+    }
+
+    private boolean bugPreviewEdited, bugPreviewSetting;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener bugListener;
+
+    private void bugPage() {
+        header(L.t("Hata bildir"));
+        final String crash = App.lastCrash(this);
+        final boolean hasCrash = crash != null && !crash.trim().isEmpty();
+        bugPreviewEdited = false;
+
+        LinearLayout c1 = card(L.t("Konu"));
+        String[] topics = new String[BugReport.TOPICS.length];
+        for (int i = 0; i < topics.length; i++) topics[i] = L.t(BugReport.TOPICS[i]);
+        c1.addView(segment("bugTopic", topics, 3));
+
+        LinearLayout c2 = card(null);
+        c2.addView(label(L.t("Ne oldu?") + " *"));
+        final android.widget.EditText what = field(L.t("Ne gördün, ne bekliyordun?"), 3);
+        c2.addView(what);
+        c2.addView(label(L.t("Nasıl tekrar oluyor? (isteğe bağlı)")));
+        final android.widget.EditText how = field(L.t("Adım adım: önce şunu açtım, sonra…"), 2);
+        c2.addView(how);
+        c2.addView(sw(L.t("Cihaz bilgisini ekle"), "bugDev"));
+        TextView dn = text(L.t("Uygulama sürümü, telefon modeli, Android ve One UI sürümü, dil, izinler ve açık özellikler."), 12, SUB, false);
+        dn.setPadding(0, 0, 0, dp(4));
+        c2.addView(dn);
+        if (hasCrash) c2.addView(sw(L.t("Son çökme kaydını ekle"), "bugCrash"));
+
+        LinearLayout c3 = card(L.t("Gönderilecek metin"));
+        TextView pn = text(L.t("Düzenleyebilirsin. Göndermeden önce kişi adı, telefon numarası, bildirim içeriği, şarkı adı ya da adres olmadığını kontrol et."), 12, SUB, false);
+        pn.setPadding(0, 0, 0, dp(8));
+        c3.addView(pn);
+        final android.widget.EditText preview = field("", 6);
+        preview.setTextSize(13);
+        preview.setTypeface(Typeface.MONOSPACE);
+        c3.addView(preview);
+        final Button regen = button(L.t("Baştan oluştur"), 0xFF2C2D35);
+        regen.setVisibility(View.GONE);
+        c3.addView(regen, fullW(dp(8)));
+
+        final Runnable build = new Runnable() {
+            @Override
+            public void run() {
+                if (bugPreviewEdited) return;
+                String dev = Prefs.b(MainActivity.this, "bugDev") ? BugReport.device(MainActivity.this) : null;
+                String cr = hasCrash && Prefs.b(MainActivity.this, "bugCrash") ? crash : null;
+                bugPreviewSetting = true;
+                preview.setText(BugReport.body(Prefs.i(MainActivity.this, "bugTopic"), what.getText().toString(), how.getText().toString(), dev, cr));
+                bugPreviewSetting = false;
+            }
+        };
+        android.text.TextWatcher tw = new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int cc) {}
+            public void onTextChanged(CharSequence s, int a, int b, int cc) {}
+            public void afterTextChanged(android.text.Editable s) {
+                build.run();
+            }
+        };
+        what.addTextChangedListener(tw);
+        how.addTextChangedListener(tw);
+        preview.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int cc) {}
+            public void onTextChanged(CharSequence s, int a, int b, int cc) {}
+            public void afterTextChanged(android.text.Editable s) {
+                if (bugPreviewSetting) return;
+                bugPreviewEdited = true; // elle düzenlendi: artık kendiliğinden yenilenmez
+                regen.setVisibility(View.VISIBLE);
+            }
+        });
+        regen.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bugPreviewEdited = false;
+                regen.setVisibility(View.GONE);
+                build.run();
+            }
+        });
+        refreshers.add(build);
+        bugListener = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
+            @Override
+            public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String key) {
+                if (key != null && key.startsWith("bug")) build.run(); // konu ya da anahtarlar değişince
+            }
+        };
+        Prefs.sp(this).registerOnSharedPreferenceChangeListener(bugListener);
+        build.run();
+
+        LinearLayout c4 = card(null);
+        TextView pub = text(L.t("GitHub'daki bildirimler herkese açıktır."), 13, 0xFFFFB13B, true);
+        pub.setPadding(0, 0, 0, dp(6));
+        c4.addView(pub);
+        Button gh = button(L.t("GitHub'da aç"), 0xFF2E5BFF);
+        c4.addView(gh, fullW(0));
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        Button copy = button(L.t("Kopyala"), 0xFF2C2D35), share = button(L.t("Paylaş"), 0xFF2C2D35);
+        LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, dp(46), 1), l2 = new LinearLayout.LayoutParams(0, dp(46), 1);
+        l2.leftMargin = dp(8);
+        row2.addView(copy, l1);
+        row2.addView(share, l2);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rl.topMargin = dp(8);
+        c4.addView(row2, rl);
+        TextView alt = text(L.t("GitHub hesabın yoksa metni kopyalayıp ya da paylaşıp bana başka yoldan gönderebilirsin."), 12, SUB, false);
+        alt.setPadding(0, dp(8), 0, 0);
+        c4.addView(alt);
+
+        gh.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!bugReady(what)) return;
+                String body = preview.getText().toString();
+                String title = BugReport.title(Prefs.i(MainActivity.this, "bugTopic"), what.getText().toString());
+                String[] u = BugReport.fitUrl(Updater.PAGE, title, body, L.t("(kısaltıldı; tam metin panoya kopyalandı, buraya yapıştırabilirsin)"));
+                if ("1".equals(u[1])) {
+                    copyText(title + "\n\n" + body);
+                    android.widget.Toast.makeText(MainActivity.this, L.t("Metin çok uzundu: kısalttım ve tamamını panoya kopyaladım. GitHub'da yapıştırabilirsin."), android.widget.Toast.LENGTH_LONG).show();
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u[0])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable t) {
+                    android.widget.Toast.makeText(MainActivity.this, L.t("Tarayıcı açılamadı."), android.widget.Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!bugReady(what)) return;
+                copyText(BugReport.title(Prefs.i(MainActivity.this, "bugTopic"), what.getText().toString()) + "\n\n" + preview.getText());
+                android.widget.Toast.makeText(MainActivity.this, L.t("Panoya kopyalandı."), android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        share.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!bugReady(what)) return;
+                String title = BugReport.title(Prefs.i(MainActivity.this, "bugTopic"), what.getText().toString());
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "Canlı Ada: " + title);
+                i.putExtra(Intent.EXTRA_TEXT, title + "\n\n" + preview.getText());
+                try {
+                    startActivity(Intent.createChooser(i, L.t("Paylaş")));
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+    }
+
+    /** "Ne oldu?" boşsa gönderilmez */
+    private boolean bugReady(android.widget.EditText what) {
+        if (what.getText().toString().trim().isEmpty()) {
+            what.setError(L.t("Önce ne olduğunu yaz."));
+            what.requestFocus();
+            android.widget.Toast.makeText(this, L.t("Önce ne olduğunu yaz."), android.widget.Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
+    }
+
+    private void copyText(String s) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Canlı Ada", s));
+        } catch (Throwable ignored) {
         }
     }
 
